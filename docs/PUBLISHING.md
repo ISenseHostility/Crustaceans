@@ -61,7 +61,8 @@ Add these under **Settings → Secrets and variables → Actions** of the GitHub
 | `MODRINTH_TOKEN` | modrinth.com → Settings → Personal access tokens. Scopes: *Create versions* (and *Read projects*). |
 | `CURSEFORGE_TOKEN` | curseforge.com → Account settings → API tokens. |
 
-A platform whose secret is missing is skipped. With neither secret, the workflow is a dry run.
+The workflow stops with an error if either secret is missing, unless it is a dry run. After adding a
+missing secret, open the failed run in the Actions tab and choose **Re-run all jobs**.
 
 ## Publishing from your own computer
 

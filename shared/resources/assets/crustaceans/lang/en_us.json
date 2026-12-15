@@ -1,0 +1,18 @@
+{
+  "entity.crustaceans.crab": "Crab",
+  "entity.crustaceans.lobster": "Lobster",
+  "item.crustaceans.claw": "Claw",
+  "item.crustaceans.crab": "Crab",
+  "item.crustaceans.cooked_crab": "Cooked Crab",
+  "item.crustaceans.lobster": "Lobster",
+  "item.crustaceans.cooked_lobster": "Cooked Lobster",
+  "item.crustaceans.crab_bucket": "Crab Bucket",
+  "item.crustaceans.lobster_bucket": "Lobster Bucket",
+  "item.crustaceans.crab_spawn_egg": "Crab Spawn Egg",
+  "item.crustaceans.lobster_spawn_egg": "Lobster Spawn Egg",
+  "itemGroup.crustaceans": "Crustaceans",
+  "death.attack.crustaceans.pinch": "%1$s was pinched to death by %2$s",
+  "death.attack.crustaceans.pinch.item": "%1$s was pinched to death by %2$s using %3$s",
+  "death.attack.crustaceans.pinch.player": "%1$s was pinched to death while trying to escape %2$s",
+  "itemGroup.crustaceans.crustaceans": "Crustaceans"
+}

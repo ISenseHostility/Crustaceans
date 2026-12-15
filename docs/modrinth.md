@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/banner.png" alt="Crustaceans: crabs on the beach, lobsters on the sea floor" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-minecraft.png" alt="Minecraft 1.20.1 and 1.21.1" height="26">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="26">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-license.png" alt="License: All Rights Reserved" height="26">
+</p>
+
+<p align="center">
+  <a href="https://modrinth.com/mod/balm"><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/card-balm.png" alt="Requires Balm" width="336"></a>
+  <a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/card-fabric-api.png" alt="Requires on Fabric: Fabric API" width="336"></a>
+  <br>
+  <a href="https://github.com/ISenseHostility/Crustaceans"><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/card-github.png" alt="Source code on GitHub" width="336"></a>
+  <a href="https://www.curseforge.com/projects/616110"><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/card-curseforge.png" alt="Also on CurseForge" width="336"></a>
+</p>
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-about.png" alt="About" width="100%">
+
+**Crustaceans** brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and
+lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
+brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
+
+Version 1.1.0 is a rebuild of the mod for **Minecraft 1.20.1 and 1.21.1**, on **Fabric, Forge and
+NeoForge**, with a long list of fixes. See the [changelog](https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md).
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.png" alt="Features" width="100%">
+
+- **Crabs** on every beach, in red, orange and yellow.
+- **Lobsters** on the ocean floor, in red, blue and brown.
+- **Buckets.** Catch either one with a water bucket and let it go wherever you like. It keeps its
+  colour.
+- **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire.
+- **Brewing.** A claw turns an Awkward Potion into a Potion of Water Breathing.
+- **Pinching.** Crabs pinch players who walk into them. Turn it down, or off, in the config.
+- **Spawn eggs** and a creative tab of their own.
+- **Data pack friendly.** Spawn biomes are biome tags; drops, recipes and the pinch damage type
+  are plain data files.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-creatures.png" alt="Creatures" width="100%">
+
+| | Crab | Lobster |
+|---|---|---|
+| **Lives** | Beaches, on sand, near sea level | Oceans, 5 to 29 blocks below sea level |
+| **Colours** | Red, orange, yellow | Red, blue, brown |
+| **Health** | 2 hearts | 2 hearts |
+| **Behaviour** | Wanders the shore, follows players holding seagrass, runs when hurt. Pinches players who touch it. | Crawls along the sea floor, follows players holding seagrass, flees when hurt. Never runs out of air. |
+| **Drops** | 1 crab (cooked if it dies on fire), 5% chance of a claw | 1 lobster (cooked if it dies on fire), 5% chance of a claw |
+
+Looting raises the claw chance by 1% per level.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-items.png" alt="Items and food" width="100%">
+
+| | Item | Where from | What for |
+|:---:|---|---|---|
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab.png" width="32" alt=""> | **Crab** | Dropped by crabs | Food: 3 hunger. Cook it for more. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_crab.png" width="32" alt=""> | **Cooked Crab** | Cook a crab | Food: 6 hunger, good saturation |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster.png" width="32" alt=""> | **Lobster** | Dropped by lobsters | Food: 3 hunger. Cook it for more. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_lobster.png" width="32" alt=""> | **Cooked Lobster** | Cook a lobster | Food: 6 hunger, good saturation |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" width="32" alt=""> | **Claw** | Rare drop from crabs and lobsters | Brewing |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_bucket.png" width="32" alt=""> | **Crab Bucket** | Use a water bucket on a crab | Release the crab somewhere else |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_bucket.png" width="32" alt=""> | **Lobster Bucket** | Use a water bucket on a lobster | Release the lobster somewhere else |
+
+Wolves eat all four foods, like other meat. Spawn eggs for both creatures are in the creative menu.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-brewing.png" alt="Brewing" width="100%">
+
+**Awkward Potion + Claw → Potion of Water Breathing (3:00)**
+
+Splash and lingering Awkward Potions give splash and lingering Water Breathing. Add redstone for
+the 8:00 version, as usual.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-configuration.png" alt="Configuration" width="100%">
+
+The config file is `config/crustaceans-common.toml`. It is created the first time the game starts.
+
+| Option | Default | What it does |
+|---|---|---|
+| `pinching.damage` | `2.0` | Damage of one pinch, in half-hearts. `0` turns pinching off. |
+| `pinching.pinchInPeaceful` | `false` | Crabs also pinch on Peaceful. |
+| `pinching.pinchOtherMobs` | `false` | Crabs also pinch other mobs (turtles, villagers, pets...), not only players. |
+| `spawning.crabs` | `true` | Crabs spawn naturally. |
+| `spawning.crabWeight` | `12` | How common crabs are. |
+| `spawning.crabMinGroupSize`, `crabMaxGroupSize` | `2`, `4` | Crab group size. |
+| `spawning.lobsters` | `true` | Lobsters spawn naturally. |
+| `spawning.lobsterWeight` | `12` | How common lobsters are. |
+| `spawning.lobsterMinGroupSize`, `lobsterMaxGroupSize` | `3`, `6` | Lobster group size. |
+
+Spawn changes apply after a world restart. To change *where* they spawn, override the biome tags
+`crustaceans:spawns_crabs` (default: `minecraft:beach`) and `crustaceans:spawns_lobsters` (default:
+`#minecraft:is_ocean`) in a data pack.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-installation.png" alt="Installation" width="100%">
+
+1. Install the mod loader: [Fabric](https://fabricmc.net/use/), [NeoForge](https://neoforged.net/) or
+   [Forge](https://files.minecraftforge.net/).
+2. Download Crustaceans for your Minecraft version and loader from the Versions tab.
+3. Download what it needs, for the same Minecraft version and loader (see the table below).
+4. Put the jars in your `mods` folder. On a server, the server and every player need the mod.
+
+| Minecraft | Loader | Needs |
+|---|---|---|
+| 1.21.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 1.21.1 | NeoForge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
+| 1.21.1 | Forge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
+| 1.20.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 1.20.1 | Forge | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer |
+
+<p>
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-fabric.png" alt="Runs on Fabric" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-forge.png" alt="Runs on Forge" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-neoforge.png" alt="Runs on NeoForge" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-balm.png" alt="Requires Balm" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-fabric-api.png" alt="On Fabric, requires Fabric API" height="34">
+</p>
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.1.0**: ported to 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, now on Balm instead of
+GeckoLib. New: spawn eggs, a creative tab, a config file with spawn options, biome tags for spawns,
+and pinch death messages. Fixed: crabs pinching on Peaceful, crabs killing turtles and other mobs,
+mobs forgetting their health and name on reload, a crash on bad variant data, brewing turning
+splash potions into regular ones, food with no saturation, and baby crabs drawn full size.
+
+The full list is in [CHANGELOG.md](https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md).
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-links.png" alt="Links" width="100%">
+
+- Also on [CurseForge](https://www.curseforge.com/projects/616110)
+- Bugs and ideas: [issue tracker](https://github.com/ISenseHostility/Crustaceans/issues)
+- Source code: [GitHub](https://github.com/ISenseHostility/Crustaceans)
+
+**License:** all rights reserved.

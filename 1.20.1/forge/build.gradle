@@ -1,0 +1,35 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'me.modmuss50.mod-publish-plugin'
+}
+
+// Forge 1.20.1 runs on SRG names: ModDevGradle remaps Balm for development and reobfuscates our jar.
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    runs {
+        configureEach {
+            gameDirectory = project.file('runs/' + it.name)
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument('--nogui')
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    modImplementation("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
+}
+
+// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+apply from: rootProject.file('../buildlogic/publishing.gradle')
+publishLoader(file: reobfJar.archiveFile, loaders: ['forge'])

@@ -1,0 +1,8 @@
+// Each loader subproject applies its own toolchain plugin. Declaring them here (unapplied) puts
+// them on one classloader, which keeps Loom, ForgeGradle and ModDevGradle from clashing.
+plugins {
+    id 'fabric-loom' version "${fabric_loom_version}" apply false
+    id 'net.minecraftforge.gradle' version "${forge_gradle_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'me.modmuss50.mod-publish-plugin' version "${mod_publish_version}" apply false
+}

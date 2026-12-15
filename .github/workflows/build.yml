@@ -1,0 +1,48 @@
+# Builds every Minecraft version on every push and pull request, and keeps the jars as artifacts.
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.21.1', '1.20.1']
+    defaults:
+      run:
+        working-directory: ${{ matrix.minecraft }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 21 runs Gradle and builds 1.21.1, 17 builds 1.20.1, ForgeGradle 7 needs 25 for its tools.
+      # Gradle downloads any other toolchain it needs (foojay resolver in settings.gradle).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+            21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crustaceans-${{ matrix.minecraft }}
+          path: |
+            ${{ matrix.minecraft }}/fabric/build/libs/*.jar
+            ${{ matrix.minecraft }}/forge/build/libs/*.jar
+            ${{ matrix.minecraft }}/neoforge/build/libs/*.jar
+          if-no-files-found: error

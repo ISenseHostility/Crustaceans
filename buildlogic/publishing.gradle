@@ -1,0 +1,73 @@
+// Uploads one loader jar to Modrinth and CurseForge with mod-publish-plugin.
+// Shared by every loader module of every Minecraft version. A loader's build.gradle applies
+// 'me.modmuss50.mod-publish-plugin', then this file, then calls for example:
+//
+//     publishLoader(file: remapJar.archiveFile, loaders: ['fabric'], requires: ['fabric-api'])
+//
+// Balm is always added as a required dependency. Tokens come from the MODRINTH_TOKEN and
+// CURSEFORGE_TOKEN environment variables; a platform without a token is skipped. With no token at
+// all, or with PUBLISH_DRY_RUN=true, `./gradlew publishMods` is a dry run: it prints what it
+// would upload and uploads nothing.
+
+import java.util.regex.Pattern
+
+def nonBlank = { String name -> providers.environmentVariable(name).filter { !it.isBlank() } }
+def modrinthToken = nonBlank('MODRINTH_TOKEN')
+def curseforgeToken = nonBlank('CURSEFORGE_TOKEN')
+def forcedDryRun = nonBlank('PUBLISH_DRY_RUN').map { it.equalsIgnoreCase('true') }.getOrElse(false)
+def isDryRun = forcedDryRun || (!modrinthToken.isPresent() && !curseforgeToken.isPresent())
+
+// The section of ../CHANGELOG.md under "## <version>", up to the next "## " heading.
+def changelogFor = { String modVersion ->
+    def file = rootProject.file('../CHANGELOG.md')
+    if (!file.exists()) {
+        return "See ${sources_url}/blob/master/CHANGELOG.md"
+    }
+    def lines = file.readLines('UTF-8')
+    def heading = ~/^##\s+\[?${Pattern.quote(modVersion)}\]?(\s.*)?$/
+    int start = lines.findIndexOf { it ==~ heading }
+    if (start < 0) {
+        throw new GradleException("CHANGELOG.md has no '## ${modVersion}' section. Add one before publishing.")
+    }
+    int end = lines.findIndexOf(start + 1) { it.startsWith('## ') }
+    def body = lines.subList(start + 1, end < 0 ? lines.size() : end)
+    return body.join('\n').trim()
+}
+
+def loaderNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+
+ext.publishLoader = { Map args ->
+    List<String> loaders = args.loaders
+    List<String> requiredMods = ['balm'] + (args.requires ?: [])
+    String loaderName = loaderNames[loaders[0]]
+
+    publishMods {
+        file = args.file
+        version = "${project.version}+${minecraft_version}-${loaders[0]}"
+        displayName = "${mod_name} ${project.version} (${loaderName} ${minecraft_version})"
+        changelog = providers.provider { changelogFor(project.version.toString()) }
+        type = [release: STABLE, beta: BETA, alpha: ALPHA][release_type]
+        modLoaders.addAll(loaders)
+        dryRun = isDryRun
+
+        if (isDryRun || modrinthToken.isPresent()) {
+            modrinth {
+                accessToken = modrinthToken
+                projectId = modrinth_project_id
+                minecraftVersions.add(minecraft_version)
+                requires(*requiredMods)
+            }
+        }
+        if (isDryRun || curseforgeToken.isPresent()) {
+            curseforge {
+                accessToken = curseforgeToken
+                projectId = curseforge_project_id
+                minecraftVersions.add(minecraft_version)
+                javaVersions.add(JavaVersion.toVersion(java_version))
+                client = true
+                server = true
+                requires(*requiredMods)
+            }
+        }
+    }
+}

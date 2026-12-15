@@ -1,0 +1,26 @@
+package isensehostility.crustaceans.forge;
+
+import isensehostility.crustaceans.platform.ItemFactory;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MobBucketItem;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+
+import java.util.function.Supplier;
+
+/** Forge registers items before entity types, so these items look their entity type up lazily. */
+public class ForgeItemFactory implements ItemFactory {
+
+    @Override
+    public Item createMobBucket(Supplier<? extends EntityType<? extends Mob>> entityType, Item.Properties properties) {
+        return new MobBucketItem(entityType, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH, properties);
+    }
+
+    @Override
+    public Item createSpawnEgg(Supplier<? extends EntityType<? extends Mob>> entityType, int backgroundColor, int highlightColor, Item.Properties properties) {
+        return new ForgeSpawnEggItem(entityType, backgroundColor, highlightColor, properties);
+    }
+}

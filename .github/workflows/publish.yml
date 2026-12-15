@@ -1,0 +1,81 @@
+# Uploads the jars of every loader to Modrinth and CurseForge.
+#
+# Runs when a GitHub release is published (all Minecraft versions), or by hand from the Actions tab
+# (pick the Minecraft versions; a dry run by default). Needs the repository secrets MODRINTH_TOKEN and
+# CURSEFORGE_TOKEN; a platform whose secret is missing is skipped. See docs/PUBLISHING.md.
+name: Publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft versions to publish
+        type: choice
+        options: ['all', '1.21.1', '1.20.1']
+        default: 'all'
+      dry_run:
+        description: Dry run (build and print what would be uploaded, upload nothing)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.minecraft != 'all') && format('["{0}"]', inputs.minecraft) || '["1.21.1", "1.20.1"]') }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.minecraft }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+            21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Check the release tag matches the mod version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(grep -E '^version=' gradle.properties | cut -d= -f2)"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Release tag '$TAG' does not match version=$version in ${{ matrix.minecraft }}/gradle.properties"
+            exit 1
+          fi
+
+      - name: Build and publish
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PUBLISH_DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'true' || 'false' }}
+        run: ./gradlew build publishMods --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crustaceans-${{ matrix.minecraft }}
+          path: |
+            ${{ matrix.minecraft }}/fabric/build/libs/*.jar
+            ${{ matrix.minecraft }}/forge/build/libs/*.jar
+            ${{ matrix.minecraft }}/neoforge/build/libs/*.jar
+          if-no-files-found: error

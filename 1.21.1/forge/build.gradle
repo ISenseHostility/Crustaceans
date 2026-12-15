@@ -1,0 +1,41 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle'
+    id 'me.modmuss50.mod-publish-plugin'
+}
+
+// Forge 1.20.6+ runs on Mojang names, so ForgeGradle 7 needs no reobfuscation step here.
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('runs/' + name)
+        }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup('maven.modrinth') }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    compileOnly("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
+    // The balm-forge Maven jar lists a jar-in-jar library it does not contain, which crashes Forge's
+    // dev launcher. The Modrinth release jar (what players install) is complete, so runs use that.
+    runtimeOnly("maven.modrinth:balm:${balm_version.split('\\+')[0]}+forge-${minecraft_version}")
+}
+
+// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+apply from: rootProject.file('../buildlogic/publishing.gradle')
+publishLoader(file: jar.archiveFile, loaders: ['forge'])

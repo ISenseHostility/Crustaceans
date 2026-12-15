@@ -1,0 +1,27 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+// Vanilla Minecraft (Mojang mappings) only: no loader classes are visible to common code.
+legacyForge {
+    mcpVersion = minecraft_version
+}
+
+dependencies {
+    compileOnly("net.blay09.mods:balm-common:${balm_version}") { transitive = false }
+}
+
+// Assets that are identical for every Minecraft version live in ../../shared/resources.
+sourceSets.main.resources.srcDir rootProject.file('../shared/resources')
+
+configurations {
+    commonJava { canBeResolved = false; canBeConsumed = true }
+    commonResources { canBeResolved = false; canBeConsumed = true }
+}
+
+artifacts {
+    commonJava file('src/main/java')
+    commonResources file('src/main/resources')
+    commonResources rootProject.file('../shared/resources')
+}

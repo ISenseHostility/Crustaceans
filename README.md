@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/badge-minecraft.png" alt="Minecraft 1.20.1 and 1.21.1" height="26">
+  <img src="docs/images/badge-minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="26">
   <img src="docs/images/badge-loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="26">
   <img src="docs/images/badge-license.png" alt="License: All Rights Reserved" height="26">
 </p>
@@ -22,8 +22,8 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.1.0 is a rebuild of the mod for **Minecraft 1.20.1 and 1.21.1**, on **Fabric, Forge and
-NeoForge**, with a long list of fixes. See the [changelog](CHANGELOG.md).
+Version 1.1.0 is a rebuild of the mod for **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4**, on **Fabric,
+Forge and NeoForge**, with a long list of fixes. See the [changelog](CHANGELOG.md).
 
 <img src="docs/images/header-features.png" alt="Features" width="100%">
 
@@ -102,11 +102,25 @@ Spawn changes apply after a world restart. To change *where* they spawn, overrid
 
 | Minecraft | Loader | Needs |
 |---|---|---|
+| 26.4 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 26.4 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
+| 26.4 | Forge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
+| 26.3 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 26.3 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |
+| 26.3 | Forge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |
+| 26.2 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.2.0.10 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 26.2 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.2.0.10 or newer |
+| 26.1, 26.1.1, 26.1.2 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.1.0.6 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 26.1, 26.1.1, 26.1.2 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.1.0.6 or newer |
+| 26.1.1, 26.1.2 | Forge | [Balm](https://modrinth.com/mod/balm) 26.1.1.2 or newer |
 | 1.21.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
 | 1.21.1 | NeoForge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
 | 1.21.1 | Forge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
 | 1.20.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
 | 1.20.1 | Forge | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer |
+
+There is no Forge build for 26.1 and 26.2: Balm has no Forge build for 26.2, and its Forge
+builds for 26.1 do not start. Use NeoForge or Fabric there.
 
 <p>
   <img src="docs/images/pill-runs-on-fabric.png" alt="Runs on Fabric" height="34">
@@ -118,11 +132,11 @@ Spawn changes apply after a world restart. To change *where* they spawn, overrid
 
 <img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
 
-**1.1.0**: ported to 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, now on Balm instead of
-GeckoLib. New: spawn eggs, a creative tab, a config file with spawn options, biome tags for spawns,
-and pinch death messages. Fixed: crabs pinching on Peaceful, crabs killing turtles and other mobs,
-mobs forgetting their health and name on reload, a crash on bad variant data, brewing turning
-splash potions into regular ones, food with no saturation, and baby crabs drawn full size.
+**1.1.0**: ported to 1.20.1, 1.21.1 and 26.1 to 26.4 on Fabric, Forge and NeoForge, now on Balm
+instead of GeckoLib. New: spawn eggs, a creative tab, a config file with spawn options, biome tags
+for spawns, and pinch death messages. Fixed: crabs pinching on Peaceful, crabs killing turtles and
+other mobs, mobs forgetting their health and name on reload, a crash on bad variant data, brewing
+turning splash potions into regular ones, food with no saturation, and baby crabs drawn full size.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -132,8 +146,8 @@ The full list is in [CHANGELOG.md](CHANGELOG.md).
 - Bugs and ideas: [issue tracker](https://github.com/ISenseHostility/Crustaceans/issues)
 - Building from source and publishing: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
-**Building from source:** `cd 1.21.1` (or `1.20.1`), then `./gradlew build`. The jars land in
-`<loader>/build/libs/`.
+**Building from source:** `cd` into a version folder (`26.4`, `26.3`, `26.2`, `26.1`, `1.21.1` or
+`1.20.1`), then `./gradlew build`. The jars land in `<loader>/build/libs/`.
 
 ## License
 

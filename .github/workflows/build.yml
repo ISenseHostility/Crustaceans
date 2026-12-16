@@ -16,15 +16,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        minecraft: ['1.21.1', '1.20.1']
+        minecraft: ['26.4', '26.3', '26.2', '26.1', '1.21.1', '1.20.1']
     defaults:
       run:
         working-directory: ${{ matrix.minecraft }}
     steps:
       - uses: actions/checkout@v4
 
-      # 21 runs Gradle and builds 1.21.1, 17 builds 1.20.1, ForgeGradle 7 needs 25 for its tools.
-      # Gradle downloads any other toolchain it needs (foojay resolver in settings.gradle).
+      # 25 builds 26.x (and runs Gradle for it: Loom needs it), 21 runs Gradle and builds 1.21.1,
+      # 17 builds 1.20.1, ForgeGradle 7 needs 25 for its tools. Gradle downloads any other toolchain
+      # it needs (foojay resolver in settings.gradle).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,6 +33,10 @@ jobs:
             17
             25
             21
+
+      - name: Run Gradle on Java 25 for 26.x
+        if: startsWith(matrix.minecraft, '26.')
+        run: echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@v4
 

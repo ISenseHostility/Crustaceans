@@ -3,13 +3,20 @@
 ## Layout
 
 ```
-1.20.1/            Gradle build for Minecraft 1.20.1: common, fabric, forge
-1.21.1/            Gradle build for Minecraft 1.21.1: common, fabric, forge, neoforge
-shared/resources/  assets used by both versions (textures, item models, language files)
-buildlogic/        publishing.gradle, the Modrinth and CurseForge upload setup shared by both builds
-tools/             gen_data.py (writes the data files: loot tables, recipes, tags...),
-                   geo2java.py (turned the original GeckoLib models into vanilla model code)
-art/generator/     the Python scripts that draw every image in docs/images and the mod icon
+1.20.1/               Gradle build for Minecraft 1.20.1: common, fabric, forge
+1.21.1/               Gradle build for Minecraft 1.21.1: common, fabric, forge, neoforge
+26.1/                 Gradle build for Minecraft 26.1, 26.1.1 and 26.1.2 (one jar per loader for all
+                      three): common, fabric, forge, neoforge
+26.2/                 Gradle build for Minecraft 26.2: common, fabric, neoforge
+26.3/                 Gradle build for Minecraft 26.3: common, fabric, forge, neoforge
+26.4/                 Gradle build for Minecraft 26.4: common, fabric, forge, neoforge
+shared/resources/     assets used by every version (textures, language files, item models)
+shared/resources-26/  assets only 26.x uses (item model definitions in items/, spawn egg models
+                      and textures)
+buildlogic/           publishing.gradle, the Modrinth and CurseForge upload setup shared by every build
+tools/                gen_data.py (writes the data files: loot tables, recipes, tags...),
+                      geo2java.py (turned the original GeckoLib models into vanilla model code)
+art/generator/        the Python scripts that draw every image in docs/images and the mod icon
 ```
 
 Each version folder is its own Gradle build, with its own wrapper. `common` holds the code that
@@ -18,39 +25,58 @@ does not depend on a loader. Each loader module compiles `common` into its own j
 ## Building
 
 ```bash
-cd 1.21.1
+cd 26.4
 ./gradlew build
 ```
 
-The jars end up in `1.21.1/<loader>/build/libs/`, named `crustaceans-<loader>-<minecraft>-<version>.jar`.
-Gradle downloads the Java versions it needs: 21 for 1.21.1, 17 for 1.20.1, and also 25 and 8 for
+The jars end up in `<minecraft>/<loader>/build/libs/`, named
+`crustaceans-<loader>-<minecraft>-<version>.jar`. Gradle downloads the Java versions it needs: 25 for
+26.x (Gradle itself also runs on 25 there), 21 for 1.21.1, 17 for 1.20.1, and also 25 and 8 for
 ForgeGradle's own tools.
+
+The data files (loot tables, recipes, tags, damage type) differ between versions and are written
+by `tools/gen_data.py`, for example
+`python3 tools/gen_data.py 26.4/common/src/main/resources 26.4`.
+
+Minecraft 26.1 to 26.4 notes:
+
+- 26.2 has no Forge module: Balm has no Forge build for it. The 26.1 Forge jar is published for
+  26.1.1 and 26.1.2 only, because Balm's Forge builds for 26.1 do not start.
+- On Forge 26.3 and 26.4, Balm's Forge registrars fail (they ask for holders before Forge has filled
+  the registries, and refuse to add mob spawns), so the Forge module registers the entity types,
+  items and creative tab itself (`forge/.../registry/`) and adds the spawns with a biome modifier,
+  `data/crustaceans/forge/biome_modifier/natural_spawns.json`.
+- On NeoForge 26.x the mod adds its items to the vanilla creative tabs itself: Balm's callback
+  listens on the wrong event bus there.
 
 To try the mod in game: `./gradlew :fabric:runClient`, `:neoforge:runClient` or `:forge:runClient`
 (and `runServer`). Each run keeps its world in `<loader>/runs/`.
 
 ## Releasing a new version
 
-1. Set `version=` in both `1.20.1/gradle.properties` and `1.21.1/gradle.properties`.
+1. Set `version=` in the `gradle.properties` of every version folder (`1.20.1`, `1.21.1`, `26.1`,
+   `26.2`, `26.3`, `26.4`).
 2. Add a `## <version>` section at the top of `CHANGELOG.md`. That section becomes the release notes
    on Modrinth and CurseForge, and publishing stops with an error if it is missing.
 3. Commit and push, then publish a GitHub release whose tag is the version (`1.2.0` or `v1.2.0`).
 
-The **Publish** workflow then builds both Minecraft versions and uploads every loader's jar to
+The **Publish** workflow then builds every Minecraft version and uploads every loader's jar to
 Modrinth and CurseForge, with:
 
 | | |
 |---|---|
-| Version number | `<version>+<minecraft>-<loader>`, for example `1.1.0+1.21.1-fabric` |
-| Name | `Crustaceans <version> (<Loader> <minecraft>)` |
+| Version number | `<version>+<minecraft>-<loader>`, for example `1.1.0+1.21.1-fabric` or `1.1.0+26.1-neoforge` |
+| Name | `Crustaceans <version> (<Loader> <minecraft>)`, for example `Crustaceans 1.1.0 (NeoForge 26.1 to 26.1.2)` |
+| Game versions | `publish_minecraft_versions` in `gradle.properties` (26.1: `26.1,26.1.1,26.1.2`), or else `minecraft_version`; `<loader>_publish_minecraft_versions` narrows it for one loader (26.1: `forge_publish_minecraft_versions=26.1.1,26.1.2`) |
 | Release type | `release_type` in `gradle.properties`: `release`, `beta` or `alpha` |
 | Dependencies | Balm (required), and Fabric API (required) for Fabric jars |
 | Environment | client and server |
 
 The workflow checks that the release tag matches `version=` and refuses to publish if it does not.
 
-You can also start it by hand under **Actions → Publish → Run workflow**, for one Minecraft
-version or all of them. A hand-started run is a dry run unless you untick **Dry run**.
+You can also start it by hand under **Actions → Publish → Run workflow**, for all Minecraft
+versions (`all`) or for a comma-separated list of version folders, such as `26.4, 26.3, 26.2, 26.1`
+to publish only the 26.x builds. A hand-started run is a dry run unless you untick **Dry run**.
 
 ## Secrets
 
@@ -67,7 +93,7 @@ missing secret, open the failed run in the Actions tab and choose **Re-run all j
 ## Publishing from your own computer
 
 ```bash
-cd 1.21.1
+cd 26.4
 MODRINTH_TOKEN=... CURSEFORGE_TOKEN=... ./gradlew build publishMods
 ```
 

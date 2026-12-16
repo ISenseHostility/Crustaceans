@@ -1,0 +1,40 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle'
+    id 'me.modmuss50.mod-publish-plugin'
+}
+
+// Minecraft 26.1+ is not obfuscated, so ForgeGradle 7 needs no reobfuscation step here.
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('runs/' + name)
+        }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup('maven.modrinth') }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    compileOnly("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
+    // Dev runs use the Modrinth release jar (what players install), which carries its libraries as jar-in-jar.
+    runtimeOnly("maven.modrinth:balm:${balm_version}+forge-${minecraft_version}")
+}
+
+// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+apply from: rootProject.file('../buildlogic/publishing.gradle')
+publishLoader(file: jar.archiveFile, loaders: ['forge'])

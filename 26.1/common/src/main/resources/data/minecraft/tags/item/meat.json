@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "crustaceans:crab",
+    "crustaceans:cooked_crab",
+    "crustaceans:lobster",
+    "crustaceans:cooked_lobster"
+  ]
+}

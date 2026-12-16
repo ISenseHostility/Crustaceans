@@ -1,8 +1,9 @@
 # Uploads the jars of every loader to Modrinth and CurseForge.
 #
 # Runs when a GitHub release is published (all Minecraft versions), or by hand from the Actions tab
-# (pick the Minecraft versions; a dry run by default). Needs the repository secrets MODRINTH_TOKEN and
-# CURSEFORGE_TOKEN: a real publish stops with an error if either is missing. See docs/PUBLISHING.md.
+# (all versions or a comma-separated list such as "26.1, 26.2"; a dry run by default). Needs the
+# repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN: a real publish stops with an error if either
+# is missing. See docs/PUBLISHING.md.
 name: Publish
 
 on:
@@ -11,9 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       minecraft:
-        description: Minecraft versions to publish
-        type: choice
-        options: ['all', '1.21.1', '1.20.1']
+        description: 'Minecraft versions to publish: all, or a comma-separated list of version folders (26.4, 26.3, 26.2, 26.1, 1.21.1, 1.20.1)'
+        type: string
         default: 'all'
       dry_run:
         description: Dry run (build and print what would be uploaded, upload nothing)
@@ -28,13 +28,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  versions:
+    name: Pick the Minecraft versions
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          PICKED: ${{ github.event_name == 'workflow_dispatch' && inputs.minecraft || 'all' }}
+          ALL: '["26.4", "26.3", "26.2", "26.1", "1.21.1", "1.20.1"]'
+        run: |
+          matrix="$(jq -cn --arg picked "$PICKED" --argjson all "$ALL" '
+            if ($picked | gsub("\\s"; "") | ascii_downcase) == "all" then $all
+            else ($picked | split(",") | map(gsub("\\s"; "")) | map(select(. != ""))) as $list
+              | if ($list | length) == 0 then error("No Minecraft version given")
+                elif ($list - $all | length) > 0 then error("Unknown Minecraft version(s): \($list - $all | join(", ")). Known: \($all | join(", "))")
+                else $list end
+            end')"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Publishing: $matrix"
+
   publish:
     name: Publish Minecraft ${{ matrix.minecraft }}
+    needs: versions
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        minecraft: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.minecraft != 'all') && format('["{0}"]', inputs.minecraft) || '["1.21.1", "1.20.1"]') }}
+        minecraft: ${{ fromJSON(needs.versions.outputs.matrix) }}
     defaults:
       run:
         working-directory: ${{ matrix.minecraft }}
@@ -64,6 +86,10 @@ jobs:
             17
             25
             21
+
+      - name: Run Gradle on Java 25 for 26.x
+        if: startsWith(matrix.minecraft, '26.')
+        run: echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@v4
         with:

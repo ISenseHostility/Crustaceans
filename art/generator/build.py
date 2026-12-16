@@ -193,7 +193,7 @@ def build_banner():
         lw, _ = line.size()
         c.blit(line, (w - lw) // 2, y)
     # Loader and version pills.
-    pills = ["FABRIC", "FORGE", "NEOFORGE", "1.20.1 · 1.21.1"]
+    pills = ["FABRIC", "FORGE", "NEOFORGE", "1.20.1 · 1.21.1 · 26.1-26.4"]
     widths = [fonts.text_width(p) + 10 for p in pills]
     x = (w - (sum(widths) + 4 * (len(pills) - 1))) // 2
     for text, pw in zip(pills, widths):
@@ -290,7 +290,7 @@ def build_headers():
 # ---------------------------------------------------------------- two-part badges
 
 BADGES = {
-    "minecraft": ("MINECRAFT", "1.20.1 \u00b7 1.21.1", "#38b764", "#1a1c2c"),
+    "minecraft": ("MINECRAFT", "1.20.1 \u00b7 1.21.1 \u00b7 26.1 - 26.4", "#38b764", "#1a1c2c"),
     "loaders": ("LOADERS", "FABRIC \u00b7 FORGE \u00b7 NEOFORGE", "#ffcd75", "#1a1c2c"),
     "license": ("LICENSE", "ALL RIGHTS RESERVED", "#8b5cc9", WHITE),
     "requires-balm": ("REQUIRES", "BALM", "#41a6f6", "#1a1c2c"),

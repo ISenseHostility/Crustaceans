@@ -1,0 +1,31 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+// Vanilla Minecraft (Mojang mappings) only: no loader classes are visible to common code.
+neoForge {
+    neoFormVersion = neo_form_version
+    accessTransformers.from(file('accesstransformer.cfg'))
+}
+
+dependencies {
+    compileOnly("net.blay09.mods:balm-common:${balm_version}") { transitive = false }
+}
+
+// Assets that are identical for every Minecraft version live in ../../shared/resources;
+// the item model definitions and spawn egg textures every 26.x version needs live in ../../shared/resources-26.
+sourceSets.main.resources.srcDir rootProject.file('../shared/resources')
+sourceSets.main.resources.srcDir rootProject.file('../shared/resources-26')
+
+configurations {
+    commonJava { canBeResolved = false; canBeConsumed = true }
+    commonResources { canBeResolved = false; canBeConsumed = true }
+}
+
+artifacts {
+    commonJava file('src/main/java')
+    commonResources file('src/main/resources')
+    commonResources rootProject.file('../shared/resources')
+    commonResources rootProject.file('../shared/resources-26')
+}

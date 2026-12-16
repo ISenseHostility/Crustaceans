@@ -1,0 +1,8 @@
+// Each loader subproject applies its own toolchain plugin. Declaring them here (unapplied) puts
+// them on one classloader, which keeps Loom and ModDevGradle from clashing.
+plugins {
+    // Minecraft 26.1 and later ship without obfuscation: this Loom plugin needs no mappings or remapping.
+    id 'net.fabricmc.fabric-loom' version "${fabric_loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'me.modmuss50.mod-publish-plugin' version "${mod_publish_version}" apply false
+}

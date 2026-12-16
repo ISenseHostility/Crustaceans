@@ -4,10 +4,13 @@
 //
 //     publishLoader(file: remapJar.archiveFile, loaders: ['fabric'], requires: ['fabric-api'])
 //
-// Balm is always added as a required dependency. Tokens come from the MODRINTH_TOKEN and
-// CURSEFORGE_TOKEN environment variables; a platform without a token is skipped. With no token at
-// all, or with PUBLISH_DRY_RUN=true, `./gradlew publishMods` is a dry run: it prints what it
-// would upload and uploads nothing.
+// Balm is always added as a required dependency. The jar is listed for every Minecraft version in
+// publish_minecraft_versions (comma-separated, in gradle.properties), or else for minecraft_version;
+// <loader>_publish_minecraft_versions, for example forge_publish_minecraft_versions, narrows that
+// list for one loader.
+// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables; a platform without
+// a token is skipped. With no token at all, or with PUBLISH_DRY_RUN=true, `./gradlew publishMods` is
+// a dry run: it prints what it would upload and uploads nothing.
 
 import java.util.regex.Pattern
 
@@ -36,15 +39,21 @@ def changelogFor = { String modVersion ->
 
 def loaderNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
 
+def versionList = { value -> value.toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() } }
+def allGameVersions = versionList(project.findProperty('publish_minecraft_versions') ?: minecraft_version)
+// Names a jar after the version family it covers: "26.1" for 26.1, 26.1.1 and 26.1.2.
+def versionLabel = allGameVersions.size() > 1 ? allGameVersions[0] : minecraft_version
+
 ext.publishLoader = { Map args ->
     List<String> loaders = args.loaders
     List<String> requiredMods = ['balm'] + (args.requires ?: [])
     String loaderName = loaderNames[loaders[0]]
+    List<String> gameVersions = versionList(project.findProperty("${loaders[0]}_publish_minecraft_versions") ?: allGameVersions.join(','))
 
     publishMods {
         file = args.file
-        version = "${project.version}+${minecraft_version}-${loaders[0]}"
-        displayName = "${mod_name} ${project.version} (${loaderName} ${minecraft_version})"
+        version = "${project.version}+${versionLabel}-${loaders[0]}"
+        displayName = "${mod_name} ${project.version} (${loaderName} ${gameVersions.size() > 1 ? "${gameVersions.first()} to ${gameVersions.last()}" : versionLabel})"
         changelog = providers.provider { changelogFor(project.version.toString()) }
         type = [release: STABLE, beta: BETA, alpha: ALPHA][release_type]
         modLoaders.addAll(loaders)
@@ -54,7 +63,7 @@ ext.publishLoader = { Map args ->
             modrinth {
                 accessToken = modrinthToken
                 projectId = modrinth_project_id
-                minecraftVersions.add(minecraft_version)
+                minecraftVersions.addAll(gameVersions)
                 requires(*requiredMods)
             }
         }
@@ -62,7 +71,7 @@ ext.publishLoader = { Map args ->
             curseforge {
                 accessToken = curseforgeToken
                 projectId = curseforge_project_id
-                minecraftVersions.add(minecraft_version)
+                minecraftVersions.addAll(gameVersions)
                 javaVersions.add(JavaVersion.toVersion(java_version))
                 client = true
                 server = true

@@ -1,13 +1,28 @@
 """Writes the version-specific data files (loot tables, recipes, tags, damage type) for one Minecraft version.
 
-Usage: python3 tools/gen_data.py <version>/common/src/main/resources <1.20.1|1.21.1>
+Usage: python3 tools/gen_data.py <version>/common/src/main/resources <1.20.1|1.21.1|26.1|26.2|26.3|26.4>
+
+The data format changed a few times, so each version gets the shape its game reads:
+  1.20.1  plural folder names, item ingredient objects, random_chance_with_looting.
+  1.21.1  singular folder names, enchantment-based loot conditions, result objects.
+  26.1    ingredients are plain item ids.
+  26.2    entity predicate keys are namespaced ("minecraft:flags", "minecraft:equipment").
+  26.3+   loot uses "modifier" and single "condition" objects keyed by "type", whole-number
+          rolls, and recipe_unlocked takes "recipes". Brewing recipes are data files.
 """
 import json
 import os
 import sys
 
 root, version = sys.argv[1], sys.argv[2]
-modern = version == "1.21.1"
+FORMATS = {"1.20.1": 0, "1.21.1": 1, "26.1": 2, "26.2": 3, "26.3": 4, "26.4": 4}
+if version not in FORMATS:
+    sys.exit(f"Unknown version {version}, expected one of {', '.join(FORMATS)}")
+level = FORMATS[version]
+modern = level >= 1        # 1.21 layout
+plain_ingredients = level >= 2
+namespaced_predicates = level >= 3
+loot_v2 = level >= 4
 data = os.path.join(root, "data")
 
 
@@ -17,6 +32,15 @@ def write(path, obj):
     with open(full, "w", newline="\n") as f:
         json.dump(obj, f, indent=2)
         f.write("\n")
+
+
+def condition(kind, **fields):
+    """A loot condition: keyed by "condition" before 26.3 and by "type" from then on."""
+    return {"type" if loot_v2 else "condition": f"minecraft:{kind}", **fields}
+
+
+def predicate(key, value):
+    return {f"minecraft:{key}" if namespaced_predicates else key: value}
 
 
 loot_folder = "loot_table" if modern else "loot_tables"
@@ -29,24 +53,41 @@ entity_tags = "tags/entity_type" if modern else "tags/entity_types"
 write("crustaceans/damage_type/pinch.json", {"exhaustion": 0.1, "message_id": "crustaceans.pinch", "scaling": "never"})
 
 # Entity loot: one raw crab/lobster (cooked when killed by fire), plus a claw at 5% (+1% per Looting level).
+on_fire = condition("entity_properties", entity="this", predicate=predicate("flags", {"is_on_fire": True}))
 if modern:
-    smelt_conditions = [{"condition": "minecraft:any_of", "terms": [
-        {"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}},
-        {"condition": "minecraft:entity_properties", "entity": "direct_attacker", "predicate": {
-            "equipment": {"mainhand": {"predicates": {"minecraft:enchantments": [{"enchantments": "#minecraft:smelts_loot"}]}}}}}]}]
-    claw_condition = {"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
-                      "unenchanted_chance": 0.05,
-                      "enchanted_chance": {"type": "minecraft:linear", "base": 0.06, "per_level_above_first": 0.01}}
+    smelt_condition = condition("any_of", terms=[on_fire, condition(
+        "entity_properties", entity="direct_attacker", predicate=predicate("equipment", {
+            "mainhand": {"predicates": {"minecraft:enchantments": [{"enchantments": "#minecraft:smelts_loot"}]}}}))])
+    claw_condition = condition("random_chance_with_enchanted_bonus", enchantment="minecraft:looting",
+                               unenchanted_chance=0.05,
+                               enchanted_chance={"type": "minecraft:linear", "base": 0.06, "per_level_above_first": 0.01})
 else:
-    smelt_conditions = [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]
-    claw_condition = {"condition": "minecraft:random_chance_with_looting", "chance": 0.05, "looting_multiplier": 0.01}
+    smelt_condition = on_fire
+    claw_condition = condition("random_chance_with_looting", chance=0.05, looting_multiplier=0.01)
+
+
+def pool(entry, pool_condition=None):
+    result = {"rolls": 1 if loot_v2 else 1.0}
+    if level < 2:
+        result["bonus_rolls"] = 0.0
+    if pool_condition:
+        if loot_v2:
+            result["condition"] = pool_condition
+        else:
+            result["conditions"] = [pool_condition]
+    result["entries"] = [entry]
+    return result
+
 
 for creature in ("crab", "lobster"):
+    raw = {"type": "minecraft:item", "name": f"crustaceans:{creature}"}
+    if loot_v2:
+        raw["modifier"] = {"type": "minecraft:furnace_smelt", "condition": smelt_condition}
+    else:
+        raw["functions"] = [{"function": "minecraft:furnace_smelt", "conditions": [smelt_condition]}]
     table = {"type": "minecraft:entity", "pools": [
-        {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": f"crustaceans:{creature}",
-                                                        "functions": [{"function": "minecraft:furnace_smelt", "conditions": smelt_conditions}]}]},
-        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [claw_condition],
-         "entries": [{"type": "minecraft:item", "name": "crustaceans:claw"}]}]}
+        pool(raw),
+        pool({"type": "minecraft:item", "name": "crustaceans:claw"}, claw_condition)]}
     if modern:
         table["random_sequence"] = f"crustaceans:entities/{creature}"
     write(f"crustaceans/{loot_folder}/entities/{creature}.json", table)
@@ -54,18 +95,29 @@ for creature in ("crab", "lobster"):
     # Cooking recipes: same XP and times as cod/salmon, on every cooking block.
     for suffix, kind, time in (("", "smelting", 200), ("_from_smoking", "smoking", 100), ("_from_campfire", "campfire_cooking", 600)):
         result = {"id": f"crustaceans:cooked_{creature}"} if modern else f"crustaceans:cooked_{creature}"
+        ingredient = f"crustaceans:{creature}" if plain_ingredients else {"item": f"crustaceans:{creature}"}
         write(f"crustaceans/{recipe_folder}/cooked_{creature}{suffix}.json", {
             "type": f"minecraft:{kind}", "category": "food", "cookingtime": time, "experience": 0.35,
-            "ingredient": {"item": f"crustaceans:{creature}"}, "result": result})
+            "ingredient": ingredient, "result": result})
         # Unlocks the recipe in the recipe book once the player holds the raw item.
         recipe_id = f"crustaceans:cooked_{creature}{suffix}"
         write(f"crustaceans/{advancement_folder}/recipes/food/cooked_{creature}{suffix}.json", {
             "parent": "minecraft:recipes/root",
             "criteria": {
                 "has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"crustaceans:{creature}" if modern else [f"crustaceans:{creature}"]}]}},
-                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": recipe_id}}},
+                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes" if loot_v2 else "recipe": recipe_id}}},
             "requirements": [["has_the_recipe", "has_item"]],
             "rewards": {"recipes": [recipe_id]}})
+
+# From 26.3 brewing is data-driven: Awkward Potion + Claw = Potion of Water Breathing, for each
+# kind of bottle. (Earlier versions register the same mix in code, see ModBrewing.)
+if loot_v2:
+    for bottle in ("potion", "splash_potion", "lingering_potion"):
+        write(f"crustaceans/{recipe_folder}/brewing/{bottle}_awkward_claw.json", {
+            "type": "minecraft:brewing",
+            "input": {"item": f"minecraft:{bottle}", "potion_contents": {"potions": "minecraft:awkward"}},
+            "reagent": {"item": "crustaceans:claw"},
+            "output": {"id": f"minecraft:{bottle}", "components": {"minecraft:potion_contents": {"potion": "minecraft:water_breathing"}}}})
 
 # Biome tags that decide where each creature spawns. Datapacks can extend them.
 write("crustaceans/tags/worldgen/biome/spawns_crabs.json", {"values": ["minecraft:beach"]})

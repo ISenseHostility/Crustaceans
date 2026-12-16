@@ -1,0 +1,35 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+    id 'me.modmuss50.mod-publish-plugin'
+}
+
+neoForge {
+    version = neoforge_version
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            gameDirectory = project.file('runs/' + it.name)
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument('--nogui')
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    implementation("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
+}
+
+// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+apply from: rootProject.file('../buildlogic/publishing.gradle')
+publishLoader(file: jar.archiveFile, loaders: ['neoforge'])

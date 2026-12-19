@@ -7,6 +7,7 @@ import net.blay09.mods.balm.world.item.BalmCreativeModeTabRegistrar;
 import net.blay09.mods.balm.world.item.BalmItemRegistrar;
 import net.blay09.mods.balm.world.item.BalmItemRegistration;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.food.FoodProperties;
@@ -33,18 +34,21 @@ public final class ModItems {
     }
 
     public static void initialize(BalmItemRegistrar items, ItemFactory factory) {
-        CLAW = items.register("claw", Item::new, properties -> properties.stacksTo(16));
+        CLAW = items.register("claw", Item::new);
         CRAB = items.register("crab", Item::new, properties -> properties.food(food(3, 0.1F)));
         COOKED_CRAB = items.register("cooked_crab", Item::new, properties -> properties.food(food(6, 0.6F)));
         LOBSTER = items.register("lobster", Item::new, properties -> properties.food(food(3, 0.1F)));
         COOKED_LOBSTER = items.register("cooked_lobster", Item::new, properties -> properties.food(food(6, 0.6F)));
 
+        // Dispensers empty these like fish buckets: the creature is released and an empty bucket is left.
         CRAB_BUCKET = items.register("crab_bucket",
                 properties -> factory.createMobBucket(ModEntities::crab, properties),
-                properties -> properties.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY));
+                properties -> properties.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
+                        .dispensed(DispenseBehaviorIds.FILLED_BUCKET));
         LOBSTER_BUCKET = items.register("lobster_bucket",
                 properties -> factory.createMobBucket(ModEntities::lobster, properties),
-                properties -> properties.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY));
+                properties -> properties.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
+                        .dispensed(DispenseBehaviorIds.FILLED_BUCKET));
 
         // Spawn eggs have their own textures since 1.21.5, so they take no colours.
         CRAB_SPAWN_EGG = items.register("crab_spawn_egg",

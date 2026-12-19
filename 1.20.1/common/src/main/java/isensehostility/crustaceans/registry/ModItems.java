@@ -28,7 +28,7 @@ public final class ModItems {
     }
 
     public static void initialize(ItemFactory factory) {
-        CLAW = register("claw", () -> new Item(new Item.Properties().stacksTo(16)));
+        CLAW = register("claw", () -> new Item(new Item.Properties()));
         CRAB = register("crab", () -> new Item(new Item.Properties().food(food(3, 0.1F))));
         COOKED_CRAB = register("cooked_crab", () -> new Item(new Item.Properties().food(food(6, 0.6F))));
         LOBSTER = register("lobster", () -> new Item(new Item.Properties().food(food(3, 0.1F))));

@@ -23,6 +23,9 @@ public class CrustaceansConfig {
 
         @Comment("If true, crabs also pinch other mobs (turtles, villagers, pets...), not just players.")
         public boolean pinchOtherMobs = false;
+
+        @Comment("If true, crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
+        public boolean petCrabsPinch = false;
     }
 
     public static class Spawning {

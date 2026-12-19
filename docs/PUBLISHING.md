@@ -48,9 +48,26 @@ Minecraft 26.1 to 26.4 notes:
   `data/crustaceans/forge/biome_modifier/natural_spawns.json`.
 - On NeoForge 26.x the mod adds its items to the vanilla creative tabs itself: Balm's callback
   listens on the wrong event bus there.
+- From 26.4 dispensing is an item component: the crab and lobster buckets get vanilla's
+  `filled_bucket` dispense behaviour in `ModItems`. Older versions register the behaviour in
+  `ModDispenserBehaviors`, from each loader's common setup.
+- `common/src/main/resources/pack.mcmeta` gives the version's resource pack format as `min_format`
+  and its data pack format as `max_format`, since the one file describes both the jar's assets and
+  its data (26.1: 84 and 101, 26.4: 104 and 129). The numbers are in `version.json` inside the
+  Minecraft jar (`pack_version`). Update them when porting. 26.2 and 26.3 still declare
+  `pack_format` 34.
 
 To try the mod in game: `./gradlew :fabric:runClient`, `:neoforge:runClient` or `:forge:runClient`
 (and `runServer`). Each run keeps its world in `<loader>/runs/`.
+
+On Forge for 1.21.1, every dev run logs `Cannot get config value before config is loaded` from
+Balm's config reload listener as the game stops, even if the config was not touched. Forge throws
+this only in a development environment, and config changes made while the game runs still apply.
+It is in Balm 21.0.68, the newest Balm for 1.21.1, so the fix has to come from Balm.
+
+To release a version for some Minecraft versions only, set `version=` in those folders only and start
+**Publish** by hand with that list, with **Dry run** unticked. A GitHub release would also start the
+other folders, and their jobs fail the tag check.
 
 ## Releasing a new version
 

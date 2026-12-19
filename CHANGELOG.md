@@ -3,6 +3,29 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.1.1
+
+Fixes for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. The 26.2 and 26.3 builds stay on 1.1.0.
+
+### Fixes
+
+- Dispensers threw crab and lobster buckets out as items. They now release the crab or lobster with
+  its water and keep the empty bucket, like fish buckets.
+- Baby crabs pinched. They no longer do.
+- Crabs that have a name, are on a lead or were released from a bucket pinched whoever walked into
+  them, owner included. They no longer do. The new config option `pinching.petCrabsPinch` turns this
+  back on.
+- Claws stacked to 16. They stack to 64 now, like other brewing ingredients.
+- Every crab looked for entities to pinch every tick, even with pinching off or on Peaceful. Crabs
+  now check the settings first, and look only for players unless `pinching.pinchOtherMobs` is on.
+- The 26.1 and 26.4 jars declared the pack format of 1.21.1 (34) in `pack.mcmeta`. They now declare
+  the formats of their own Minecraft version.
+- The README and the mod pages named the wrong config file for NeoForge on 26.3 and 26.4. There it is
+  `config/crustaceans-local.toml`.
+- The README and the mod pages now say to change the config while the game is closed on Forge for
+  1.20.1. Forge there can read the file while an editor is still saving it, and then writes the
+  defaults over it.
+
 ## 1.1.0
 
 The multiloader release: Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4, on Fabric, Forge and
@@ -19,7 +42,8 @@ NeoForge.
   models and walk animations are now plain vanilla models.
 - Crab and lobster spawn eggs. On 26.x they have their own textures, like the vanilla eggs there.
 - A Crustaceans creative tab. The items also show up in the matching vanilla tabs.
-- A config file, `config/crustaceans-common.toml`:
+- A config file, `config/crustaceans-common.toml` (`config/crustaceans-local.toml` on NeoForge for
+  26.3 and 26.4):
   - pinch damage, pinching on Peaceful, and pinching other mobs;
   - crab and lobster spawning on or off, spawn weight and group sizes (spawn options are back:
     1.19.2 had removed them).

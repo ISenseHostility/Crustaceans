@@ -4,12 +4,14 @@ import isensehostility.crustaceans.Crustaceans;
 import isensehostility.crustaceans.client.CrustaceansClient;
 import isensehostility.crustaceans.platform.VanillaItemFactory;
 import isensehostility.crustaceans.registry.ModBrewing;
+import isensehostility.crustaceans.registry.ModDispenserBehaviors;
 import isensehostility.crustaceans.registry.ModItems;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.client.BalmClient;
 import net.blay09.mods.balm.forge.platform.runtime.ForgeLoadContext;
 import net.minecraftforge.event.brewing.BrewingRecipeRegisterEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
@@ -25,6 +27,11 @@ public class ForgeCrustaceans {
             BalmClient.initializeMod(Crustaceans.MOD_ID, context, CrustaceansClient::initialize);
         }
         BrewingRecipeRegisterEvent.BUS.addListener(ForgeCrustaceans::registerBrewingRecipes);
+        FMLCommonSetupEvent.getBus(loadingContext.getModBusGroup()).addListener(ForgeCrustaceans::commonSetup);
+    }
+
+    private static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModDispenserBehaviors::register);
     }
 
     private static void registerBrewingRecipes(BrewingRecipeRegisterEvent event) {

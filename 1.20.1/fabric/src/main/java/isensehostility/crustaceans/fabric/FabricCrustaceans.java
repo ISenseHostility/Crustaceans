@@ -4,6 +4,7 @@ import isensehostility.crustaceans.Crustaceans;
 import isensehostility.crustaceans.entity.CrabEntity;
 import isensehostility.crustaceans.entity.LobsterEntity;
 import isensehostility.crustaceans.platform.VanillaItemFactory;
+import isensehostility.crustaceans.registry.ModDispenserBehaviors;
 import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSpawns;
@@ -34,6 +35,7 @@ public class FabricCrustaceans implements ModInitializer {
 
             // A vanilla potion mix also covers splash and lingering potions.
             FabricBrewingRecipeRegistry.registerPotionRecipe(Potions.AWKWARD, Ingredient.of(ModItems.CLAW.get()), Potions.WATER_BREATHING);
+            ModDispenserBehaviors.register();
         });
     }
 }

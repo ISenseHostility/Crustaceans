@@ -3,6 +3,7 @@ package isensehostility.crustaceans.fabric;
 import isensehostility.crustaceans.Crustaceans;
 import isensehostility.crustaceans.platform.VanillaItemFactory;
 import isensehostility.crustaceans.registry.ModBrewing;
+import isensehostility.crustaceans.registry.ModDispenserBehaviors;
 import isensehostility.crustaceans.registry.ModItems;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.fabric.platform.runtime.FabricLoadContext;
@@ -16,5 +17,6 @@ public class FabricCrustaceans implements ModInitializer {
         Balm.initializeMod(Crustaceans.MOD_ID, FabricLoadContext.INSTANCE, registrars -> Crustaceans.initialize(registrars, VanillaItemFactory.INSTANCE));
         ModItems.addToVanillaCreativeModeTabs();
         FabricPotionBrewingBuilder.BUILD.register(ModBrewing::register);
+        ModDispenserBehaviors.register();
     }
 }

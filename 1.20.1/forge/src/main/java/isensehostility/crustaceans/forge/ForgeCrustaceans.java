@@ -6,6 +6,7 @@ import isensehostility.crustaceans.client.CrustaceansClient;
 import isensehostility.crustaceans.entity.CrabEntity;
 import isensehostility.crustaceans.entity.LobsterEntity;
 import isensehostility.crustaceans.registry.ModBrewing;
+import isensehostility.crustaceans.registry.ModDispenserBehaviors;
 import isensehostility.crustaceans.registry.ModEntities;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.client.BalmClient;
@@ -58,6 +59,7 @@ public class ForgeCrustaceans {
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModDispenserBehaviors::register);
         event.enqueueWork(() -> BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
             @Override
             public boolean isInput(ItemStack input) {

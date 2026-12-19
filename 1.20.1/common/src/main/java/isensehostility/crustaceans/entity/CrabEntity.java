@@ -90,15 +90,20 @@ public class CrabEntity extends Animal implements Bucketable {
         }
     }
 
-    /** Pinches whatever stands in the crab. Runs on the server only; i-frames limit it to one hit per half second. */
+    /**
+     * Pinches whatever stands in the crab. Runs on the server only; i-frames limit it to one hit per
+     * half second. The settings are checked before anything is looked up, and unless other mobs can
+     * be pinched only players are looked up.
+     */
     private void pinchTouchingEntities() {
-        List<LivingEntity> touching = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox(), this::canPinch);
-        if (touching.isEmpty()) {
+        CrustaceansConfig.Pinching pinching = CrustaceansConfig.getActive().pinching;
+        if (!pinchesNow(level(), pinching)) {
             return;
         }
 
-        CrustaceansConfig.Pinching pinching = CrustaceansConfig.getActive().pinching;
-        if (pinching.damage <= 0.0 || (level().getDifficulty() == Difficulty.PEACEFUL && !pinching.pinchInPeaceful)) {
+        Class<? extends LivingEntity> targetType = pinching.pinchOtherMobs ? LivingEntity.class : Player.class;
+        List<? extends LivingEntity> touching = level().getEntitiesOfClass(targetType, getBoundingBox(), this::canPinch);
+        if (touching.isEmpty()) {
             return;
         }
 
@@ -108,6 +113,25 @@ public class CrabEntity extends Animal implements Bucketable {
                 target.hurt(source, (float) pinching.damage);
             }
         }
+    }
+
+    /**
+     * Whether this crab pinches at all right now. Babies never do, and neither do crabs that someone
+     * has named, put on a lead or released from a bucket, unless petCrabsPinch is set.
+     */
+    private boolean pinchesNow(Level level, CrustaceansConfig.Pinching pinching) {
+        if (pinching.damage <= 0.0 || isBaby()) {
+            return false;
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL && !pinching.pinchInPeaceful) {
+            return false;
+        }
+        return pinching.petCrabsPinch || !isPet();
+    }
+
+    /** A crab that someone has named, put on a lead or released from a bucket. */
+    private boolean isPet() {
+        return hasCustomName() || isLeashed() || fromBucket();
     }
 
     private boolean canPinch(LivingEntity entity) {

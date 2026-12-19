@@ -73,13 +73,17 @@ the 8:00 version, as usual.
 
 <img src="docs/images/header-configuration.png" alt="Configuration" width="100%">
 
-The config file is `config/crustaceans-common.toml`. It is created the first time the game starts.
+The config file is `config/crustaceans-common.toml`, or `config/crustaceans-local.toml` on NeoForge for
+26.3 and 26.4. It is created the first time the game starts. On Forge for 1.20.1, change it while the
+game is closed: if it is saved while the game runs, Forge can read it half-written and put the
+defaults back.
 
 | Option | Default | What it does |
 |---|---|---|
 | `pinching.damage` | `2.0` | Damage of one pinch, in half-hearts. `0` turns pinching off. |
 | `pinching.pinchInPeaceful` | `false` | Crabs also pinch on Peaceful. |
 | `pinching.pinchOtherMobs` | `false` | Crabs also pinch other mobs (turtles, villagers, pets...), not only players. |
+| `pinching.petCrabsPinch` | `false` | Crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; not in the 26.2 and 26.3 builds.) |
 | `spawning.crabs` | `true` | Crabs spawn naturally. |
 | `spawning.crabWeight` | `12` | How common crabs are. |
 | `spawning.crabMinGroupSize`, `crabMaxGroupSize` | `2`, `4` | Crab group size. |
@@ -131,6 +135,10 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.1.1** (1.20.1, 1.21.1, 26.1 and 26.4): dispensers release crabs and lobsters from their buckets,
+baby crabs and pet crabs (named, on a lead or released from a bucket) no longer pinch, claws stack to
+64, and the 26.1 and 26.4 jars declare the right pack format.
 
 **1.1.0**: ported to 1.20.1, 1.21.1 and 26.1 to 26.4 on Fabric, Forge and NeoForge, now on Balm
 instead of GeckoLib. New: spawn eggs, a creative tab, a config file with spawn options, biome tags

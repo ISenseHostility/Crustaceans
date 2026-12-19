@@ -106,9 +106,9 @@ Spawn changes apply after a world restart. To change *where* they spawn, overrid
 
 | Minecraft | Loader | Needs |
 |---|---|---|
-| 26.4 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 26.4 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
-| 26.4 | Forge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
+| 26.4, 26.4.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
+| 26.4, 26.4.1 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
+| 26.4, 26.4.1 | Forge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
 | 26.3 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
 | 26.3 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |
 | 26.3 | Forge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |

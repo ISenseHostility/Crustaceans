@@ -5,7 +5,13 @@ publishes as the release notes on Modrinth and CurseForge, so keep the heading a
 
 ## 1.1.1
 
-Fixes for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. The 26.2 and 26.3 builds stay on 1.1.0.
+Fixes for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. The 26.2 and 26.3 builds stay on 1.1.0. The 26.4
+jars are also listed for 26.4.1, where they were tested on all three loaders.
+
+On Fabric, the first start after updating logs an error that the config file has a missing
+property (the new `pinching.petCrabsPinch`). Balm adds it with its default, keeps your other
+settings and saves a backup of the old file as `crustaceans-common.toml.bak1`. Nothing needs to
+be done.
 
 ### Fixes
 

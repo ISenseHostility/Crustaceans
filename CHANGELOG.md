@@ -3,6 +3,20 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.1.2
+
+The 26.4 jars, rebuilt against Minecraft 26.4.1 (Forge 68.0.1, NeoForge 26.4.1.4-beta, Fabric API
+0.170.0). They still run on 26.4, and are listed for 26.4 and 26.4.1. The mod itself is unchanged
+from 1.1.1. The other Minecraft versions stay on 1.1.1 (26.2 and 26.3 on 1.1.0).
+
+Tested on 26.4.1 servers with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge 68.0.1, and on
+26.4 servers with NeoForge 26.4.0.19-beta and Forge 67.0.2, the oldest builds these jars accept.
+
+Updating from 1.1.0? You also get the 1.1.1 fixes: dispensers release crabs and lobsters, baby and
+pet crabs no longer pinch, and claws stack to 64. On Fabric, the first start logs an error about the
+new config option `pinching.petCrabsPinch`. Balm adds it with its default and keeps your other
+settings, so nothing needs to be done.
+
 ## 1.1.1
 
 Fixes for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. The 26.2 and 26.3 builds stay on 1.1.0. The 26.4

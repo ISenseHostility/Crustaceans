@@ -32,7 +32,7 @@ dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
     compileOnly("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
     // Dev runs use the Modrinth release jar (what players install), which carries its libraries as jar-in-jar.
-    runtimeOnly("maven.modrinth:balm:${balm_version}+forge-${minecraft_version}")
+    runtimeOnly("maven.modrinth:balm:${balm_version}+forge-${project.findProperty('balm_minecraft_version') ?: minecraft_version}")
 }
 
 // Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).

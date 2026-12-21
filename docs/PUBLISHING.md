@@ -9,7 +9,8 @@
                       three): common, fabric, forge, neoforge
 26.2/                 Gradle build for Minecraft 26.2: common, fabric, neoforge
 26.3/                 Gradle build for Minecraft 26.3: common, fabric, forge, neoforge
-26.4/                 Gradle build for Minecraft 26.4: common, fabric, forge, neoforge
+26.4/                 Gradle build for Minecraft 26.4 and 26.4.1 (one jar per loader for both, built
+                      against 26.4.1): common, fabric, forge, neoforge
 shared/resources/     assets used by every version (textures, language files, item models)
 shared/resources-26/  assets only 26.x uses (item model definitions in items/, spawn egg models
                       and textures)

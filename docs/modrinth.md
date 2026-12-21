@@ -135,6 +135,8 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="100%">
 
+**1.1.2** (26.4 and 26.4.1): the 26.4 jars, rebuilt against Minecraft 26.4.1. No other changes.
+
 **1.1.1** (1.20.1, 1.21.1, 26.1 and 26.4): dispensers release crabs and lobsters from their buckets,
 baby crabs and pet crabs (named, on a lead or released from a bucket) no longer pinch, claws stack to
 64, and the 26.1 and 26.4 jars declare the right pack format.

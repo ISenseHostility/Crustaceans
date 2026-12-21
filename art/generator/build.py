@@ -317,7 +317,7 @@ def build_badges():
             c.put(lw, y, OUTLINE)
         c.blit(text_sprite(label, WHITE), 5, 3)
         c.blit(text_sprite(value, value_text), lw + 5, 3)
-        c.save(os.path.join(OUT, "badge-" + key + ".png"), 3)
+        c.save(os.path.join(OUT, "badge-" + key + ".png"), 2)
 
 
 def _shade(color, factor=0.72):
@@ -381,7 +381,7 @@ def build_pills():
         x = 4 + iw + 4
         c.blit(text_sprite(label, GOLD, fonts.TINY), x, 7)
         c.blit(text_sprite(name, WHITE), x + label_w + 4, 5)
-        c.save(os.path.join(OUT, "pill-" + key + ".png"), 3)
+        c.save(os.path.join(OUT, "pill-" + key + ".png"), 2)
 
 
 # ---------------------------------------------------------------- item icons for the item tables

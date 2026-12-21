@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="26">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="26">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-license.png" alt="License: All Rights Reserved" height="26">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" width="376" height="26">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-loaders.png" alt="Loaders: Fabric, Forge, NeoForge" width="388" height="26">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/badge-license.png" alt="License: All Rights Reserved" width="332" height="26">
 </p>
 
 <p align="center">
@@ -126,11 +126,11 @@ There is no Forge build for 26.1 and 26.2: Balm has no Forge build for 26.2, and
 builds for 26.1 do not start. Use NeoForge or Fabric there.
 
 <p>
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-fabric.png" alt="Runs on Fabric" height="34">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-forge.png" alt="Runs on Forge" height="34">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-neoforge.png" alt="Runs on NeoForge" height="34">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-balm.png" alt="Requires Balm" height="34">
-  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-fabric-api.png" alt="On Fabric, requires Fabric API" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-fabric.png" alt="Runs on Fabric" width="178" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-forge.png" alt="Runs on Forge" width="172" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-runs-on-neoforge.png" alt="Runs on NeoForge" width="216" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-balm.png" alt="Requires Balm" width="162" height="34">
+  <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/pill-requires-fabric-api.png" alt="On Fabric, requires Fabric API" width="234" height="34">
 </p>
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="100%">

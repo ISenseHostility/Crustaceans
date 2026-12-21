@@ -4,7 +4,12 @@ import isensehostility.crustaceans.Crustaceans;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.platform.config.reflection.Comment;
 import net.blay09.mods.balm.platform.config.reflection.Config;
+import net.blay09.mods.balm.platform.config.reflection.Range;
 
+/**
+ * The mod's settings. Option names in the in-game config screen come from the
+ * crustaceans.configuration.* keys in the language files.
+ */
 @Config(Crustaceans.MOD_ID)
 public class CrustaceansConfig {
 
@@ -16,6 +21,7 @@ public class CrustaceansConfig {
 
     public static class Pinching {
         @Comment("Damage dealt by one pinch (in half-hearts). Set to 0 to turn pinching off.")
+        @Range(min = "0", max = "100")
         public double damage = 2.0;
 
         @Comment("If true, crabs also pinch on Peaceful difficulty.")
@@ -26,6 +32,11 @@ public class CrustaceansConfig {
 
         @Comment("If true, crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
         public boolean petCrabsPinch = false;
+
+        /** The damage, kept within its range in case the file was edited by hand. */
+        public float damage() {
+            return (float) Math.clamp(damage, 0.0, 100.0);
+        }
     }
 
     public static class Spawning {
@@ -33,25 +44,41 @@ public class CrustaceansConfig {
         public boolean crabs = true;
 
         @Comment("Spawn weight of crabs. Higher is more common.")
+        @Range(min = "0", max = "1000")
         public int crabWeight = 12;
 
         @Comment("Smallest crab group.")
+        @Range(min = "1", max = "16")
         public int crabMinGroupSize = 2;
 
         @Comment("Largest crab group.")
+        @Range(min = "1", max = "16")
         public int crabMaxGroupSize = 4;
 
         @Comment("If true, lobsters spawn naturally.")
         public boolean lobsters = true;
 
         @Comment("Spawn weight of lobsters. Higher is more common.")
+        @Range(min = "0", max = "1000")
         public int lobsterWeight = 12;
 
         @Comment("Smallest lobster group.")
+        @Range(min = "1", max = "16")
         public int lobsterMinGroupSize = 3;
 
         @Comment("Largest lobster group.")
+        @Range(min = "1", max = "16")
         public int lobsterMaxGroupSize = 6;
+
+        /** A spawn weight, kept within its range in case the file was edited by hand. */
+        public static int weight(int weight) {
+            return Math.clamp(weight, 0, 1000);
+        }
+
+        /** A group size, kept within its range in case the file was edited by hand. */
+        public static int groupSize(int size) {
+            return Math.clamp(size, 1, 16);
+        }
     }
 
     private static final CrustaceansConfig DEFAULTS = new CrustaceansConfig();

@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:beach"
+    "minecraft:beach",
+    {
+      "id": "#c:is_beach",
+      "required": false
+    }
   ]
 }

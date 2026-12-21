@@ -1,22 +1,27 @@
 package isensehostility.crustaceans.forge.registry;
 
 import isensehostility.crustaceans.platform.ModRegistrars;
+import isensehostility.crustaceans.registry.ModSounds;
 import net.blay09.mods.balm.world.entity.BalmEntityTypeRegistrar;
 import net.blay09.mods.balm.world.item.BalmCreativeModeTabRegistrar;
 import net.blay09.mods.balm.world.item.BalmItemRegistrar;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
 /**
- * Registers the mod's entity types, items and creative tab with Forge's own deferred registers, and
- * adds its spawns with a Forge biome modifier. Balm's Forge registrars for 26.3 and later ask Forge
- * for each entry's holder as soon as it is registered, before Forge has created it, and crash; its
- * biome modifications refuse to add spawns. Forge fires its registry events in vanilla order, so
- * entity types still exist before the spawn eggs and buckets that refer to them.
+ * Registers the mod's sound events, entity types, items and creative tab with Forge's own deferred
+ * registers, and adds its spawns with a Forge biome modifier. Balm's Forge registrars for 26.3 and
+ * later ask Forge for each entry's holder as soon as it is registered, before Forge has created it,
+ * and crash; its biome modifications refuse to add spawns. Forge fires its registry events in
+ * vanilla order, so entity types still exist before the spawn eggs and buckets that refer to them.
  */
 public final class ForgeRegistrars implements ModRegistrars {
 
+    private final DeferredRegister<SoundEvent> soundEvents;
     private final ForgeEntityTypeRegistrar entityTypes;
     private final ForgeItemRegistrar items;
     private final ForgeCreativeModeTabRegistrar creativeModeTabs;
@@ -26,9 +31,16 @@ public final class ForgeRegistrars implements ModRegistrars {
     public ForgeRegistrars(String namespace, BusGroup modBusGroup) {
         this.namespace = namespace;
         this.modBusGroup = modBusGroup;
+        this.soundEvents = DeferredRegister.create(Registries.SOUND_EVENT, namespace);
+        soundEvents.register(modBusGroup);
         this.entityTypes = new ForgeEntityTypeRegistrar(namespace, modBusGroup);
         this.items = new ForgeItemRegistrar(namespace, modBusGroup);
         this.creativeModeTabs = new ForgeCreativeModeTabRegistrar(namespace, modBusGroup);
+    }
+
+    @Override
+    public void soundEvents(Consumer<ModSounds.Registrar> initializer) {
+        initializer.accept((name, sound) -> soundEvents.register(name, () -> sound));
     }
 
     @Override

@@ -1,19 +1,23 @@
 package isensehostility.crustaceans.platform;
 
+import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModSpawns;
 import net.blay09.mods.balm.core.BalmRegistrars;
 import net.blay09.mods.balm.world.entity.BalmEntityTypeRegistrar;
 import net.blay09.mods.balm.world.item.BalmCreativeModeTabRegistrar;
 import net.blay09.mods.balm.world.item.BalmItemRegistrar;
+import net.minecraft.core.registries.Registries;
 
 import java.util.function.Consumer;
 
 /**
- * Where the mod's entity types, items and creative tab are registered and its natural spawns added:
- * through Balm, except on Forge, where Balm's registrars crash and Balm adds no spawns from 26.3 on,
- * so Forge brings its own (see ForgeRegistrars).
+ * Where the mod's sound events, entity types, items and creative tab are registered and its natural
+ * spawns added: through Balm, except on Forge, where Balm's registrars crash and Balm adds no spawns
+ * from 26.3 on, so Forge brings its own (see ForgeRegistrars).
  */
 public interface ModRegistrars {
+
+    void soundEvents(Consumer<ModSounds.Registrar> initializer);
 
     void entityTypes(Consumer<BalmEntityTypeRegistrar> initializer);
 
@@ -26,6 +30,12 @@ public interface ModRegistrars {
 
     static ModRegistrars of(BalmRegistrars registrars) {
         return new ModRegistrars() {
+            @Override
+            public void soundEvents(Consumer<ModSounds.Registrar> initializer) {
+                registrars.registrar(Registries.SOUND_EVENT,
+                        sounds -> initializer.accept((name, sound) -> sounds.register(name, id -> sound)));
+            }
+
             @Override
             public void entityTypes(Consumer<BalmEntityTypeRegistrar> initializer) {
                 registrars.entityTypes(initializer);

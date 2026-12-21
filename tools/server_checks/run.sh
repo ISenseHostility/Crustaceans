@@ -1,0 +1,98 @@
+#!/bin/bash
+# Runs checks.py against a real dedicated server with the given mod jars.
+#
+#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|wander|beach> <jar>...
+#
+# for example, from the repository root after building 26.4:
+#
+#   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.2.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#
+# Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
+# build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
+# loader between runs; the world is made anew each time. It needs ports 25565 and 25575 free.
+# JAVA picks the java to run it with (default: java): 17 or newer for 1.20.1, 21 for 1.21.1, 25 for 26.x.
+#
+# Prints the checks' PASS/FAIL/INFO lines, the config file the mod wrote and the log lines that look
+# like problems. The full log is server.log in the server folder.
+set -u
+if [ $# -lt 5 ]; then sed -n 2,18p "$0"; exit 2; fi
+loader=$1; mc=$2; lv=$3; mode=$4; shift 4
+here=$(cd "$(dirname "$0")" && pwd)
+java=${JAVA:-java}
+case $mc in
+  1.20.1) era=1.20.1;;
+  1.21.1) era=1.21.1;;
+  *) era=26;;
+esac
+jars=()
+for m in "$@"; do jars+=("$(cd "$(dirname "$m")" && pwd)/$(basename "$m")") || exit 1; done
+dir=${WORK:-$here/../../build/server-checks/$loader-$mc-$lv}
+mkdir -p "$dir" && cd "$dir" || exit 1
+log=$PWD/server.log
+
+case $loader in
+  fabric)
+    # The Fabric launcher downloads the Minecraft server itself on the first start.
+    [ -f fabric-server-launch.jar ] || curl -sSfL -o fabric-server-launch.jar \
+        "https://meta.fabricmc.net/v2/versions/loader/$mc/$lv/1.1.2/server/jar" || exit 1
+    cmd=("$java" -Xmx3G -jar fabric-server-launch.jar nogui);;
+  neoforge)
+    if [ ! -f libraries/net/neoforged/neoforge/$lv/unix_args.txt ]; then
+      curl -sSfL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$lv/neoforge-$lv-installer.jar" || exit 1
+      "$java" -jar installer.jar --installServer . > install.log 2>&1 || { tail -20 install.log; exit 1; }
+    fi
+    cmd=("$java" -Xmx3G @libraries/net/neoforged/neoforge/$lv/unix_args.txt nogui);;
+  forge)
+    shim=$(ls forge-*-shim.jar 2>/dev/null | head -1)
+    if [ -z "$shim" ] && [ ! -f libraries/net/minecraftforge/forge/$mc-$lv/unix_args.txt ]; then
+      curl -sSfL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$mc-$lv/forge-$mc-$lv-installer.jar" || exit 1
+      "$java" -jar installer.jar --installServer . > install.log 2>&1 || { tail -20 install.log; exit 1; }
+      shim=$(ls forge-*-shim.jar 2>/dev/null | head -1)
+    fi
+    if [ -n "$shim" ]; then cmd=("$java" -Xmx3G -jar "$shim" nogui)
+    else cmd=("$java" -Xmx3G @libraries/net/minecraftforge/forge/$mc-$lv/unix_args.txt nogui); fi;;
+  *) echo "unknown loader: $loader"; exit 2;;
+esac
+
+rm -rf mods world logs crash-reports config/crustaceans*
+mkdir -p mods
+cp "${jars[@]}" mods/ || exit 1
+echo "eula=true" > eula.txt
+if [ "$mode" = beach ]; then level_type='minecraft\:normal'; else level_type='minecraft\:flat'; fi
+cat > server.properties <<PROPS
+enable-rcon=true
+rcon.port=25575
+rcon.password=checks
+online-mode=false
+level-type=$level_type
+level-seed=crustaceans
+generate-structures=false
+spawn-protection=0
+max-tick-time=-1
+sync-chunk-writes=false
+difficulty=easy
+pause-when-empty-seconds=0
+PROPS
+
+"${cmd[@]}" > "$log" 2>&1 < /dev/null &
+pid=$!
+for _ in $(seq 1 180); do
+  grep -q "RCON running on" "$log" && break
+  kill -0 $pid 2>/dev/null || break
+  sleep 5
+done
+if ! grep -q "RCON running on" "$log"; then
+  echo "The server did not start. End of $log:"; tail -60 "$log"; kill $pid 2>/dev/null; exit 1
+fi
+sleep 2
+python3 -I "$here/checks.py" "$mode" "$era"
+status=$?
+for _ in $(seq 1 60); do kill -0 $pid 2>/dev/null || break; sleep 2; done
+kill $pid 2>/dev/null
+echo "-- config:"
+cat config/crustaceans*.toml world/serverconfig/crustaceans*.toml 2>/dev/null
+echo "-- possible problems in the log:"
+grep -n -i -E "error|exception|warn.*crustaceans|failed|couldn't|could not|unknown|missing" "$log" \
+    | grep -v -i -E "rcon|keystore|Ambiguity|refmap|No key layers in MapLike" | head -30
+exit $status

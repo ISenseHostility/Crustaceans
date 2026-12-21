@@ -33,7 +33,7 @@ public final class ModItems {
     }
 
     public static void initialize(BalmItemRegistrar items, ItemFactory factory) {
-        CLAW = items.register("claw", Item::new, properties -> properties.stacksTo(16));
+        CLAW = items.register("claw", Item::new);
         CRAB = items.register("crab", Item::new, properties -> properties.food(food(3, 0.1F)));
         COOKED_CRAB = items.register("cooked_crab", Item::new, properties -> properties.food(food(6, 0.6F)));
         LOBSTER = items.register("lobster", Item::new, properties -> properties.food(food(3, 0.1F)));

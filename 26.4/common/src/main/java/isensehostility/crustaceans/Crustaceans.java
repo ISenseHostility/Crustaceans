@@ -5,6 +5,7 @@ import isensehostility.crustaceans.platform.ItemFactory;
 import isensehostility.crustaceans.platform.ModRegistrars;
 import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
+import isensehostility.crustaceans.registry.ModSounds;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.core.BalmRegistrars;
 import net.minecraft.resources.Identifier;
@@ -24,9 +25,10 @@ public final class Crustaceans {
         initialize(ModRegistrars.of(registrars), itemFactory);
     }
 
-    /** Same, with the entity types, items, creative tab and spawns going to the given registrars. */
+    /** Same, with the sound events, entity types, items, creative tab and spawns going to the given registrars. */
     public static void initialize(ModRegistrars registrars, ItemFactory itemFactory) {
         Balm.config().registerConfig(CrustaceansConfig.class);
+        registrars.soundEvents(ModSounds::initialize);
         registrars.entityTypes(ModEntities::initialize);
         registrars.items(items -> ModItems.initialize(items, itemFactory));
         registrars.creativeModeTabs(ModItems::initializeCreativeModeTabs);

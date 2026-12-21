@@ -17,8 +17,10 @@ public final class ModEntities {
     }
 
     public static void initialize() {
+        // Crabs are creatures, like turtles: they share the land animals' mob cap instead of the fishes',
+        // also spawn as beaches generate, and stay put instead of despawning.
         CRAB = Balm.getEntities().registerEntity(Crustaceans.id("crab"),
-                EntityType.Builder.of(CrabEntity::new, MobCategory.WATER_AMBIENT).sized(0.8F, 0.4F).clientTrackingRange(8),
+                EntityType.Builder.of(CrabEntity::new, MobCategory.CREATURE).sized(0.8F, 0.4F).clientTrackingRange(8),
                 CrabEntity::createAttributes);
         LOBSTER = Balm.getEntities().registerEntity(Crustaceans.id("lobster"),
                 EntityType.Builder.of(LobsterEntity::new, MobCategory.WATER_AMBIENT).sized(0.8F, 0.3F).clientTrackingRange(8),

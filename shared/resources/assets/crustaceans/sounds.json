@@ -1,0 +1,79 @@
+{
+  "entity.crab.hurt": {
+    "subtitle": "subtitles.crustaceans.entity.crab.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.crab.death": {
+    "subtitle": "subtitles.crustaceans.entity.crab.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.crab.step": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.step",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "entity.crab.pinch": {
+    "subtitle": "subtitles.crustaceans.entity.crab.pinch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.lobster.hurt": {
+    "subtitle": "subtitles.crustaceans.entity.lobster.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.lobster.death": {
+    "subtitle": "subtitles.crustaceans.entity.lobster.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.bucket.fill_crab": {
+    "subtitle": "subtitles.crustaceans.item.bucket.fill_crab",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill_fish",
+        "type": "event"
+      }
+    ]
+  },
+  "item.bucket.fill_lobster": {
+    "subtitle": "subtitles.crustaceans.item.bucket.fill_lobster",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill_fish",
+        "type": "event"
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@ package isensehostility.crustaceans.neoforge;
 import isensehostility.crustaceans.Crustaceans;
 import isensehostility.crustaceans.client.CrustaceansClient;
 import isensehostility.crustaceans.platform.VanillaItemFactory;
+import isensehostility.crustaceans.registry.ModDispenserBehaviors;
 import isensehostility.crustaceans.registry.ModItems;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.client.BalmClient;
@@ -11,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 @Mod(Crustaceans.MOD_ID)
@@ -24,6 +26,11 @@ public class NeoForgeCrustaceans {
         }
         // A mod bus event; Balm's own creative tab callback registers it on the game bus, which NeoForge rejects.
         modEventBus.addListener(NeoForgeCrustaceans::addToVanillaTabs);
+        modEventBus.addListener(NeoForgeCrustaceans::commonSetup);
+    }
+
+    private static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModDispenserBehaviors::register);
     }
 
     private static void addToVanillaTabs(BuildCreativeModeTabContentsEvent event) {

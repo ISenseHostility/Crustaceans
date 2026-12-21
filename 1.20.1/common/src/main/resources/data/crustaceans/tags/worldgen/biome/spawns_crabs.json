@@ -1,5 +1,14 @@
 {
   "values": [
-    "minecraft:beach"
+    "minecraft:beach",
+    "#minecraft:is_beach",
+    {
+      "id": "#c:beach",
+      "required": false
+    },
+    {
+      "id": "#forge:is_beach",
+      "required": false
+    }
   ]
 }

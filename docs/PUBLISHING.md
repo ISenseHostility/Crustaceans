@@ -16,7 +16,8 @@ shared/resources-26/  assets only 26.x uses (item model definitions in items/, s
                       and textures)
 buildlogic/           publishing.gradle, the Modrinth and CurseForge upload setup shared by every build
 tools/                gen_data.py (writes the data files: loot tables, recipes, tags...),
-                      geo2java.py (turned the original GeckoLib models into vanilla model code)
+                      geo2java.py (turned the original GeckoLib models into vanilla model code),
+                      server_checks/ (checks a built jar on a real server, see below)
 art/generator/        the Python scripts that draw every image in docs/images and the mod icon
 ```
 
@@ -39,13 +40,18 @@ The data files (loot tables, recipes, tags, damage type) differ between versions
 by `tools/gen_data.py`, for example
 `python3 tools/gen_data.py 26.4/common/src/main/resources 26.4`.
 
+The names config screens show for the options are in `shared/resources/assets/crustaceans/lang/en_us.json`
+twice: as `crustaceans.configuration.<category>.<option>` for Balm on 26.x, and as
+`config.crustaceans.<category>.<option>` for Balm on 1.20.1 and 1.21.1. Add a new option under both,
+each with its `.tooltip`.
+
 Minecraft 26.1 to 26.4 notes:
 
 - 26.2 has no Forge module: Balm has no Forge build for it. The 26.1 Forge jar is published for
   26.1.1 and 26.1.2 only, because Balm's Forge builds for 26.1 do not start.
 - On Forge 26.3 and 26.4, Balm's Forge registrars fail (they ask for holders before Forge has filled
-  the registries, and refuse to add mob spawns), so the Forge module registers the entity types,
-  items and creative tab itself (`forge/.../registry/`) and adds the spawns with a biome modifier,
+  the registries, and refuse to add mob spawns), so the Forge module registers the sound events,
+  entity types, items and creative tab itself (`forge/.../registry/`) and adds the spawns with a biome modifier,
   `data/crustaceans/forge/biome_modifier/natural_spawns.json`.
 - On NeoForge 26.x the mod adds its items to the vanilla creative tabs itself: Balm's callback
   listens on the wrong event bus there.
@@ -54,12 +60,37 @@ Minecraft 26.1 to 26.4 notes:
   `ModDispenserBehaviors`, from each loader's common setup.
 - `common/src/main/resources/pack.mcmeta` gives the version's resource pack format as `min_format`
   and its data pack format as `max_format`, since the one file describes both the jar's assets and
-  its data (26.1: 84 and 101, 26.4: 104 and 129). The numbers are in `version.json` inside the
-  Minecraft jar (`pack_version`). Update them when porting. 26.2 and 26.3 still declare
-  `pack_format` 34.
+  its data (26.1: 84 and 101, 26.2: 88 and 107, 26.3: 97 and 121, 26.4: 104 and 129). The numbers
+  are in `version.json` inside the Minecraft jar (`pack_version`). Update them when porting.
 
 To try the mod in game: `./gradlew :fabric:runClient`, `:neoforge:runClient` or `:forge:runClient`
 (and `runServer`). Each run keeps its world in `<loader>/runs/`.
+
+To check a built jar the way players get it, on a real dedicated server, use
+`tools/server_checks/run.sh`. It downloads the loader's server, starts it with the jars you give
+(the mod, Balm, and Fabric API on Fabric) and runs `checks.py` over RCON:
+
+```bash
+tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.2.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+```
+
+- `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
+  dispenser, hurt and death sounds, the sound events (not on 1.20.1) and the tags (item tags not on
+  1.20.1). It prints a PASS or FAIL line for each.
+- `wander` puts 20 crabs between a strip of sand, a strip of grass and a pool, and counts where they
+  are each minute. `WANDER_START=inside` starts them on the sand and in the water instead.
+- `beach` makes a normal world, loads the land around five beaches and counts the crabs (and
+  turtles) that generate there. It lists where the crabs are, whether that is in
+  `crustaceans:spawns_crabs` and whether they stand on sand.
+
+Set `JAVA` to the java the server needs: 17 or newer for 1.20.1, 21 for 1.21.1, 25 for 26.x. The
+server folder is `build/server-checks/<loader>-<minecraft>-<loader version>`. Some of the log lines
+it lists as possible problems come with every run and are harmless: `No data fixer registered for
+crustaceans:crab` (Fabric on 1.20.1 and 1.21.1, for any modded mob), Forge correcting the new
+`crustaceans-common.toml` and its own `server.removeErroring...` keys on the first start, and an
+`io.netty.channel.kqueue.Native` error from the debug log on NeoForge and Forge for 26.x (kqueue
+exists only on macOS and BSD).
 
 On Forge for 1.21.1, every dev run logs `Cannot get config value before config is loaded` from
 Balm's config reload listener as the game stops, even if the config was not touched. Forge throws

@@ -47,6 +47,7 @@ loot_folder = "loot_table" if modern else "loot_tables"
 recipe_folder = "recipe" if modern else "recipes"
 advancement_folder = "advancement" if modern else "advancements"
 item_tags = "tags/item" if modern else "tags/items"
+block_tags = "tags/block" if modern else "tags/blocks"
 entity_tags = "tags/entity_type" if modern else "tags/entity_types"
 
 # Damage type used for crab pinches ("X was pinched to death by Crab").
@@ -119,9 +120,41 @@ if loot_v2:
             "reagent": {"item": "crustaceans:claw"},
             "output": {"id": f"minecraft:{bottle}", "components": {"minecraft:potion_contents": {"potion": "minecraft:water_breathing"}}}})
 
-# Biome tags that decide where each creature spawns. Datapacks can extend them.
-write("crustaceans/tags/worldgen/biome/spawns_crabs.json", {"values": ["minecraft:beach"]})
+
+
+def optional(tag):
+    """A tag reference that is skipped when no mod or loader defines the tag."""
+    return {"id": tag, "required": False}
+
+
+# Biome tags that decide where each creature spawns. Datapacks can extend them. Crabs also spawn in
+# the beaches of biome mods, through the loaders' shared beach tag: c:is_beach from 1.21, and on
+# 1.20.1 Fabric's c:beach, Forge's forge:is_beach and vanilla's minecraft:is_beach.
+crab_biomes = ["minecraft:beach"]
+if modern:
+    crab_biomes.append(optional("#c:is_beach"))
+else:
+    crab_biomes += ["#minecraft:is_beach", optional("#c:beach"), optional("#forge:is_beach")]
+write("crustaceans/tags/worldgen/biome/spawns_crabs.json", {"values": crab_biomes})
 write("crustaceans/tags/worldgen/biome/spawns_lobsters.json", {"values": ["#minecraft:is_ocean"]})
+
+# What each creature follows, and the ground crabs prefer to wander on (it keeps them on the beach).
+write(f"crustaceans/{item_tags}/crab_food.json", {"values": ["minecraft:seagrass"]})
+write(f"crustaceans/{item_tags}/lobster_food.json", {"values": ["minecraft:seagrass"]})
+write(f"crustaceans/{block_tags}/crab_preferred_ground.json", {"values": ["#minecraft:sand"]})
+
+# The loaders' shared (c:) tags, so cooking and storage mods know what these items are: the meat
+# counts as fish, the buckets as buckets with a creature in water. 1.20.1 only has Fabric's older,
+# flat names; Forge for 1.20.1 has no such tags.
+raw, cooked = ["crustaceans:crab", "crustaceans:lobster"], ["crustaceans:cooked_crab", "crustaceans:cooked_lobster"]
+buckets = ["crustaceans:crab_bucket", "crustaceans:lobster_bucket"]
+if modern:
+    write(f"c/{item_tags}/foods/raw_fish.json", {"replace": False, "values": raw})
+    write(f"c/{item_tags}/foods/cooked_fish.json", {"replace": False, "values": cooked})
+    write(f"c/{item_tags}/buckets/entity_water.json", {"replace": False, "values": buckets})
+else:
+    write(f"c/{item_tags}/foods.json", {"replace": False, "values": raw + cooked})
+    write(f"c/{item_tags}/entity_water_buckets.json", {"replace": False, "values": buckets})
 
 # Wolves eat crab and lobster meat, as before.
 if modern:

@@ -22,21 +22,23 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.1.0 is a rebuild of the mod for **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4**, on **Fabric,
-Forge and NeoForge**, with a long list of fixes. See the [changelog](CHANGELOG.md).
+Version 1.2.0 gives crabs and lobsters their own sounds, keeps crabs on the beach and adds tags for
+data packs, on **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
+See the [changelog](CHANGELOG.md).
 
 <img src="docs/images/header-features.png" alt="Features" width="100%">
 
 - **Crabs** on every beach, in red, orange and yellow.
 - **Lobsters** on the ocean floor, in red, blue and brown.
 - **Buckets.** Catch either one with a water bucket and let it go wherever you like. It keeps its
-  colour.
+  colour, and the bucket's tooltip names it.
 - **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire.
 - **Brewing.** A claw turns an Awkward Potion into a Potion of Water Breathing.
 - **Pinching.** Crabs pinch players who walk into them. Turn it down, or off, in the config.
+- **Sounds** of their own, with subtitles: hurt, death, footsteps, and the snap of a pinch.
 - **Spawn eggs** and a creative tab of their own.
-- **Data pack friendly.** Spawn biomes are biome tags; drops, recipes and the pinch damage type
-  are plain data files.
+- **Data pack friendly.** Spawn biomes, the food crabs and lobsters follow and the ground crabs
+  prefer are tags; drops, recipes and the pinch damage type are plain data files.
 
 <img src="docs/images/header-creatures.png" alt="Creatures" width="100%">
 
@@ -45,7 +47,7 @@ Forge and NeoForge**, with a long list of fixes. See the [changelog](CHANGELOG.m
 | **Lives** | Beaches, on sand, near sea level | Oceans, 5 to 29 blocks below sea level |
 | **Colours** | Red, orange, yellow | Red, blue, brown |
 | **Health** | 2 hearts | 2 hearts |
-| **Behaviour** | Wanders the shore, follows players holding seagrass, runs when hurt. Pinches players who touch it. | Crawls along the sea floor, follows players holding seagrass, flees when hurt. Never runs out of air. |
+| **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass, runs when hurt. Pinches players who touch it. | Crawls along the sea floor, follows players holding seagrass, flees when hurt. Never runs out of air. |
 | **Drops** | 1 crab (cooked if it dies on fire), 5% chance of a claw | 1 lobster (cooked if it dies on fire), 5% chance of a claw |
 
 Looting raises the claw chance by 1% per level.
@@ -83,17 +85,32 @@ defaults back.
 | `pinching.damage` | `2.0` | Damage of one pinch, in half-hearts. `0` turns pinching off. |
 | `pinching.pinchInPeaceful` | `false` | Crabs also pinch on Peaceful. |
 | `pinching.pinchOtherMobs` | `false` | Crabs also pinch other mobs (turtles, villagers, pets...), not only players. |
-| `pinching.petCrabsPinch` | `false` | Crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; not in the 26.2 and 26.3 builds.) |
+| `pinching.petCrabsPinch` | `false` | Crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; 1.2.0 and later on 26.2 and 26.3.) |
 | `spawning.crabs` | `true` | Crabs spawn naturally. |
-| `spawning.crabWeight` | `12` | How common crabs are. |
+| `spawning.crabWeight` | `12` | How common crabs are. On beaches they share spawns with turtles (weight 5). |
 | `spawning.crabMinGroupSize`, `crabMaxGroupSize` | `2`, `4` | Crab group size. |
 | `spawning.lobsters` | `true` | Lobsters spawn naturally. |
 | `spawning.lobsterWeight` | `12` | How common lobsters are. |
 | `spawning.lobsterMinGroupSize`, `lobsterMaxGroupSize` | `3`, `6` | Lobster group size. |
 
+Pinch damage goes from 0 to 100, spawn weights from 0 to 1000 and group sizes from 1 to 16. A value
+outside its range counts as the nearest end of it.
+
 Spawn changes apply after a world restart. To change *where* they spawn, override the biome tags
-`crustaceans:spawns_crabs` (default: `minecraft:beach`) and `crustaceans:spawns_lobsters` (default:
-`#minecraft:is_ocean`) in a data pack.
+`crustaceans:spawns_crabs` (default: beaches, snowy beaches included, and the beaches other mods add to
+`c:is_beach`) and `crustaceans:spawns_lobsters` (default: `#minecraft:is_ocean`) in a data pack. More
+tags a data pack can change (1.2.0 and later):
+
+| Tag | Default | What it does |
+|---|---|---|
+| `crustaceans:crab_food` (items) | seagrass | Items crabs follow. |
+| `crustaceans:lobster_food` (items) | seagrass | Items lobsters follow. |
+| `crustaceans:crab_preferred_ground` (blocks) | `#minecraft:sand` | Ground crabs wander towards, which keeps them on the beach. |
+
+Raw crab and lobster are also in `c:foods/raw_fish`, the cooked ones in `c:foods/cooked_fish`, and the
+buckets in `c:buckets/entity_water`, for other mods that use these tags (on Fabric for 1.20.1:
+`c:foods` and `c:entity_water_buckets`). The sounds are listed in `assets/crustaceans/sounds.json`,
+which a resource pack can replace.
 
 <img src="docs/images/header-installation.png" alt="Installation" width="100%">
 
@@ -135,6 +152,12 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.2.0**: sounds with subtitles, the colour in the bucket tooltip, crabs that stay on the sand and
+generate with beaches, tags for what crabs and lobsters follow and where crabs walk, `c:` food and
+bucket tags, and config values kept within their ranges. Colours are now saved as names: worlds from
+1.1.x load fine, but going back to 1.1.x turns the crabs and lobsters saved by 1.2.0 red. The 26.2 and
+26.3 builds also get the 1.1.1 fixes.
 
 **1.1.2** (26.4 and 26.4.1): the 26.4 jars, rebuilt against Minecraft 26.4.1. No other changes.
 

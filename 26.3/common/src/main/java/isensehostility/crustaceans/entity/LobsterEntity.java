@@ -1,6 +1,10 @@
 package isensehostility.crustaceans.entity;
 
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
 import isensehostility.crustaceans.registry.ModItems;
+import isensehostility.crustaceans.registry.ModSounds;
+import isensehostility.crustaceans.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -9,11 +13,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -28,7 +32,6 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -38,6 +41,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class LobsterEntity extends WaterAnimal implements Bucketable {
+
+    /**
+     * Where the colour is saved, in the entity and in bucket data: its name, such as "blue". Versions
+     * before 1.2.0 saved a number there, which still loads.
+     */
+    public static final String VARIANT_KEY = "Variant";
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.BOOLEAN);
@@ -63,7 +72,7 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new PanicGoal(this, 1.5));
-        goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(Items.SEAGRASS), false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ModTags.LOBSTER_FOOD), false));
         goalSelector.addGoal(5, new RandomStrollGoal(this, 1.5));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -82,6 +91,16 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     }
 
     @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.LOBSTER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.LOBSTER_DEATH;
+    }
+
+    @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
         setVariant(Variant.random(level.getRandom()));
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
@@ -90,14 +109,14 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putInt("Variant", getVariant().getId());
+        output.putString(VARIANT_KEY, getVariant().getName());
         output.putBoolean("FromBucket", fromBucket());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        setVariant(Variant.byId(input.getIntOr("Variant", 0)));
+        setVariant(input.read(VARIANT_KEY, Variant.CODEC).orElse(Variant.RED));
         setFromBucket(input.getBooleanOr("FromBucket", false));
     }
 
@@ -122,13 +141,13 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     public void saveToBucketTag(ItemStack bucket) {
         Bucketable.saveDefaultDataToBucketTag(this, bucket);
-        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> tag.putInt("Variant", getVariant().getId()));
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> tag.putString(VARIANT_KEY, getVariant().getName()));
     }
 
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
-        tag.getInt("Variant").ifPresent(id -> setVariant(Variant.byId(id)));
+        tag.read(VARIANT_KEY, Variant.CODEC).ifPresent(this::setVariant);
     }
 
     @Override
@@ -138,7 +157,7 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
 
     @Override
     public SoundEvent getPickupSound() {
-        return SoundEvents.BUCKET_FILL_FISH;
+        return ModSounds.LOBSTER_BUCKET_FILL;
     }
 
     @Override
@@ -156,12 +175,20 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
         return Bucketable.bucketMobPickup(player, hand, this).orElseGet(() -> super.mobInteract(player, hand));
     }
 
+    /**
+     * A lobster's colour. Saves use the name; the id is only sent to clients, so new colours can go
+     * anywhere in the list.
+     */
     public enum Variant {
         RED(0, "red"),
         BLUE(1, "blue"),
         BROWN(2, "brown");
 
         private static final Variant[] BY_ID = values();
+
+        /** Reads a colour saved as its name, or as the number versions before 1.2.0 saved. */
+        public static final Codec<Variant> CODEC = Codec.either(Codec.STRING, Codec.INT)
+                .xmap(saved -> saved.map(Variant::byName, Variant::byId), variant -> Either.left(variant.getName()));
 
         private final int id;
         private final String name;
@@ -182,6 +209,16 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
         /** Unknown ids (old or hand-edited NBT) fall back to red instead of crashing. */
         public static Variant byId(int id) {
             return id >= 0 && id < BY_ID.length ? BY_ID[id] : RED;
+        }
+
+        /** Unknown names fall back to red, like unknown ids. */
+        public static Variant byName(String name) {
+            for (Variant variant : BY_ID) {
+                if (variant.name.equalsIgnoreCase(name)) {
+                    return variant;
+                }
+            }
+            return RED;
         }
 
         public static Variant random(RandomSource random) {

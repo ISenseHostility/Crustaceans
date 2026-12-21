@@ -4,7 +4,13 @@ import isensehostility.crustaceans.Crustaceans;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.config.reflection.Comment;
 import net.blay09.mods.balm.api.config.reflection.Config;
+import net.minecraft.util.Mth;
 
+/**
+ * The mod's settings. Option names in the in-game config screen come from the config.crustaceans.*
+ * keys in the language files. Balm for this Minecraft version cannot declare ranges, so each comment
+ * states its range and the code keeps values within it.
+ */
 @Config(Crustaceans.MOD_ID)
 public class CrustaceansConfig {
 
@@ -15,7 +21,7 @@ public class CrustaceansConfig {
     public Spawning spawning = new Spawning();
 
     public static class Pinching {
-        @Comment("Damage dealt by one pinch (in half-hearts). Set to 0 to turn pinching off.")
+        @Comment("Damage dealt by one pinch (in half-hearts), from 0 to 100. Set to 0 to turn pinching off.")
         public double damage = 2.0;
 
         @Comment("If true, crabs also pinch on Peaceful difficulty.")
@@ -26,32 +32,47 @@ public class CrustaceansConfig {
 
         @Comment("If true, crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
         public boolean petCrabsPinch = false;
+
+        /** The damage, kept within its range in case the file was edited by hand. */
+        public float damage() {
+            return (float) Mth.clamp(damage, 0.0, 100.0);
+        }
     }
 
     public static class Spawning {
         @Comment("If true, crabs spawn naturally.")
         public boolean crabs = true;
 
-        @Comment("Spawn weight of crabs. Higher is more common.")
+        @Comment("Spawn weight of crabs, from 0 to 1000. Higher is more common.")
         public int crabWeight = 12;
 
-        @Comment("Smallest crab group.")
+        @Comment("Smallest crab group, from 1 to 16.")
         public int crabMinGroupSize = 2;
 
-        @Comment("Largest crab group.")
+        @Comment("Largest crab group, from 1 to 16.")
         public int crabMaxGroupSize = 4;
 
         @Comment("If true, lobsters spawn naturally.")
         public boolean lobsters = true;
 
-        @Comment("Spawn weight of lobsters. Higher is more common.")
+        @Comment("Spawn weight of lobsters, from 0 to 1000. Higher is more common.")
         public int lobsterWeight = 12;
 
-        @Comment("Smallest lobster group.")
+        @Comment("Smallest lobster group, from 1 to 16.")
         public int lobsterMinGroupSize = 3;
 
-        @Comment("Largest lobster group.")
+        @Comment("Largest lobster group, from 1 to 16.")
         public int lobsterMaxGroupSize = 6;
+
+        /** A spawn weight, kept within its range in case the file was edited by hand. */
+        public static int weight(int weight) {
+            return Mth.clamp(weight, 0, 1000);
+        }
+
+        /** A group size, kept within its range in case the file was edited by hand. */
+        public static int groupSize(int size) {
+            return Mth.clamp(size, 1, 16);
+        }
     }
 
     public static CrustaceansConfig getActive() {

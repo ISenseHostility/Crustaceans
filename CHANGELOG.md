@@ -3,6 +3,68 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.2.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4. The 26.2 and 26.3 builds also get the
+1.1.1 fixes with this version.
+
+**Before you update:** 1.2.0 saves the colour of crabs and lobsters as a name (`"orange"`) instead of a
+number. Worlds and buckets saved by 1.1.x still load with their colours. If you go back to 1.1.x
+after opening a world with 1.2.0, the crabs and lobsters that were saved by 1.2.0 turn red, and so do
+the ones in buckets. Make a backup first if you might go back.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.4 with Fabric Loader 0.20.1, NeoForge 26.4.0.19-beta and Forge 67.0.2; 26.3 with Fabric
+Loader 0.19.5, NeoForge 26.3.0.37-beta and Forge 66.1.12; 26.2 with Fabric Loader 0.19.3 and NeoForge
+26.2.0.72; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7; 26.1 with NeoForge
+26.1.0.19-beta; 1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with
+Fabric Loader 0.17.3 and Forge 47.4.29.
+
+### New
+
+- Sounds. Crabs and lobsters make a sound when hurt and when they die, crabs tap along as they walk
+  and snap when they pinch, and catching either one in a bucket has its own sound. All of them have
+  subtitles. They are vanilla sounds at another pitch, listed in `assets/crustaceans/sounds.json`, so
+  a resource pack can replace them.
+- The tooltip of a crab or lobster bucket names the colour of what is inside, like tropical fish
+  buckets.
+- Tags for data packs:
+  - `crustaceans:crab_food` and `crustaceans:lobster_food` (items): what crabs and lobsters follow.
+    Seagrass by default, as before.
+  - `crustaceans:crab_preferred_ground` (blocks): the ground crabs like to wander onto. Sand by
+    default.
+  - Raw crab and lobster are in `c:foods/raw_fish`, the cooked ones in `c:foods/cooked_fish`, and the
+    buckets in `c:buckets/entity_water`, so other mods that use these tags accept them. On Fabric
+    for 1.20.1 the tags are `c:foods` and `c:entity_water_buckets`; Forge for 1.20.1 has no such tags.
+  - `crustaceans:spawns_crabs` also takes in the beaches other mods add to `c:is_beach` (`c:beach` and
+    `forge:is_beach` on 1.20.1). Snowy beaches are in there too, so crabs now also live there.
+- Readable option names and descriptions for in-game config screens, in the language file.
+
+### Changes
+
+- Crabs count as creatures now, like turtles, instead of water creatures like fish. They come with
+  the beach when new chunks are made, share the land animals' mob cap, and no longer despawn when
+  nobody is near. Beaches that were generated before do not get a batch of crabs: crabs appear there
+  slowly, as land animals do.
+- Crabs and turtles now share the beach's spawns. With the default weights (crabs 12, turtles 5),
+  about 3 in 10 beach spawns are turtles, so new beaches have fewer turtles than before. Lower
+  `spawning.crabWeight` to see more turtles.
+- Crabs no longer stroll into the sea or wander inland onto the grass. They walk out of the water,
+  head for sand, and a crab on sand only wanders to more sand. Holding seagrass still leads them
+  anywhere.
+- Config values are kept within their ranges: pinch damage 0 to 100, spawn weights 0 to 1000 and
+  group sizes 1 to 16. On NeoForge and Forge for 26.x the file shows the ranges; on 1.20.1 and
+  1.21.1 the comments state them.
+
+### Fixes for 26.2 and 26.3
+
+These came in 1.1.1 for the other versions: dispensers release crabs and lobsters from their buckets
+instead of throwing the buckets out, baby crabs and pet crabs (named, on a lead or released from a
+bucket) no longer pinch, claws stack to 64, crabs look for something to pinch only when pinching is
+on, and the jars declare the pack format of their own Minecraft version instead of 1.21.1's. On
+Fabric, the first start logs an error about the new config option `pinching.petCrabsPinch`; Balm adds
+it with its default and keeps your other settings.
+
 ## 1.1.2
 
 The 26.4 jars, rebuilt against Minecraft 26.4.1 (Forge 68.0.1, NeoForge 26.4.1.4-beta, Fabric API

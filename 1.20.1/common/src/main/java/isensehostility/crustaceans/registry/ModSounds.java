@@ -1,0 +1,40 @@
+package isensehostility.crustaceans.registry;
+
+import isensehostility.crustaceans.Crustaceans;
+import net.blay09.mods.balm.api.Balm;
+import net.blay09.mods.balm.api.DeferredObject;
+import net.minecraft.sounds.SoundEvent;
+
+/**
+ * The mod's sound events, registered through Balm. assets/crustaceans/sounds.json gives each one its
+ * subtitle and the sounds it plays; resource packs can replace those without touching the code.
+ */
+public final class ModSounds {
+
+    public static DeferredObject<SoundEvent> CRAB_HURT;
+    public static DeferredObject<SoundEvent> CRAB_DEATH;
+    public static DeferredObject<SoundEvent> CRAB_STEP;
+    public static DeferredObject<SoundEvent> CRAB_PINCH;
+    public static DeferredObject<SoundEvent> LOBSTER_HURT;
+    public static DeferredObject<SoundEvent> LOBSTER_DEATH;
+    public static DeferredObject<SoundEvent> CRAB_BUCKET_FILL;
+    public static DeferredObject<SoundEvent> LOBSTER_BUCKET_FILL;
+
+    private ModSounds() {
+    }
+
+    public static void initialize() {
+        CRAB_HURT = register("entity.crab.hurt");
+        CRAB_DEATH = register("entity.crab.death");
+        CRAB_STEP = register("entity.crab.step");
+        CRAB_PINCH = register("entity.crab.pinch");
+        LOBSTER_HURT = register("entity.lobster.hurt");
+        LOBSTER_DEATH = register("entity.lobster.death");
+        CRAB_BUCKET_FILL = register("item.bucket.fill_crab");
+        LOBSTER_BUCKET_FILL = register("item.bucket.fill_lobster");
+    }
+
+    private static DeferredObject<SoundEvent> register(String name) {
+        return Balm.getSounds().register(Crustaceans.id(name));
+    }
+}

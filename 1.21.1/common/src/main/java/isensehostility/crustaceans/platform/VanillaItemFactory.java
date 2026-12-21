@@ -1,12 +1,10 @@
 package isensehostility.crustaceans.platform;
 
-import net.minecraft.sounds.SoundEvents;
+import isensehostility.crustaceans.item.CrustaceanBucketItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.material.Fluids;
 
 import java.util.function.Supplier;
 
@@ -16,7 +14,7 @@ public class VanillaItemFactory implements ItemFactory {
 
     @Override
     public Item createMobBucket(Supplier<? extends EntityType<? extends Mob>> entityType, Item.Properties properties) {
-        return new MobBucketItem(entityType.get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, properties);
+        return new CrustaceanBucketItem(entityType.get(), properties);
     }
 
     @Override

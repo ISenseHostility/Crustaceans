@@ -18,7 +18,9 @@ public final class ModEntities {
     }
 
     public static void initialize(BalmEntityTypeRegistrar entityTypes) {
-        CRAB = entityTypes.register("crab", () -> EntityType.Builder.of(CrabEntity::new, MobCategory.WATER_AMBIENT)
+        // Crabs are creatures, like turtles: they share the land animals' mob cap instead of the fishes',
+        // also spawn as beaches generate, and stay put instead of despawning.
+        CRAB = entityTypes.register("crab", () -> EntityType.Builder.of(CrabEntity::new, MobCategory.CREATURE)
                         .sized(0.8F, 0.4F)
                         .clientTrackingRange(8))
                 .withDefaultAttributes(() -> CrabEntity.createAttributes())

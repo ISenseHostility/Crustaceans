@@ -1,0 +1,41 @@
+{
+  "parent": "crustaceans:husbandry/lobster_in_a_bucket",
+  "display": {
+    "icon": {
+      "id": "crustaceans:lobster_bucket"
+    },
+    "title": {
+      "translate": "advancements.crustaceans.husbandry.blue_lobster_in_a_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.crustaceans.husbandry.blue_lobster_in_a_bucket.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blue_lobster": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "minecraft:water_bucket"
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "crustaceans:lobster",
+            "minecraft:nbt": "{Variant:\"blue\"}"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blue_lobster"
+    ]
+  ]
+}

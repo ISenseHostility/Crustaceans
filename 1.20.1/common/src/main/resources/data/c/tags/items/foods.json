@@ -4,6 +4,8 @@
     "crustaceans:crab",
     "crustaceans:lobster",
     "crustaceans:cooked_crab",
-    "crustaceans:cooked_lobster"
+    "crustaceans:cooked_lobster",
+    "crustaceans:crab_cakes",
+    "crustaceans:lobster_stew"
   ]
 }

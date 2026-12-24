@@ -58,7 +58,7 @@ write("crustaceans/damage_type/pinch.json", {"exhaustion": 0.1, "message_id": "c
 write("crustaceans/tags/damage_type/is_pinch.json", {"values": ["crustaceans:pinch"]})
 
 
-def husbandry_advancement(name, parent, icon, criteria):
+def husbandry_advancement(name, parent, icon, criteria, frame="task"):
     """An advancement in the vanilla Husbandry tab, with its title and description in the language file."""
     write(f"crustaceans/{advancement_folder}/husbandry/{name}.json", {
         "parent": parent,
@@ -66,7 +66,7 @@ def husbandry_advancement(name, parent, icon, criteria):
             "icon": {"id" if modern else "item": icon},
             "title": {"translate": f"advancements.crustaceans.husbandry.{name}.title"},
             "description": {"translate": f"advancements.crustaceans.husbandry.{name}.description"},
-            "frame": "task", "show_toast": True, "announce_to_chat": True, "hidden": False},
+            "frame": frame, "show_toast": True, "announce_to_chat": True, "hidden": False},
         "criteria": criteria,
         "requirements": [list(criteria)]})
 
@@ -79,6 +79,17 @@ for creature in ("crab", "lobster"):
     husbandry_advancement(f"{creature}_in_a_bucket", "minecraft:husbandry/tactical_fishing", bucket, {
         f"{creature}_bucket": {"trigger": "minecraft:filled_bucket", "conditions": {
             "item": {"items": bucket if modern else [bucket]}}}})
+
+# Catching a blue lobster. Item predicates cannot look inside a bucket on every version, so this checks
+# the lobster itself: using a water bucket on it catches it.
+blue_lobster = {**({"minecraft:entity_type": "crustaceans:lobster"} if namespaced_predicates else {"type": "crustaceans:lobster"}),
+                **predicate("nbt", '{Variant:"blue"}')}
+water_bucket = "minecraft:water_bucket"
+in_condition = condition("entity_properties", entity="this", predicate=blue_lobster)
+husbandry_advancement("blue_lobster_in_a_bucket", "crustaceans:husbandry/lobster_in_a_bucket", "crustaceans:lobster_bucket", {
+    "blue_lobster": {"trigger": "minecraft:player_interacted_with_entity", "conditions": {
+        "item": {"items": water_bucket if modern else [water_bucket]},
+        "entity": in_condition if loot_v2 else [in_condition]}}}, frame="goal")
 
 # Entity loot: one raw crab/lobster (cooked when killed by fire), plus a claw at 5% (+1% per Looting level).
 on_fire = condition("entity_properties", entity="this", predicate=predicate("flags", {"is_on_fire": True}))
@@ -107,6 +118,18 @@ def pool(entry, pool_condition=None):
     return result
 
 
+def write_recipe_unlock(recipe, item):
+    """Unlocks a food recipe in the recipe book once the player holds the item."""
+    recipe_id = f"crustaceans:{recipe}"
+    write(f"crustaceans/{advancement_folder}/recipes/food/{recipe}.json", {
+        "parent": "minecraft:recipes/root",
+        "criteria": {
+            "has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": item if modern else [item]}]}},
+            "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes" if loot_v2 else "recipe": recipe_id}}},
+        "requirements": [["has_the_recipe", "has_item"]],
+        "rewards": {"recipes": [recipe_id]}})
+
+
 for creature in ("crab", "lobster"):
     raw = {"type": "minecraft:item", "name": f"crustaceans:{creature}"}
     if loot_v2:
@@ -127,15 +150,18 @@ for creature in ("crab", "lobster"):
         write(f"crustaceans/{recipe_folder}/cooked_{creature}{suffix}.json", {
             "type": f"minecraft:{kind}", "category": "food", "cookingtime": time, "experience": 0.35,
             "ingredient": ingredient, "result": result})
-        # Unlocks the recipe in the recipe book once the player holds the raw item.
-        recipe_id = f"crustaceans:cooked_{creature}{suffix}"
-        write(f"crustaceans/{advancement_folder}/recipes/food/cooked_{creature}{suffix}.json", {
-            "parent": "minecraft:recipes/root",
-            "criteria": {
-                "has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"crustaceans:{creature}" if modern else [f"crustaceans:{creature}"]}]}},
-                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes" if loot_v2 else "recipe": recipe_id}}},
-            "requirements": [["has_the_recipe", "has_item"]],
-            "rewards": {"recipes": [recipe_id]}})
+        write_recipe_unlock(f"cooked_{creature}{suffix}", f"crustaceans:{creature}")
+
+# Dishes. From 26.1 any egg will do (minecraft:eggs has the blue and brown ones).
+for dish, cooked_item, others in (
+        ("crab_cakes", "cooked_crab", ["minecraft:bread", "#minecraft:eggs" if plain_ingredients else "minecraft:egg"]),
+        ("lobster_stew", "cooked_lobster", ["minecraft:baked_potato", "minecraft:carrot", "minecraft:bowl"])):
+    ingredients = [f"crustaceans:{cooked_item}"] + others
+    write(f"crustaceans/{recipe_folder}/{dish}.json", {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": ingredients if plain_ingredients else [{"item": it} for it in ingredients],
+        "result": {"id" if modern else "item": f"crustaceans:{dish}"}})
+    write_recipe_unlock(dish, f"crustaceans:{cooked_item}")
 
 # From 26.3 brewing is data-driven: Awkward Potion + Claw = Potion of Water Breathing, for each
 # kind of bottle. (Earlier versions register the same mix in code, see ModBrewing.)
@@ -169,6 +195,8 @@ write("crustaceans/tags/worldgen/biome/spawns_lobsters.json", {"values": ["#mine
 write(f"crustaceans/{item_tags}/crab_food.json", {"values": ["minecraft:seagrass"]})
 write(f"crustaceans/{item_tags}/lobster_food.json", {"values": ["minecraft:seagrass"]})
 write(f"crustaceans/{block_tags}/crab_preferred_ground.json", {"values": ["#minecraft:sand"]})
+# Crabs can spawn on the ground they prefer, so a data pack that adds mud there gets crabs on mud.
+write(f"crustaceans/{block_tags}/crabs_spawnable_on.json", {"values": ["#crustaceans:crab_preferred_ground"]})
 
 # The loaders' shared (c:) tags, so cooking and storage mods know what these items are: the meat
 # counts as fish, the buckets as buckets with a creature in water. 1.20.1 only has Fabric's older,
@@ -178,10 +206,19 @@ buckets = ["crustaceans:crab_bucket", "crustaceans:lobster_bucket"]
 if modern:
     write(f"c/{item_tags}/foods/raw_fish.json", {"replace": False, "values": raw})
     write(f"c/{item_tags}/foods/cooked_fish.json", {"replace": False, "values": cooked})
+    write(f"c/{item_tags}/foods/soup.json", {"replace": False, "values": ["crustaceans:lobster_stew"]})
+    write(f"c/{item_tags}/foods.json", {"replace": False, "values": ["crustaceans:crab_cakes"]})
     write(f"c/{item_tags}/buckets/entity_water.json", {"replace": False, "values": buckets})
 else:
-    write(f"c/{item_tags}/foods.json", {"replace": False, "values": raw + cooked})
+    write(f"c/{item_tags}/foods.json", {"replace": False, "values": raw + cooked + ["crustaceans:crab_cakes", "crustaceans:lobster_stew"]})
     write(f"c/{item_tags}/entity_water_buckets.json", {"replace": False, "values": buckets})
+
+# Dolphins eat what vanilla counts as fish, and so do nautiluses on 26.x. Cats and ocelots eat raw fish;
+# on 1.20.1 their food is not a tag.
+write(f"minecraft/{item_tags}/fishes.json", {"replace": False, "values": raw + cooked})
+if modern:
+    write(f"minecraft/{item_tags}/cat_food.json", {"replace": False, "values": raw})
+    write(f"minecraft/{item_tags}/ocelot_food.json", {"replace": False, "values": raw})
 
 # Wolves eat crab and lobster meat, as before.
 if modern:

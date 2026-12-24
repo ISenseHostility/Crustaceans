@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -24,6 +25,7 @@ public class FabricCrustaceans implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FabricConfigUpgrade.addMissingOptions(FabricLoader.getInstance().getConfigDir().resolve(Crustaceans.MOD_ID + "-common.toml"));
         Balm.initializeMod(Crustaceans.MOD_ID, EmptyLoadContext.INSTANCE, () -> {
             Crustaceans.initialize(VanillaItemFactory.INSTANCE);
 

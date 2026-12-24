@@ -21,6 +21,9 @@ public final class ModTags {
     /** The ground crabs like to walk on (sand), which keeps them on the beach. */
     public static final TagKey<Block> CRAB_PREFERRED_GROUND = TagKey.create(Registries.BLOCK, Crustaceans.id("crab_preferred_ground"));
 
+    /** The ground crabs can spawn on, in the biomes of {@link #SPAWNS_CRABS}. */
+    public static final TagKey<Block> CRABS_SPAWNABLE_ON = TagKey.create(Registries.BLOCK, Crustaceans.id("crabs_spawnable_on"));
+
     private ModTags() {
     }
 }

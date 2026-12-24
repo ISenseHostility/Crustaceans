@@ -73,25 +73,29 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.3.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.4.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
   dispenser (a baby crab's too), hurt and death sounds, the sound events (not on 1.20.1), the tags
-  (item tags not on 1.20.1), two crabs breeding, and the advancements loading without errors. It
+  (item tags not on 1.20.1), two crabs breeding, how many of 400 lobsters are blue, a crafter making
+  both dishes (not on 1.20.1, which has no crafter), and the mod's data loading without errors. It
   prints a PASS or FAIL line for each.
 - `pinch` writes a config with `pinching.pinchOtherMobs = true` and lets cows stand in for players:
   a crab pinches a cow in it but a pet or baby crab does not, and a lobster pinches back a cow that
   hits it from close by but not from 4 blocks away. Sneaking needs a real player, so it is not
-  checked here.
+  checked here. The config it writes lacks the other options, like one from an older version, so
+  this also checks that they get added.
 - `wander` puts 20 crabs between a strip of sand, a strip of grass and a pool, and counts where they
   are each minute. `WANDER_START=inside` starts them on the sand and in the water instead.
 - `beach` makes a normal world, loads the land around five beaches and counts the crabs (and
   turtles) that generate there. It lists where the crabs are, whether that is in
   `crustaceans:spawns_crabs` and whether they stand on sand.
+- `rocky` looks for crabs on stony shores, with a data pack that lets them live there on rock.
 
-Set `JAVA` to the java the server needs: 17 or newer for 1.20.1, 21 for 1.21.1, 25 for 26.x. The
-server folder is `build/server-checks/<loader>-<minecraft>-<loader version>`. Some of the log lines
+To run several servers at once, give each its own `PORT` (25565 by default; the port 10 above it is
+used too). Set `JAVA` to the java the server needs: 17 or newer for 1.20.1, 21 for 1.21.1, 25 for
+26.x. The server folder is `build/server-checks/<loader>-<minecraft>-<loader version>`. Some of the log lines
 it lists as possible problems come with every run and are harmless: `No data fixer registered for
 crustaceans:crab` (Fabric on 1.20.1 and 1.21.1, for any modded mob), Forge correcting the new
 `crustaceans-common.toml` and its own `server.removeErroring...` keys on the first start, and an

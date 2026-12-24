@@ -13,6 +13,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
 
@@ -24,6 +25,8 @@ public final class ModItems {
     public static BalmItemRegistration COOKED_CRAB;
     public static BalmItemRegistration LOBSTER;
     public static BalmItemRegistration COOKED_LOBSTER;
+    public static BalmItemRegistration CRAB_CAKES;
+    public static BalmItemRegistration LOBSTER_STEW;
     public static BalmItemRegistration CRAB_BUCKET;
     public static BalmItemRegistration LOBSTER_BUCKET;
     public static BalmItemRegistration CRAB_SPAWN_EGG;
@@ -38,6 +41,10 @@ public final class ModItems {
         COOKED_CRAB = items.register("cooked_crab", Item::new, properties -> properties.food(food(6, 0.6F)));
         LOBSTER = items.register("lobster", Item::new, properties -> properties.food(food(3, 0.1F)));
         COOKED_LOBSTER = items.register("cooked_lobster", Item::new, properties -> properties.food(food(6, 0.6F)));
+        // Dishes: about what their ingredients give together, in one meal. The stew leaves its bowl.
+        CRAB_CAKES = items.register("crab_cakes", Item::new, properties -> properties.food(food(9, 0.6F)));
+        LOBSTER_STEW = items.register("lobster_stew", Item::new,
+                properties -> properties.stacksTo(1).food(food(10, 0.6F)).usingConvertsTo(Items.BOWL));
 
         CRAB_BUCKET = items.register("crab_bucket",
                 properties -> factory.createMobBucket(ModEntities::crab, properties),
@@ -88,7 +95,8 @@ public final class ModItems {
             return;
         }
         ItemLike[] items = switch (tab.getPath()) {
-            case "food_and_drinks" -> new ItemLike[]{CRAB.asItemLike(), COOKED_CRAB.asItemLike(), LOBSTER.asItemLike(), COOKED_LOBSTER.asItemLike()};
+            case "food_and_drinks" -> new ItemLike[]{CRAB.asItemLike(), COOKED_CRAB.asItemLike(), LOBSTER.asItemLike(), COOKED_LOBSTER.asItemLike(),
+                    CRAB_CAKES.asItemLike(), LOBSTER_STEW.asItemLike()};
             case "ingredients" -> new ItemLike[]{CLAW.asItemLike()};
             case "tools_and_utilities" -> new ItemLike[]{CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike()};
             case "spawn_eggs" -> new ItemLike[]{CRAB_SPAWN_EGG.asItemLike(), LOBSTER_SPAWN_EGG.asItemLike()};
@@ -103,6 +111,7 @@ public final class ModItems {
         return new ItemLike[]{
                 CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike(),
                 CRAB.asItemLike(), COOKED_CRAB.asItemLike(), LOBSTER.asItemLike(), COOKED_LOBSTER.asItemLike(),
+                CRAB_CAKES.asItemLike(), LOBSTER_STEW.asItemLike(),
                 CLAW.asItemLike(),
                 CRAB_SPAWN_EGG.asItemLike(), LOBSTER_SPAWN_EGG.asItemLike()};
     }

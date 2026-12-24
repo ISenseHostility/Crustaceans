@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "crustaceans:cooked_crab",
+    "minecraft:bread",
+    "#minecraft:eggs"
+  ],
+  "result": {
+    "id": "crustaceans:crab_cakes"
+  }
+}

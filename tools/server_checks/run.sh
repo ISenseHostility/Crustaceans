@@ -1,25 +1,28 @@
 #!/bin/bash
 # Runs checks.py against a real dedicated server with the given mod jars.
 #
-#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|pinch|wander|beach> <jar>...
+#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|pinch|wander|beach|rocky> <jar>...
 #
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.2.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.4.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
-# loader between runs; the world is made anew each time. It needs ports 25565 and 25575 free.
+# loader between runs; the world is made anew each time. It needs ports 25565 and 25575 free, or
+# $PORT and the port 10 above it: give each run its own PORT to run several servers at once.
 # JAVA picks the java to run it with (default: java): 17 or newer for 1.20.1, 21 for 1.21.1, 25 for 26.x.
 #
 # Prints the checks' PASS/FAIL/INFO lines, the config file the mod wrote and the log lines that look
 # like problems. The full log is server.log in the server folder.
 set -u
-if [ $# -lt 5 ]; then sed -n 2,18p "$0"; exit 2; fi
+if [ $# -lt 5 ]; then sed -n 2,19p "$0"; exit 2; fi
 loader=$1; mc=$2; lv=$3; mode=$4; shift 4
 here=$(cd "$(dirname "$0")" && pwd)
 java=${JAVA:-java}
+port=${PORT:-25565}
+export RCON_PORT=$((port + 10))
 case $mc in
   1.20.1) era=1.20.1;;
   1.21.1) era=1.21.1;;
@@ -60,14 +63,24 @@ mkdir -p mods config
 cp "${jars[@]}" mods/ || exit 1
 if [ "$mode" = pinch ]; then
   # The pinch checks use mobs in place of players. The mod fills in the other options with their
-  # defaults; NeoForge for 26.3 and later names the file crustaceans-local.toml.
-  printf '[pinching]\npinchOtherMobs = true\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+  # defaults, as after an update; NeoForge for 26.3 and later names the file crustaceans-local.toml.
+  printf '[pinching]\n# a note of my own\npinchOtherMobs = true\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+fi
+if [ "$mode" = rocky ]; then
+  # A data pack that lets crabs live on stony shores: the biome, and the rock there as their ground.
+  case $mc in 1.20.1) blocks=blocks;; *) blocks=block;; esac
+  pack=world/datapacks/rocky_crabs
+  mkdir -p $pack/data/crustaceans/tags/worldgen/biome $pack/data/crustaceans/tags/$blocks
+  echo '{"pack": {"description": "Crabs on stony shores", "pack_format": 15, "supported_formats": [15, 9999], "min_format": 15, "max_format": 9999}}' > $pack/pack.mcmeta
+  echo '{"values": ["minecraft:stony_shore"]}' > $pack/data/crustaceans/tags/worldgen/biome/spawns_crabs.json
+  echo '{"values": ["#minecraft:base_stone_overworld"]}' > $pack/data/crustaceans/tags/$blocks/crab_preferred_ground.json
 fi
 echo "eula=true" > eula.txt
-if [ "$mode" = beach ]; then level_type='minecraft\:normal'; else level_type='minecraft\:flat'; fi
+if [ "$mode" = beach ] || [ "$mode" = rocky ]; then level_type='minecraft\:normal'; else level_type='minecraft\:flat'; fi
 cat > server.properties <<PROPS
 enable-rcon=true
-rcon.port=25575
+rcon.port=$RCON_PORT
+server-port=$port
 rcon.password=checks
 online-mode=false
 level-type=$level_type

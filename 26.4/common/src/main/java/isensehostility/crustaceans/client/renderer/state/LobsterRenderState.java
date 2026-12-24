@@ -8,4 +8,5 @@ public class LobsterRenderState extends LivingEntityRenderState {
 
     public LobsterEntity.Variant variant = LobsterEntity.Variant.RED;
     public final AnimationState pinchAnimationState = new AnimationState();
+    public final AnimationState clackAnimationState = new AnimationState();
 }

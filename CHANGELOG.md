@@ -3,6 +3,50 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.4.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.4 with Fabric Loader 0.20.1, NeoForge 26.4.0.19-beta and Forge 67.0.2; 26.3 with Fabric
+Loader 0.19.5, NeoForge 26.3.0.37-beta and Forge 66.1.12; 26.2 with Fabric Loader 0.19.3 and NeoForge
+26.2.0.72; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7; 26.1 with NeoForge
+26.1.0.19-beta; 1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with
+Fabric Loader 0.17.3 and Forge 47.4.29. The dishes, the blue lobster advancement and the lobsters'
+sounds and claws were checked in Fabric clients for 26.4.1, 1.21.1 and 1.20.1.
+
+### New
+
+- Crab cakes and lobster stew. Craft a cooked crab, bread and an egg into crab cakes (9 hunger), or a
+  cooked lobster, a carrot, a baked potato and a bowl into a lobster stew (10 hunger). You get the bowl
+  back.
+- Blue lobsters are a rare find: about 1 in 50, where it used to be 1 in 3. The others are red or
+  brown. Lobsters you already have keep their colour.
+- An advancement for catching a blue lobster in a bucket: Once in a Blue Lobster.
+- Lobsters tap along as they walk and clack their claws now and then, with a subtitle.
+- Dolphins take crab and lobster, raw or cooked, like other fish. Cats and ocelots like them raw, on
+  1.21.1 and later: on 1.20.1 their food can't be changed by data. On 26.x nautiluses take them too,
+  as they eat what counts as fish.
+- The block tag `crustaceans:crabs_spawnable_on`, for data packs: the ground crabs can spawn on. It
+  holds `#crustaceans:crab_preferred_ground`, which is sand by default.
+- Config option `spawning.blueLobsterChance` (default `2.0`): how many lobsters in 100 are blue. Set it
+  to `33.3` for the lobsters of 1.3.0.
+
+### Fixes
+
+- Crabs could only spawn on sand, even if a data pack let them live in other biomes or changed
+  `crustaceans:crab_preferred_ground`. They now spawn on the blocks in `crustaceans:crabs_spawnable_on`.
+- Crabs you bred pinched you once they grew up. They now count as pets, like crabs with a name, on a
+  lead or released from a bucket, and don't pinch unless `pinching.petCrabsPinch` is on. Crabs bred
+  with 1.3.0 can't be told apart from wild ones: give them a name, or catch them in a bucket once.
+- On Fabric, the first start after an update no longer logs an error for each new config option or
+  replaces your config file. The mod adds the new options to the file you have and leaves the rest of
+  it alone.
+
+### Changes
+
+- The dishes are in `c:foods`, and the stew in `c:foods/soup` (on Fabric for 1.20.1: `c:foods`).
+
 ## 1.3.0
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

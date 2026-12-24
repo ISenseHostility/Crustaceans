@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "crustaceans:cooked_lobster",
+    "minecraft:baked_potato",
+    "minecraft:carrot",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "crustaceans:lobster_stew"
+  }
+}

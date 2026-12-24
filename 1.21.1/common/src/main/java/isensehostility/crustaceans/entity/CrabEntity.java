@@ -45,7 +45,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +67,9 @@ public class CrabEntity extends Animal implements Bucketable {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /** Set on crabs that crabs had together, which makes them pets. Since 1.4.0. */
+    private static final String BRED_KEY = "Bred";
+
     /** Entity events that start the claw animations on clients. Vanilla uses neither number. */
     private static final byte PINCH_EVENT = 101;
     private static final byte CLACK_EVENT = 102;
@@ -75,6 +77,9 @@ public class CrabEntity extends Animal implements Bucketable {
     /** Client side: the claw animations, started by the entity events above. */
     public final AnimationState pinchAnimationState = new AnimationState();
     public final AnimationState clackAnimationState = new AnimationState();
+
+    /** Whether this crab was bred. Only the server needs to know. */
+    private boolean bred;
 
     public CrabEntity(EntityType<? extends CrabEntity> type, Level level) {
         super(type, level);
@@ -89,7 +94,7 @@ public class CrabEntity extends Animal implements Bucketable {
     }
 
     public static boolean checkCrabSpawnRules(EntityType<CrabEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return pos.getY() < level.getSeaLevel() + 8 && TurtleEggBlock.onSand(level, pos) && isBrightEnoughToSpawn(level, pos);
+        return pos.getY() < level.getSeaLevel() + 8 && level.getBlockState(pos.below()).is(ModTags.CRABS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -193,7 +198,7 @@ public class CrabEntity extends Animal implements Bucketable {
 
     /**
      * Whether this crab pinches at all right now. Babies never do, and neither do crabs that someone
-     * has named, put on a lead or released from a bucket, unless petCrabsPinch is set.
+     * has bred, named, put on a lead or released from a bucket, unless petCrabsPinch is set.
      */
     private boolean pinchesNow(Level level, CrustaceansConfig.Pinching pinching) {
         if (pinching.damage() <= 0.0F || isBaby()) {
@@ -205,9 +210,9 @@ public class CrabEntity extends Animal implements Bucketable {
         return pinching.petCrabsPinch || !isPet();
     }
 
-    /** A crab that someone has named, put on a lead or released from a bucket. */
+    /** A crab that someone has bred, named, put on a lead or released from a bucket. */
     private boolean isPet() {
-        return hasCustomName() || isLeashed() || fromBucket();
+        return bred || hasCustomName() || isLeashed() || fromBucket();
     }
 
     private boolean canPinch(LivingEntity entity) {
@@ -233,6 +238,15 @@ public class CrabEntity extends Animal implements Bucketable {
             baby.setVariant(fromPartner ? ((CrabEntity) partner).getVariant() : getVariant());
         }
         return baby;
+    }
+
+    /** Remembers that the baby was bred. Babies from spawn eggs do not come through here: they stay wild. */
+    @Override
+    public void finalizeSpawnChildFromBreeding(ServerLevel level, Animal partner, @Nullable AgeableMob baby) {
+        super.finalizeSpawnChildFromBreeding(level, partner, baby);
+        if (baby instanceof CrabEntity crab) {
+            crab.bred = true;
+        }
     }
 
     // The idle clack. Crabs clack less often than most mobs make their idle sound.
@@ -293,6 +307,7 @@ public class CrabEntity extends Animal implements Bucketable {
         super.addAdditionalSaveData(tag);
         tag.putString(VARIANT_KEY, getVariant().getName());
         tag.putBoolean("FromBucket", fromBucket());
+        tag.putBoolean(BRED_KEY, bred);
     }
 
     @Override
@@ -300,6 +315,7 @@ public class CrabEntity extends Animal implements Bucketable {
         super.readAdditionalSaveData(tag);
         setVariant(Variant.read(tag).orElse(Variant.RED));
         setFromBucket(tag.getBoolean("FromBucket"));
+        bred = tag.getBoolean(BRED_KEY);
     }
 
     public Variant getVariant() {

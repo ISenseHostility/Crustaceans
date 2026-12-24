@@ -1,17 +1,20 @@
 """Checks Crustaceans on a running dedicated server, over RCON. tools/server_checks/run.sh starts
 the server and runs this; to run it on a server of your own, enable RCON on port 25575 with the
-password "checks" and use a new world (flat for flat and wander, normal for beach).
+password "checks" and use a new world (flat for flat, pinch and wander, normal for beach and rocky).
 
-Usage: python3 -I checks.py <flat|pinch|wander|beach> <26|1.21.1|1.20.1>
+Usage: python3 -I checks.py <flat|pinch|wander|beach|rocky> <26|1.21.1|1.20.1>
 
 flat:   colours saved as names (and the numbers versions before 1.2.0 saved still loading), buckets
         released by a dispenser (keeping a baby crab a baby), hurt and death sounds, sound events in
-        the registry, tags, crabs breeding, and advancements loading without errors.
+        the registry, tags, crabs breeding, how many lobsters are blue, the dishes in a crafter (not on
+        1.20.1, which has none), and recipes and advancements loading without errors.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
         them unless they are pets or babies, and lobsters pinch back a mob that hits them from close by.
+        Also that the mod filled in the options the config file lacked, without touching the rest.
 wander: where 20 crabs placed between a strip of sand, a strip of grass and a pool end up, minute by
         minute. WANDER_START=inside starts them on the sand and in the water instead of on the grass.
 beach:  crabs that generate with beaches, in a normal world (turtles are counted for comparison).
+rocky:  crabs that generate on the rock of stony shores, with a data pack that run.sh adds.
 
 Prints PASS, FAIL and INFO lines and a summary, stops the server at the end, and exits with 1 if a
 check failed.
@@ -24,10 +27,10 @@ import struct
 import sys
 import time
 
-PORT = 25575
+PORT = int(os.environ.get("RCON_PORT", "25575"))
 PASSWORD = "checks"
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "pinch", "wander", "beach"):
+if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "pinch", "wander", "beach", "rocky"):
     sys.exit(__doc__)
 mode, era = sys.argv[1], sys.argv[2]
 modern_items = era != "1.20.1"   # item components and "execute if items" (1.20.5+)
@@ -196,14 +199,47 @@ def flat():
         check("the bred crab is a baby", age is not None and age < 0, age)
         got = variant_of(sel)
         check("the bred crab has its parents' colour", got == '"yellow"', got)
+        bred = cmd(f"data get entity {sel} Bred").strip()
+        check("the bred crab remembers it was bred", bred.endswith("1b"), bred)
 
-    # Advancements (1.3.0) and other data load without errors.
-    problems = log_lines(r"crustaceans:husbandry|advancement.*crustaceans|crustaceans.*advancement")
-    check("crustaceans advancements load without errors", not problems, " | ".join(problems[:3]))
+    # Blue lobsters are rare (1.4.0): 2 in 100 by default. 400 of them hold between 1 and 25 blue ones,
+    # but for one run in some thousands; before 1.4.0 it was about 133.
+    for x in range(-14, 46, 3):
+        cmd(f'summon minecraft:armor_stand {x} -60 40 {{Marker:1b,Tags:["nest"]}}')
+    before = count("@e[type=crustaceans:lobster]")
+    for _ in range(20):
+        cmd("execute as @e[tag=nest] at @s run summon crustaceans:lobster ~ ~ ~")
+    lobsters = count("@e[type=crustaceans:lobster]") - before
+    colours = {c: count(f'@e[type=crustaceans:lobster,x=-16,y=-62,z=36,dx=64,dy=8,dz=8,nbt={{Variant:"{c}"}}]') for c in ("red", "brown", "blue")}
+    check("a few lobsters in 400 are blue, the others red or brown",
+          lobsters == 400 and 1 <= colours["blue"] <= 25 and min(colours["red"], colours["brown"]) > 140, colours)
+    cmd("kill @e[type=crustaceans:lobster]")
+    cmd("kill @e[type=minecraft:item]")
+
+    # Dishes (1.4.0), made by a crafter. On 26.x a blue egg does as well as a brown or white one.
+    if modern_items:
+        egg = "minecraft:egg" if era == "1.21.1" else "minecraft:blue_egg"
+        for z, dish, ingredients in (
+                (30, "crab_cakes", ("crustaceans:cooked_crab", "minecraft:bread", egg)),
+                (34, "lobster_stew", ("crustaceans:cooked_lobster", "minecraft:baked_potato", "minecraft:carrot", "minecraft:bowl"))):
+            cmd(f"setblock -8 -60 {z} minecraft:crafter")
+            for slot, it in enumerate(ingredients):
+                cmd(f"item replace block -8 -60 {z} container.{slot} with {it}")
+            cmd(f"setblock -8 -59 {z} minecraft:redstone_block")
+            time.sleep(1.5)
+            made = count(f'@e[type=minecraft:item,nbt={{Item:{{id:"crustaceans:{dish}"}}}}]')
+            check(f"a crafter makes {dish}", made == 1, made)
+    else:
+        info("dishes", "1.20.1 has no crafter; the recipes are checked by the log")
+
+    # Recipes, advancements (1.3.0) and other data load without errors.
+    problems = log_lines(r"crustaceans:|advancement.*crustaceans|crustaceans.*advancement")
+    problems = [line for line in problems if "No data fixer registered" not in line]
+    check("crustaceans data loads without errors", not problems, " | ".join(problems[:3]))
 
     # Sound events: an instrument naming a sound must find it in the registry.
     sounds = ["entity.crab.hurt", "entity.crab.death", "entity.crab.step", "entity.crab.pinch", "entity.crab.ambient",
-              "entity.lobster.hurt", "entity.lobster.death", "entity.lobster.pinch",
+              "entity.lobster.hurt", "entity.lobster.death", "entity.lobster.step", "entity.lobster.pinch", "entity.lobster.ambient",
               "item.bucket.fill_crab", "item.bucket.fill_lobster"]
     if modern_items:
         cmd("setblock 4 -60 20 minecraft:chest")
@@ -229,14 +265,22 @@ def flat():
     cmd("setblock 6 -61 25 minecraft:grass_block")
     r = cmd("execute if block 6 -61 25 #crustaceans:crab_preferred_ground")
     check("grass is not crab_preferred_ground", "passed" not in r, r)
+    r = cmd("execute if block 6 -61 24 #crustaceans:crabs_spawnable_on")
+    check("crabs can spawn on sand", "passed" in r, r)
+    r = cmd("execute if block 6 -61 25 #crustaceans:crabs_spawnable_on")
+    check("crabs cannot spawn on grass", "passed" not in r, r)
     if modern_items:
         cmd("setblock 8 -60 24 minecraft:chest")
-        for slot, it in enumerate(("crustaceans:crab", "crustaceans:cooked_lobster", "crustaceans:crab_bucket", "minecraft:seagrass", "minecraft:wheat")):
+        for slot, it in enumerate(("crustaceans:crab", "crustaceans:cooked_lobster", "crustaceans:crab_bucket", "minecraft:seagrass", "minecraft:wheat",
+                                   "crustaceans:crab_cakes", "crustaceans:lobster_stew")):
             cmd(f"item replace block 8 -60 24 container.{slot} with {it}")
         for slot, tag, want in ((0, "#c:foods/raw_fish", True), (0, "#c:foods", True), (1, "#c:foods/cooked_fish", True),
                                 (2, "#c:buckets/entity_water", True), (2, "#c:buckets", True),
                                 (3, "#crustaceans:crab_food", True), (3, "#crustaceans:lobster_food", True),
-                                (4, "#crustaceans:crab_food", False)):
+                                (4, "#crustaceans:crab_food", False),
+                                (0, "#minecraft:cat_food", True), (0, "#minecraft:ocelot_food", True), (0, "#minecraft:fishes", True),
+                                (1, "#minecraft:cat_food", False), (1, "#minecraft:fishes", True),
+                                (5, "#c:foods", True), (6, "#c:foods/soup", True)):
             r = cmd(f"execute if items block 8 -60 24 container.{slot} {tag}")
             check(f"slot {slot} {'in' if want else 'not in'} {tag}", ("passed" in r) == want, r)
     else:
@@ -249,8 +293,9 @@ def pinch():
     either. Sneaking past crabs needs a real player and is not checked here."""
     cmd("forceload add -16 -16 48 48")
     time.sleep(3)
-    # A crab pinches a mob that stands in it, every half second while it stays.
-    cmd('summon minecraft:cow 0.5 -60 0.5 {NoAI:1b,Tags:["c1"]}')
+    # A crab pinches a mob that stands in it, every half second while it stays. A golem (100 health)
+    # outlives that even if a slow server has to catch up on ticks.
+    cmd('summon minecraft:iron_golem 0.5 -60 0.5 {NoAI:1b,Tags:["c1"]}')
     cmd('summon crustaceans:crab 0.5 -60 0.5 {NoAI:1b,Tags:["k1"]}')
     # A crab released from a bucket counts as a pet and leaves it alone (petCrabsPinch is off).
     cmd('summon minecraft:cow 4.5 -60 0.5 {NoAI:1b,Tags:["c2"]}')
@@ -258,13 +303,18 @@ def pinch():
     # So does a baby crab.
     cmd('summon minecraft:cow 8.5 -60 0.5 {NoAI:1b,Tags:["c3"]}')
     cmd('summon crustaceans:crab 8.5 -60 0.5 {NoAI:1b,Age:-24000,Tags:["k3"]}')
+    # And a crab that was bred (1.4.0), once it has grown up.
+    cmd('summon minecraft:cow 12.5 -60 0.5 {NoAI:1b,Tags:["c7"]}')
+    cmd('summon crustaceans:crab 12.5 -60 0.5 {NoAI:1b,Bred:1b,Tags:["k7"]}')
     time.sleep(1.5)
     h = health("c1")
-    check("a crab pinches a mob standing in it", h is not None and h < 10, h)
+    check("a crab pinches a mob standing in it", h is not None and h < 100, h)
     h = health("c2")
     check("a crab from a bucket does not pinch", h == 10, h)
     h = health("c3")
     check("a baby crab does not pinch", h == 10, h)
+    h = health("c7")
+    check("a crab that was bred does not pinch", h == 10, h)
 
     # A lobster pinches back (1.3.0) a mob that hits it from close by: one pinch per hit.
     cmd('summon minecraft:cow 0.5 -60 10.5 {NoAI:1b,Tags:["c4"]}')
@@ -287,6 +337,20 @@ def pinch():
     cmd("damage @e[tag=l6,limit=1] 1 minecraft:generic")
     h = health("l6")
     check("a lobster hurt by nobody stays put", h == 3, h)
+
+    # The config file from before the start only had pinchOtherMobs, and got the other options.
+    names = [n for n in ("crustaceans-local.toml", "crustaceans-common.toml") if os.path.exists(os.path.join("config", n))]
+    texts = {n: open(os.path.join("config", n), encoding="utf-8").read() for n in names}
+    full = [n for n, text in texts.items() if re.search(r"pinchOtherMobs\s*=\s*true", text)
+            and all(re.search(rf"^\s*{option}\s*=", text, re.MULTILINE) for option in ("lobstersPinchBack", "crabWeight", "blueLobsterChance"))]
+    check("the config file has the missing options and keeps the setting it had", bool(full), names)
+    if os.path.exists("fabric-server-launch.jar"):
+        # On Fabric this is the mod's own doing (1.4.0). Balm would log errors and start a new file.
+        check("the config file keeps its own notes", "a note of my own" in texts.get("crustaceans-common.toml", ""))
+        backups = [n for n in os.listdir("config") if n.startswith("crustaceans") and ".bak" in n]
+        check("no backup of a damaged config file", not backups, backups)
+        problems = log_lines(r"config|- .*(pinching|spawning)")
+        check("no config errors in the log", not problems, " | ".join(problems[:3]))
 
 
 def wander():
@@ -371,7 +435,37 @@ def beach():
     check("crabs spawn as beaches generate", crabs > 0, crabs)
 
 
-{"flat": flat, "pinch": pinch, "wander": wander, "beach": beach}[mode]()
+def rocky():
+    """The data pack from run.sh puts crabs on stony shores and makes the rock there their ground. Before
+    1.4.0 crabs only spawned on sand, whatever a data pack said."""
+    found = set()
+    crabs, on_rock = 0, 0
+    for origin in ("0 70 0", "5000 70 5000", "-5000 70 5000", "5000 70 -5000", "-5000 70 -5000"):
+        r = cmd(f"execute positioned {origin} run locate biome minecraft:stony_shore")
+        m = re.search(r"\[(-?\d+), (?:~|-?\d+), (-?\d+)\]", r)
+        if not m or (int(m.group(1)), int(m.group(2))) in found:
+            continue
+        x, z = int(m.group(1)), int(m.group(2))
+        found.add((x, z))
+        cmd(f"forceload add {x - 96} {z - 96} {x + 96} {z + 96}")
+        # Look at each crab once as chunks generate. One on the rock is enough: skip the other shores.
+        quiet = 0
+        while not on_rock and quiet < 5:
+            time.sleep(5)
+            quiet += 1
+            while count("@e[type=crustaceans:crab,tag=!seen]"):
+                cmd(f"tag @e[type=crustaceans:crab,tag=!seen,limit=1] add c{crabs}")
+                cmd(f"tag @e[tag=c{crabs}] add seen")
+                r = cmd(f"execute at @e[tag=c{crabs},limit=1] if biome ~ ~ ~ minecraft:stony_shore if block ~ ~-0.5 ~ #minecraft:base_stone_overworld")
+                crabs, on_rock, quiet = crabs + 1, on_rock + ("passed" in r), 0
+        if on_rock:
+            break
+    info("stony shores looked at", sorted(found))
+    info("crabs", crabs)
+    check("crabs spawn on the rock of stony shores with the data pack", on_rock > 0, on_rock)
+
+
+{"flat": flat, "pinch": pinch, "wander": wander, "beach": beach, "rocky": rocky}[mode]()
 print(f"SUMMARY {results['PASS']} passed, {results['FAIL']} failed", flush=True)
 cmd("stop")
 sock.close()

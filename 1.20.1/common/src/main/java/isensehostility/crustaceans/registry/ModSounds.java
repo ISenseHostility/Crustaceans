@@ -18,7 +18,9 @@ public final class ModSounds {
     public static DeferredObject<SoundEvent> CRAB_AMBIENT;
     public static DeferredObject<SoundEvent> LOBSTER_HURT;
     public static DeferredObject<SoundEvent> LOBSTER_DEATH;
+    public static DeferredObject<SoundEvent> LOBSTER_STEP;
     public static DeferredObject<SoundEvent> LOBSTER_PINCH;
+    public static DeferredObject<SoundEvent> LOBSTER_AMBIENT;
     public static DeferredObject<SoundEvent> CRAB_BUCKET_FILL;
     public static DeferredObject<SoundEvent> LOBSTER_BUCKET_FILL;
 
@@ -33,7 +35,9 @@ public final class ModSounds {
         CRAB_AMBIENT = register("entity.crab.ambient");
         LOBSTER_HURT = register("entity.lobster.hurt");
         LOBSTER_DEATH = register("entity.lobster.death");
+        LOBSTER_STEP = register("entity.lobster.step");
         LOBSTER_PINCH = register("entity.lobster.pinch");
+        LOBSTER_AMBIENT = register("entity.lobster.ambient");
         CRAB_BUCKET_FILL = register("item.bucket.fill_crab");
         LOBSTER_BUCKET_FILL = register("item.bucket.fill_lobster");
     }

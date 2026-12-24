@@ -41,6 +41,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -57,14 +58,16 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.BOOLEAN);
 
-    /** Entity event that starts the claw animation on clients. Vanilla does not use this number. */
+    /** Entity events that start the claw animations on clients. Vanilla uses neither number. */
     private static final byte PINCH_EVENT = 101;
+    private static final byte CLACK_EVENT = 102;
 
     /** How close, in blocks, whoever hits a lobster must be for it to pinch back. */
     private static final double PINCH_BACK_REACH = 2.0;
 
-    /** Client side: the claw animation, started by the entity event above. */
+    /** Client side: the claw animations, started by the entity events above. */
     public final AnimationState pinchAnimationState = new AnimationState();
+    public final AnimationState clackAnimationState = new AnimationState();
 
     public LobsterEntity(EntityType<? extends LobsterEntity> type, Level level) {
         super(type, level);
@@ -145,7 +148,10 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     public void handleEntityEvent(byte id) {
         if (id == PINCH_EVENT) {
+            clackAnimationState.stop();
             pinchAnimationState.start(tickCount);
+        } else if (id == CLACK_EVENT) {
+            clackAnimationState.start(tickCount);
         } else {
             super.handleEntityEvent(id);
         }
@@ -162,8 +168,33 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     }
 
     @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        playSound(ModSounds.LOBSTER_STEP, 0.15F, 1.0F);
+    }
+
+    // The idle clack. Lobsters come in larger groups than crabs, so each one clacks less often.
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSounds.LOBSTER_AMBIENT;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 300;
+    }
+
+    /** Plays the clack, and on the server also tells clients to move the claws along. */
+    @Override
+    public void playAmbientSound() {
+        super.playAmbientSound();
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.broadcastEntityEvent(this, CLACK_EVENT);
+        }
+    }
+
+    @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
-        setVariant(Variant.random(level.getRandom()));
+        setVariant(Variant.random(level.getRandom(), CrustaceansConfig.getActive().spawning.blueLobsterChance()));
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
@@ -282,8 +313,12 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
             return RED;
         }
 
-        public static Variant random(RandomSource random) {
-            return BY_ID[random.nextInt(BY_ID.length)];
+        /** Blue with the given chance (0 to 1), since blue lobsters are a rare find; red or brown otherwise. */
+        public static Variant random(RandomSource random, double blueChance) {
+            if (random.nextDouble() < blueChance) {
+                return BLUE;
+            }
+            return random.nextBoolean() ? RED : BROWN;
         }
     }
 }

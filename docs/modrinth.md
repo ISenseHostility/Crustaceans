@@ -22,36 +22,37 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.3.0 lets crabs breed, gives them claws that snap and clack, has lobsters pinch back and
-adds three advancements, on **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and
+Version 1.4.0 adds crab cakes and lobster stew, makes blue lobsters a rare find and gives lobsters
+sounds of their own, on **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and
 NeoForge**.
 See the [changelog](https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md).
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.png" alt="Features" width="100%">
 
 - **Crabs** on every beach, in red, orange and yellow.
-- **Lobsters** on the ocean floor, in red, blue and brown.
+- **Lobsters** on the ocean floor, in red and brown, and once in a while a blue one.
 - **Buckets.** Catch either one with a water bucket and let it go wherever you like. It keeps its
   colour, and the bucket's tooltip names it. A baby crab stays a baby.
 - **Breeding.** Feed two crabs seagrass and they have a baby, with the colour of one of them.
-- **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire.
+- **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then
+  make crab cakes or a lobster stew.
 - **Brewing.** A claw turns an Awkward Potion into a Potion of Water Breathing.
 - **Pinching.** Crabs pinch players who walk into them, unless they sneak past, and lobsters pinch
   back when you hit them. Turn it down, or off, in the config.
-- **Sounds** of their own, with subtitles: hurt, death, footsteps, the clack of a crab's claws and
-  the snap of a pinch. The claws move along.
-- **Advancements.** Three in the Husbandry tab: get pinched, and catch a crab and a lobster in a
-  bucket.
+- **Sounds** of their own, with subtitles: hurt, death, footsteps, the clack of claws and the snap
+  of a pinch. The claws move along.
+- **Advancements.** Four in the Husbandry tab: get pinched, and catch a crab, a lobster and a blue
+  lobster in a bucket.
 - **Spawn eggs** and a creative tab of their own.
 - **Data pack friendly.** Spawn biomes, the food crabs and lobsters follow and the ground crabs
-  prefer are tags; drops, recipes and the pinch damage type are plain data files.
+  spawn on and prefer are tags; drops, recipes and the pinch damage type are plain data files.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-creatures.png" alt="Creatures" width="100%">
 
 | | Crab | Lobster |
 |---|---|---|
 | **Lives** | Beaches, on sand, near sea level | Oceans, 5 to 29 blocks below sea level |
-| **Colours** | Red, orange, yellow | Red, blue, brown |
+| **Colours** | Red, orange, yellow | Red, brown, and blue for about 1 in 50 |
 | **Health** | 2 hearts | 2 hearts |
 | **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt. Pinches players who touch it, unless they sneak. | Crawls along the sea floor, follows players holding seagrass, flees when hurt and pinches back whoever hit it from close by. Never runs out of air. |
 | **Drops** | 1 crab (cooked if it dies on fire), 5% chance of a claw | 1 lobster (cooked if it dies on fire), 5% chance of a claw |
@@ -66,11 +67,17 @@ Looting raises the claw chance by 1% per level.
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_crab.png" width="32" alt=""> | **Cooked Crab** | Cook a crab | Food: 6 hunger, good saturation |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster.png" width="32" alt=""> | **Lobster** | Dropped by lobsters | Food: 3 hunger. Cook it for more. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_lobster.png" width="32" alt=""> | **Cooked Lobster** | Cook a lobster | Food: 6 hunger, good saturation |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_cakes.png" width="32" alt=""> | **Crab Cakes** | Craft a cooked crab, bread and an egg | Food: 9 hunger, good saturation |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_stew.png" width="32" alt=""> | **Lobster Stew** | Craft a cooked lobster, a carrot, a baked potato and a bowl | Food: 10 hunger, good saturation. Leaves the bowl. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" width="32" alt=""> | **Claw** | Rare drop from crabs and lobsters | Brewing |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_bucket.png" width="32" alt=""> | **Crab Bucket** | Use a water bucket on a crab | Release the crab somewhere else |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_bucket.png" width="32" alt=""> | **Lobster Bucket** | Use a water bucket on a lobster | Release the lobster somewhere else |
 
-Wolves eat all four foods, like other meat. Spawn eggs for both creatures are in the creative menu.
+Both dishes are shapeless recipes, in any slots of the crafting grid.
+
+Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish.
+Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs
+for both creatures are in the creative menu.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-brewing.png" alt="Brewing" width="100%">
 
@@ -91,7 +98,7 @@ defaults back.
 | `pinching.damage` | `2.0` | Damage of one pinch, in half-hearts. `0` turns pinching off. |
 | `pinching.pinchInPeaceful` | `false` | Crabs and lobsters also pinch on Peaceful. |
 | `pinching.pinchOtherMobs` | `false` | Crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not only players. |
-| `pinching.petCrabsPinch` | `false` | Crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; 1.2.0 and later on 26.2 and 26.3.) |
+| `pinching.petCrabsPinch` | `false` | Crabs that were bred, have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; 1.2.0 and later on 26.2 and 26.3. Bred crabs count since 1.4.0.) |
 | `pinching.sneakingAvoidsPinches` | `true` | Sneaking players don't get pinched by crabs. (1.3.0 and later.) |
 | `pinching.lobstersPinchBack` | `true` | Lobsters pinch whoever hits them from 2 blocks away or closer, with the damage and the rules above. (1.3.0 and later.) |
 | `spawning.crabs` | `true` | Crabs spawn naturally. |
@@ -100,11 +107,13 @@ defaults back.
 | `spawning.lobsters` | `true` | Lobsters spawn naturally. |
 | `spawning.lobsterWeight` | `12` | How common lobsters are. |
 | `spawning.lobsterMinGroupSize`, `lobsterMaxGroupSize` | `3`, `6` | Lobster group size. |
+| `spawning.blueLobsterChance` | `2.0` | How many lobsters in 100 are blue. The others are red or brown. (1.4.0 and later.) |
 
-Pinch damage goes from 0 to 100, spawn weights from 0 to 1000 and group sizes from 1 to 16. A value
-outside its range counts as the nearest end of it.
+Pinch damage and the blue lobster chance go from 0 to 100, spawn weights from 0 to 1000 and group
+sizes from 1 to 16. A value outside its range counts as the nearest end of it.
 
-Spawn changes apply after a world restart. To change *where* they spawn, override the biome tags
+Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters
+that spawn from then on. To change *where* they spawn, override the biome tags
 `crustaceans:spawns_crabs` (default: beaches, snowy beaches included, and the beaches other mods add to
 `c:is_beach`) and `crustaceans:spawns_lobsters` (default: `#minecraft:is_ocean`) in a data pack. More
 tags a data pack can change (1.2.0 and later):
@@ -114,6 +123,7 @@ tags a data pack can change (1.2.0 and later):
 | `crustaceans:crab_food` (items) | seagrass | Items crabs follow and breed on. |
 | `crustaceans:lobster_food` (items) | seagrass | Items lobsters follow. |
 | `crustaceans:crab_preferred_ground` (blocks) | `#minecraft:sand` | Ground crabs wander towards, which keeps them on the beach. |
+| `crustaceans:crabs_spawnable_on` (blocks) | `#crustaceans:crab_preferred_ground` | Ground crabs spawn on, in the biomes above. Before 1.4.0 this was always sand. |
 
 Raw crab and lobster are also in `c:foods/raw_fish`, the cooked ones in `c:foods/cooked_fish`, and the
 buckets in `c:buckets/entity_water`, for other mods that use these tags (on Fabric for 1.20.1:
@@ -159,6 +169,11 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.4.0**: crab cakes and lobster stew, blue lobsters as a rare find with an advancement, footsteps
+and clacking claws for lobsters, and dolphins, cats and ocelots that take crab and lobster. Bred crabs
+count as pets and don't pinch, data packs can pick the ground crabs spawn on, and updating no longer
+logs config errors on Fabric. One new config option.
 
 **1.3.0**: crabs breed on seagrass, and their claws snap when they pinch and clack now and then,
 with a sound of their own. Sneaking players get past crabs, lobsters pinch back when hit, buckets

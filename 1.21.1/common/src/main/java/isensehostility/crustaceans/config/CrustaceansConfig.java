@@ -29,7 +29,7 @@ public class CrustaceansConfig {
         @Comment("If true, crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not just players.")
         public boolean pinchOtherMobs = false;
 
-        @Comment("If true, crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
+        @Comment("If true, crabs that were bred, have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
         public boolean petCrabsPinch = false;
 
         @Comment("If true, sneaking players don't get pinched by crabs.")
@@ -68,6 +68,14 @@ public class CrustaceansConfig {
 
         @Comment("Largest lobster group, from 1 to 16.")
         public int lobsterMaxGroupSize = 6;
+
+        @Comment("How many lobsters in 100 are blue, from 0 to 100. The others are red or brown. Counts for lobsters that spawn from now on, without a restart.")
+        public double blueLobsterChance = 2.0;
+
+        /** The chance of a blue lobster, from 0 to 1. */
+        public double blueLobsterChance() {
+            return Math.clamp(blueLobsterChance, 0.0, 100.0) / 100.0;
+        }
 
         /** A spawn weight, kept within its range in case the file was edited by hand. */
         public static int weight(int weight) {

@@ -13,7 +13,7 @@ import net.blay09.mods.balm.api.config.reflection.Config;
 @Config(Crustaceans.MOD_ID)
 public class CrustaceansConfig {
 
-    @Comment("How crabs pinch whatever walks into them.")
+    @Comment("How crabs pinch whatever walks into them, and lobsters whoever hits them.")
     public Pinching pinching = new Pinching();
 
     @Comment("Natural spawning. Biomes are set by the crustaceans:spawns_crabs and crustaceans:spawns_lobsters biome tags. Changes apply after a world restart.")
@@ -23,14 +23,20 @@ public class CrustaceansConfig {
         @Comment("Damage dealt by one pinch (in half-hearts), from 0 to 100. Set to 0 to turn pinching off.")
         public double damage = 2.0;
 
-        @Comment("If true, crabs also pinch on Peaceful difficulty.")
+        @Comment("If true, crabs and lobsters also pinch on Peaceful difficulty.")
         public boolean pinchInPeaceful = false;
 
-        @Comment("If true, crabs also pinch other mobs (turtles, villagers, pets...), not just players.")
+        @Comment("If true, crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not just players.")
         public boolean pinchOtherMobs = false;
 
         @Comment("If true, crabs that have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch.")
         public boolean petCrabsPinch = false;
+
+        @Comment("If true, sneaking players don't get pinched by crabs.")
+        public boolean sneakingAvoidsPinches = true;
+
+        @Comment("If true, lobsters pinch whoever hits them from 2 blocks away or closer.")
+        public boolean lobstersPinchBack = true;
 
         /** The damage, kept within its range in case the file was edited by hand. */
         public float damage() {

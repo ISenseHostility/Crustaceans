@@ -178,6 +178,43 @@
 					}
 				}
 			}
+		},
+		"animation.lobster.pinch": {
+			"animation_length": 0.4,
+			"bones": {
+				"claw1": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.1": {
+							"vector": [0, -20, 0]
+						},
+						"0.2": {
+							"vector": [0, 15, 0]
+						},
+						"0.4": {
+							"vector": [0, 0, 0]
+						}
+					}
+				},
+				"claw2": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.1": {
+							"vector": [0, 20, 0]
+						},
+						"0.2": {
+							"vector": [0, -15, 0]
+						},
+						"0.4": {
+							"vector": [0, 0, 0]
+						}
+					}
+				}
+			}
 		}
 	}
 }

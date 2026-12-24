@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:husbandry/tactical_fishing",
+  "display": {
+    "icon": {
+      "item": "crustaceans:lobster_bucket"
+    },
+    "title": {
+      "translate": "advancements.crustaceans.husbandry.lobster_in_a_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.crustaceans.husbandry.lobster_in_a_bucket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lobster_bucket": {
+      "trigger": "minecraft:filled_bucket",
+      "conditions": {
+        "item": {
+          "items": [
+            "crustaceans:lobster_bucket"
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "lobster_bucket"
+    ]
+  ]
+}

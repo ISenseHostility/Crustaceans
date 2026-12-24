@@ -1,5 +1,7 @@
 package isensehostility.crustaceans.entity;
 
+import isensehostility.crustaceans.config.CrustaceansConfig;
+import isensehostility.crustaceans.registry.ModDamageTypes;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModTags;
@@ -12,11 +14,15 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -48,6 +54,15 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** Entity event that starts the claw animation on clients. Vanilla does not use this number. */
+    private static final byte PINCH_EVENT = 101;
+
+    /** How close, in blocks, whoever hits a lobster must be for it to pinch back. */
+    private static final double PINCH_BACK_REACH = 2.0;
+
+    /** Client side: the claw animation, started by the entity event above. */
+    public final AnimationState pinchAnimationState = new AnimationState();
 
     public LobsterEntity(EntityType<? extends LobsterEntity> type, Level level) {
         super(type, level);
@@ -84,6 +99,52 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     protected void handleAirSupply(int airSupply) {
         setAirSupply(getMaxAirSupply());
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && isAlive() && !level().isClientSide()) {
+            pinchBack(source);
+        }
+        return hurt;
+    }
+
+    /**
+     * Pinches whoever just hit this lobster, if they did it by hand from close by: arrows, tridents
+     * and blows from further than PINCH_BACK_REACH go unanswered. Follows the crabs' rules for
+     * damage, Peaceful and other mobs, and pinches back once per hit (the attacker's i-frames).
+     */
+    private void pinchBack(DamageSource source) {
+        CrustaceansConfig.Pinching pinching = CrustaceansConfig.getActive().pinching;
+        if (!pinching.lobstersPinchBack || pinching.damage() <= 0.0F) {
+            return;
+        }
+        if (level().getDifficulty() == Difficulty.PEACEFUL && !pinching.pinchInPeaceful) {
+            return;
+        }
+        if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
+                || attacker instanceof LobsterEntity || !attacker.isAlive()
+                || !EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(attacker)
+                || distanceToSqr(attacker) > PINCH_BACK_REACH * PINCH_BACK_REACH) {
+            return;
+        }
+        if (!(attacker instanceof Player || (pinching.pinchOtherMobs && attacker instanceof Mob))) {
+            return;
+        }
+        if (attacker.hurt(ModDamageTypes.pinch(this), pinching.damage())) {
+            playSound(ModSounds.LOBSTER_PINCH, 1.0F, getVoicePitch());
+            level().broadcastEntityEvent(this, PINCH_EVENT);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == PINCH_EVENT) {
+            pinchAnimationState.start(tickCount);
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override

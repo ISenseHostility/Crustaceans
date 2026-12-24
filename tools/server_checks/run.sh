@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs checks.py against a real dedicated server with the given mod jars.
 #
-#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|wander|beach> <jar>...
+#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|pinch|wander|beach> <jar>...
 #
 # for example, from the repository root after building 26.4:
 #
@@ -56,8 +56,13 @@ case $loader in
 esac
 
 rm -rf mods world logs crash-reports config/crustaceans*
-mkdir -p mods
+mkdir -p mods config
 cp "${jars[@]}" mods/ || exit 1
+if [ "$mode" = pinch ]; then
+  # The pinch checks use mobs in place of players. The mod fills in the other options with their
+  # defaults; NeoForge for 26.3 and later names the file crustaceans-local.toml.
+  printf '[pinching]\npinchOtherMobs = true\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+fi
 echo "eula=true" > eula.txt
 if [ "$mode" = beach ]; then level_type='minecraft\:normal'; else level_type='minecraft\:flat'; fi
 cat > server.properties <<PROPS

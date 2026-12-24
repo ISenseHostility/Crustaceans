@@ -21,5 +21,6 @@ public class LobsterModel extends HierarchicalModel<LobsterEntity> {
     public void setupAnim(LobsterEntity lobster, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         animateWalk(LobsterAnimations.WALK, limbSwing, limbSwingAmount, 3.0F, 2.5F);
+        animate(lobster.pinchAnimationState, LobsterAnimations.PINCH, ageInTicks);
     }
 }

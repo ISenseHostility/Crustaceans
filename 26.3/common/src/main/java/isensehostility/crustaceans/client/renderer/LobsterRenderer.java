@@ -31,6 +31,7 @@ public class LobsterRenderer extends MobRenderer<LobsterEntity, LobsterRenderSta
     public void extractRenderState(LobsterEntity lobster, LobsterRenderState state, float partialTick) {
         super.extractRenderState(lobster, state, partialTick);
         state.variant = lobster.getVariant();
+        state.pinchAnimationState.copyFrom(lobster.pinchAnimationState);
     }
 
     // Babies are drawn at half size. (Vanilla mobs use separate baby models instead.)

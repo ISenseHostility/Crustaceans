@@ -16,7 +16,8 @@ shared/resources-26/  assets only 26.x uses (item model definitions in items/, s
                       and textures)
 buildlogic/           publishing.gradle, the Modrinth and CurseForge upload setup shared by every build
 tools/                gen_data.py (writes the data files: loot tables, recipes, tags...),
-                      geo2java.py (turned the original GeckoLib models into vanilla model code),
+                      geo2java.py (writes the model and animation code of every version folder
+                      from the Blockbench files in art/source-models),
                       server_checks/ (checks a built jar on a real server, see below)
 art/generator/        the Python scripts that draw every image in docs/images and the mod icon
 ```
@@ -72,12 +73,17 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.2.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.3.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
-  dispenser, hurt and death sounds, the sound events (not on 1.20.1) and the tags (item tags not on
-  1.20.1). It prints a PASS or FAIL line for each.
+  dispenser (a baby crab's too), hurt and death sounds, the sound events (not on 1.20.1), the tags
+  (item tags not on 1.20.1), two crabs breeding, and the advancements loading without errors. It
+  prints a PASS or FAIL line for each.
+- `pinch` writes a config with `pinching.pinchOtherMobs = true` and lets cows stand in for players:
+  a crab pinches a cow in it but a pet or baby crab does not, and a lobster pinches back a cow that
+  hits it from close by but not from 4 blocks away. Sneaking needs a real player, so it is not
+  checked here.
 - `wander` puts 20 crabs between a strip of sand, a strip of grass and a pool, and counts where they
   are each minute. `WANDER_START=inside` starts them on the sand and in the water instead.
 - `beach` makes a normal world, loads the land around five beaches and counts the crabs (and

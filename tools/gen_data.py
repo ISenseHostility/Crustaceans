@@ -1,4 +1,4 @@
-"""Writes the version-specific data files (loot tables, recipes, tags, damage type) for one Minecraft version.
+"""Writes the version-specific data files (loot tables, recipes, advancements, tags, damage type) for one Minecraft version.
 
 Usage: python3 tools/gen_data.py <version>/common/src/main/resources <1.20.1|1.21.1|26.1|26.2|26.3|26.4>
 
@@ -8,7 +8,8 @@ The data format changed a few times, so each version gets the shape its game rea
   26.1    ingredients are plain item ids.
   26.2    entity predicate keys are namespaced ("minecraft:flags", "minecraft:equipment").
   26.3+   loot uses "modifier" and single "condition" objects keyed by "type", whole-number
-          rolls, and recipe_unlocked takes "recipes". Brewing recipes are data files.
+          rolls, and recipe_unlocked takes "recipes". Brewing recipes are data files. Tag ids
+          in damage type predicates start with "#".
 """
 import json
 import os
@@ -52,6 +53,32 @@ entity_tags = "tags/entity_type" if modern else "tags/entity_types"
 
 # Damage type used for crab pinches ("X was pinched to death by Crab").
 write("crustaceans/damage_type/pinch.json", {"exhaustion": 0.1, "message_id": "crustaceans.pinch", "scaling": "never"})
+
+# Every pinch, from a crab or from a lobster hitting back. Advancements match the damage through this tag.
+write("crustaceans/tags/damage_type/is_pinch.json", {"values": ["crustaceans:pinch"]})
+
+
+def husbandry_advancement(name, parent, icon, criteria):
+    """An advancement in the vanilla Husbandry tab, with its title and description in the language file."""
+    write(f"crustaceans/{advancement_folder}/husbandry/{name}.json", {
+        "parent": parent,
+        "display": {
+            "icon": {"id" if modern else "item": icon},
+            "title": {"translate": f"advancements.crustaceans.husbandry.{name}.title"},
+            "description": {"translate": f"advancements.crustaceans.husbandry.{name}.description"},
+            "frame": "task", "show_toast": True, "announce_to_chat": True, "hidden": False},
+        "criteria": criteria,
+        "requirements": [list(criteria)]})
+
+
+husbandry_advancement("pinched", "minecraft:husbandry/root", "crustaceans:claw", {
+    "pinched": {"trigger": "minecraft:entity_hurt_player", "conditions": {
+        "damage": {"type": {"tags": [{"id": ("#" if loot_v2 else "") + "crustaceans:is_pinch", "expected": True}]}}}}})
+for creature in ("crab", "lobster"):
+    bucket = f"crustaceans:{creature}_bucket"
+    husbandry_advancement(f"{creature}_in_a_bucket", "minecraft:husbandry/tactical_fishing", bucket, {
+        f"{creature}_bucket": {"trigger": "minecraft:filled_bucket", "conditions": {
+            "item": {"items": bucket if modern else [bucket]}}}})
 
 # Entity loot: one raw crab/lobster (cooked when killed by fire), plus a claw at 5% (+1% per Looting level).
 on_fire = condition("entity_properties", entity="this", predicate=predicate("flags", {"is_on_fire": True}))

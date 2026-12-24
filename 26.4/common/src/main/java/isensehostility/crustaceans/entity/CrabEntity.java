@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import isensehostility.crustaceans.config.CrustaceansConfig;
 import isensehostility.crustaceans.registry.ModDamageTypes;
+import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModTags;
@@ -22,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -31,6 +33,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
@@ -60,8 +64,19 @@ public class CrabEntity extends Animal implements Bucketable {
      */
     public static final String VARIANT_KEY = "Variant";
 
+    /** Where buckets keep a crab's age (negative for babies), as axolotl buckets do. Since 1.3.0. */
+    public static final String AGE_KEY = "Age";
+
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** Entity events that start the claw animations on clients. Vanilla uses neither number. */
+    private static final byte PINCH_EVENT = 101;
+    private static final byte CLACK_EVENT = 102;
+
+    /** Client side: the claw animations, started by the entity events above. */
+    public final AnimationState pinchAnimationState = new AnimationState();
+    public final AnimationState clackAnimationState = new AnimationState();
 
     public CrabEntity(EntityType<? extends CrabEntity> type, Level level) {
         super(type, level);
@@ -83,7 +98,9 @@ public class CrabEntity extends Animal implements Bucketable {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new PanicGoal(this, 1.5));
+        goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ModTags.CRAB_FOOD), false));
+        goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         // Wandering crabs walk out of the water and pick sand over other ground, and a crab on sand only
         // wanders to more sand, so they stay on the beach. Food still leads them anywhere.
         goalSelector.addGoal(5, new BeachStrollGoal(this));
@@ -162,6 +179,10 @@ public class CrabEntity extends Animal implements Bucketable {
         DamageSource source = ModDamageTypes.pinch(this);
         boolean pinched = false;
         for (LivingEntity target : touching) {
+            // Players who sneak step carefully, as on magma blocks, and get past without a pinch.
+            if (target instanceof Player player && pinching.sneakingAvoidsPinches && player.isSteppingCarefully()) {
+                continue;
+            }
             if (target instanceof Player || (pinching.pinchOtherMobs && target instanceof Mob)) {
                 pinched |= target.hurtServer(level, source, pinching.damage());
             }
@@ -169,6 +190,7 @@ public class CrabEntity extends Animal implements Bucketable {
         // One snap per pinch that landed, however many were pinched.
         if (pinched) {
             playSound(ModSounds.CRAB_PINCH, 1.0F, getVoicePitch());
+            level.broadcastEntityEvent(this, PINCH_EVENT);
         }
     }
 
@@ -198,16 +220,54 @@ public class CrabEntity extends Animal implements Bucketable {
                 && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
     }
 
-    // Crabs do not breed, so no item should put them in love mode (they used to eat wheat for nothing).
+    /** Crabs breed on what they follow: the crustaceans:crab_food tag (seagrass). */
     @Override
     public boolean isFood(ItemStack stack) {
-        return false;
+        return stack.is(ModTags.CRAB_FOOD);
     }
 
+    /** A baby crab takes the colour of one of its parents. */
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return null;
+        CrabEntity baby = ModEntities.crab().create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            boolean fromPartner = partner instanceof CrabEntity && getRandom().nextBoolean();
+            baby.setVariant(fromPartner ? ((CrabEntity) partner).getVariant() : getVariant());
+        }
+        return baby;
+    }
+
+    // The idle clack. Crabs clack less often than most mobs make their idle sound.
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSounds.CRAB_AMBIENT;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 200;
+    }
+
+    /** Plays the clack, and on the server also tells clients to move the claws along. */
+    @Override
+    public void playAmbientSound() {
+        super.playAmbientSound();
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.broadcastEntityEvent(this, CLACK_EVENT);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == PINCH_EVENT) {
+            clackAnimationState.stop();
+            pinchAnimationState.start(tickCount);
+        } else if (id == CLACK_EVENT) {
+            clackAnimationState.start(tickCount);
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
@@ -263,16 +323,21 @@ public class CrabEntity extends Animal implements Bucketable {
         entityData.set(DATA_FROM_BUCKET, fromBucket);
     }
 
+    /** Buckets keep the colour, and the age like axolotl buckets do, so a baby crab stays a baby. */
     @Override
     public void saveToBucketTag(ItemStack bucket) {
         Bucketable.saveDefaultDataToBucketTag(this, bucket);
-        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> tag.putString(VARIANT_KEY, getVariant().getName()));
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> {
+            tag.putString(VARIANT_KEY, getVariant().getName());
+            tag.putInt(AGE_KEY, getAge());
+        });
     }
 
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
         tag.read(VARIANT_KEY, Variant.CODEC).ifPresent(this::setVariant);
+        tag.getInt(AGE_KEY).ifPresent(this::setAge);
     }
 
     @Override

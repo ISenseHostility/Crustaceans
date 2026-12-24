@@ -28,6 +28,17 @@
       }
     ]
   },
+  "entity.crab.ambient": {
+    "subtitle": "subtitles.crustaceans.entity.crab.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.step",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.7
+      }
+    ]
+  },
   "entity.crab.pinch": {
     "subtitle": "subtitles.crustaceans.entity.crab.pinch",
     "sounds": [
@@ -55,6 +66,16 @@
         "name": "minecraft:entity.silverfish.death",
         "type": "event",
         "pitch": 0.8
+      }
+    ]
+  },
+  "entity.lobster.pinch": {
+    "subtitle": "subtitles.crustaceans.entity.lobster.pinch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "pitch": 1.1
       }
     ]
   },

@@ -2,10 +2,13 @@
 the server and runs this; to run it on a server of your own, enable RCON on port 25575 with the
 password "checks" and use a new world (flat for flat and wander, normal for beach).
 
-Usage: python3 -I checks.py <flat|wander|beach> <26|1.21.1|1.20.1>
+Usage: python3 -I checks.py <flat|pinch|wander|beach> <26|1.21.1|1.20.1>
 
 flat:   colours saved as names (and the numbers versions before 1.2.0 saved still loading), buckets
-        released by a dispenser, hurt and death sounds, sound events in the registry, tags.
+        released by a dispenser (keeping a baby crab a baby), hurt and death sounds, sound events in
+        the registry, tags, crabs breeding, and advancements loading without errors.
+pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
+        them unless they are pets or babies, and lobsters pinch back a mob that hits them from close by.
 wander: where 20 crabs placed between a strip of sand, a strip of grass and a pool end up, minute by
         minute. WANDER_START=inside starts them on the sand and in the water instead of on the grass.
 beach:  crabs that generate with beaches, in a normal world (turtles are counted for comparison).
@@ -24,7 +27,7 @@ import time
 PORT = 25575
 PASSWORD = "checks"
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "wander", "beach"):
+if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "pinch", "wander", "beach"):
     sys.exit(__doc__)
 mode, era = sys.argv[1], sys.argv[2]
 modern_items = era != "1.20.1"   # item components and "execute if items" (1.20.5+)
@@ -91,6 +94,27 @@ def variant_of(selector):
     return m.group(1) if m else body.strip()
 
 
+def number(body):
+    """The number at the end of a "data get" reply (8.0f, -24000...), or None."""
+    m = re.search(r"entity data: (-?[\d.]+)[a-zA-Z]?$", body.strip())
+    return float(m.group(1)) if m else None
+
+
+def health(tag):
+    return number(cmd(f"data get entity @e[tag={tag},limit=1] Health"))
+
+
+def log_lines(pattern):
+    """Error and warning lines of logs/latest.log (in the server folder) that match the pattern."""
+    path = os.path.join("logs", "latest.log")
+    if not os.path.exists(path):
+        info("log", f"no {path} in {os.getcwd()}")
+        return []
+    with open(path, errors="replace") as f:
+        return [line.strip() for line in f
+                if re.search(r"ERROR|WARN", line) and re.search(pattern, line, re.IGNORECASE)]
+
+
 def item(id_, data=None):
     """An item argument; data is the bucket entity data as SNBT."""
     if data is None:
@@ -146,9 +170,41 @@ def flat():
         left = cmd(f"data get block 0 -60 {z} Items")
         check(f"dispenser keeps an empty bucket ({entity})", "minecraft:bucket" in left, left)
 
+    # A bucket keeps a crab's age (1.3.0), so a baby crab comes out a baby.
+    cmd("setblock 0 -60 18 minecraft:dispenser[facing=east]")
+    baby_bucket = item("crustaceans:crab_bucket", '{Variant:"orange",Age:-24000}')
+    cmd(f"item replace block 0 -60 18 container.0 with {baby_bucket}")
+    cmd("setblock 0 -60 19 minecraft:redstone_block")
+    time.sleep(1.5)
+    cmd("tag @e[type=crustaceans:crab,x=1.5,y=-60,z=18.5,distance=..3,tag=!seen,sort=nearest,limit=1] add baby")
+    age = number(cmd("data get entity @e[tag=baby,limit=1] Age"))
+    check("a crab bucket with Age:-24000 releases a baby crab", age is not None and age < 0, age)
+
+    # Breeding (1.3.0): two crabs in love have a baby with the colour of one of them.
+    for x in (30, 31):
+        cmd(f'summon crustaceans:crab {x} -60 30 {{Variant:"yellow",InLove:600,Tags:["parent"]}}')
+    babies = 0
+    for _ in range(20):
+        time.sleep(1)
+        babies = count("@e[type=crustaceans:crab,tag=!parent,x=30,y=-60,z=30,distance=..10]")
+        if babies:
+            break
+    check("two crabs in love have a baby", babies == 1, babies)
+    if babies:
+        sel = "@e[type=crustaceans:crab,tag=!parent,x=30,y=-60,z=30,distance=..10,limit=1]"
+        age = number(cmd(f"data get entity {sel} Age"))
+        check("the bred crab is a baby", age is not None and age < 0, age)
+        got = variant_of(sel)
+        check("the bred crab has its parents' colour", got == '"yellow"', got)
+
+    # Advancements (1.3.0) and other data load without errors.
+    problems = log_lines(r"crustaceans:husbandry|advancement.*crustaceans|crustaceans.*advancement")
+    check("crustaceans advancements load without errors", not problems, " | ".join(problems[:3]))
+
     # Sound events: an instrument naming a sound must find it in the registry.
-    sounds = ["entity.crab.hurt", "entity.crab.death", "entity.crab.step", "entity.crab.pinch",
-              "entity.lobster.hurt", "entity.lobster.death", "item.bucket.fill_crab", "item.bucket.fill_lobster"]
+    sounds = ["entity.crab.hurt", "entity.crab.death", "entity.crab.step", "entity.crab.pinch", "entity.crab.ambient",
+              "entity.lobster.hurt", "entity.lobster.death", "entity.lobster.pinch",
+              "item.bucket.fill_crab", "item.bucket.fill_lobster"]
     if modern_items:
         cmd("setblock 4 -60 20 minecraft:chest")
 
@@ -185,6 +241,52 @@ def flat():
             check(f"slot {slot} {'in' if want else 'not in'} {tag}", ("passed" in r) == want, r)
     else:
         info("item tags", "no 'execute if items' on 1.20.1; tag files are checked by the log")
+
+
+def pinch():
+    """Needs pinchOtherMobs = true in the config; run.sh writes it for this mode. No player is online,
+    so mobs stand in for players: cows that do not move (NoAI), and crabs and lobsters that do not
+    either. Sneaking past crabs needs a real player and is not checked here."""
+    cmd("forceload add -16 -16 48 48")
+    time.sleep(3)
+    # A crab pinches a mob that stands in it, every half second while it stays.
+    cmd('summon minecraft:cow 0.5 -60 0.5 {NoAI:1b,Tags:["c1"]}')
+    cmd('summon crustaceans:crab 0.5 -60 0.5 {NoAI:1b,Tags:["k1"]}')
+    # A crab released from a bucket counts as a pet and leaves it alone (petCrabsPinch is off).
+    cmd('summon minecraft:cow 4.5 -60 0.5 {NoAI:1b,Tags:["c2"]}')
+    cmd('summon crustaceans:crab 4.5 -60 0.5 {NoAI:1b,FromBucket:1b,Tags:["k2"]}')
+    # So does a baby crab.
+    cmd('summon minecraft:cow 8.5 -60 0.5 {NoAI:1b,Tags:["c3"]}')
+    cmd('summon crustaceans:crab 8.5 -60 0.5 {NoAI:1b,Age:-24000,Tags:["k3"]}')
+    time.sleep(1.5)
+    h = health("c1")
+    check("a crab pinches a mob standing in it", h is not None and h < 10, h)
+    h = health("c2")
+    check("a crab from a bucket does not pinch", h == 10, h)
+    h = health("c3")
+    check("a baby crab does not pinch", h == 10, h)
+
+    # A lobster pinches back (1.3.0) a mob that hits it from close by: one pinch per hit.
+    cmd('summon minecraft:cow 0.5 -60 10.5 {NoAI:1b,Tags:["c4"]}')
+    cmd('summon crustaceans:lobster 1.5 -60 10.5 {NoAI:1b,Tags:["l4"]}')
+    r = cmd("damage @e[tag=l4,limit=1] 1 minecraft:mob_attack by @e[tag=c4,limit=1]")
+    time.sleep(0.5)
+    h = health("c4")
+    check("a lobster hit from 1 block away pinches back", h == 8, f"{h} / {r}")
+    h = health("l4")
+    check("the lobster took the hit", h == 3, h)
+    # From 4 blocks away it cannot reach.
+    cmd('summon minecraft:cow 0.5 -60 20.5 {NoAI:1b,Tags:["c5"]}')
+    cmd('summon crustaceans:lobster 4.5 -60 20.5 {NoAI:1b,Tags:["l5"]}')
+    r = cmd("damage @e[tag=l5,limit=1] 1 minecraft:mob_attack by @e[tag=c5,limit=1]")
+    time.sleep(0.5)
+    h = health("c5")
+    check("a lobster hit from 4 blocks away does not pinch back", h == 10, f"{h} / {r}")
+    # Damage with no one behind it is not answered either.
+    cmd('summon crustaceans:lobster 0.5 -60 30.5 {NoAI:1b,Tags:["l6"]}')
+    cmd("damage @e[tag=l6,limit=1] 1 minecraft:generic")
+    h = health("l6")
+    check("a lobster hurt by nobody stays put", h == 3, h)
 
 
 def wander():
@@ -269,7 +371,7 @@ def beach():
     check("crabs spawn as beaches generate", crabs > 0, crabs)
 
 
-{"flat": flat, "wander": wander, "beach": beach}[mode]()
+{"flat": flat, "pinch": pinch, "wander": wander, "beach": beach}[mode]()
 print(f"SUMMARY {results['PASS']} passed, {results['FAIL']} failed", flush=True)
 cmd("stop")
 sock.close()

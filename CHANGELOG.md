@@ -3,6 +3,47 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.3.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.4 with Fabric Loader 0.20.1, NeoForge 26.4.0.19-beta and Forge 67.0.2; 26.3 with Fabric
+Loader 0.19.5, NeoForge 26.3.0.37-beta and Forge 66.1.12; 26.2 with Fabric Loader 0.19.3 and NeoForge
+26.2.0.72; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7; 26.1 with NeoForge
+26.1.0.19-beta; 1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with
+Fabric Loader 0.17.3 and Forge 47.4.29. The claw animations and subtitles were checked in a 26.4.1
+Fabric client.
+
+### New
+
+- Crabs breed. Feed two crabs seagrass (or anything in the `crustaceans:crab_food` tag) and they have a
+  baby with the colour of one of them. Babies follow their parents and grow up like other animals.
+- Claws that move. A crab snaps its claws when it pinches and clacks them now and then, with a sound
+  and a subtitle of its own. A lobster snaps its claws when it pinches.
+- Lobsters pinch back. Hit a lobster from 2 blocks away or closer and it pinches you, as hard as a crab
+  does. Arrows, tridents and other things thrown from further away go unanswered. The crabs' rules
+  apply: no pinching on Peaceful unless `pinching.pinchInPeaceful` is on, none in Creative, and mobs
+  that hit a lobster only get pinched back if `pinching.pinchOtherMobs` is on.
+- Sneaking players get past crabs without a pinch, as they walk on magma blocks without getting burnt.
+- Three advancements in the Husbandry tab: Snip Snap (get pinched), and Crab Grab and Claws for
+  Celebration (catch a crab, or a lobster, in a bucket) after Tactical Fishing.
+- The damage type tag `crustaceans:is_pinch`, for data packs. It holds the pinch damage type, which
+  crabs and lobsters both use.
+- Config options:
+  - `pinching.sneakingAvoidsPinches` (default `true`): sneaking players don't get pinched by crabs.
+  - `pinching.lobstersPinchBack` (default `true`): lobsters pinch whoever hits them. Turn it off for
+    the lobsters of 1.2.0.
+
+### Changes
+
+- Crab buckets keep the crab's age, as axolotl buckets do, so a baby crab comes out a baby. Crabs
+  caught before 1.3.0 come out grown up, as before.
+- `pinching.pinchInPeaceful` and `pinching.pinchOtherMobs` now apply to lobsters too.
+- On Fabric, the first start with a config file from before 1.3.0 logs an error for each of the two
+  new options, adds them with their defaults and keeps a copy of the old file as
+  `crustaceans-common.toml.bak1`. Your other settings stay as they were, and the next start is quiet.
+
 ## 1.2.0
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4. The 26.2 and 26.3 builds also get the

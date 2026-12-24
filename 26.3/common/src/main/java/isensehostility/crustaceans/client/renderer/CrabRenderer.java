@@ -31,6 +31,8 @@ public class CrabRenderer extends MobRenderer<CrabEntity, CrabRenderState, CrabM
     public void extractRenderState(CrabEntity crab, CrabRenderState state, float partialTick) {
         super.extractRenderState(crab, state, partialTick);
         state.variant = crab.getVariant();
+        state.pinchAnimationState.copyFrom(crab.pinchAnimationState);
+        state.clackAnimationState.copyFrom(crab.clackAnimationState);
     }
 
     // Babies are drawn at half size. (Vanilla mobs use separate baby models instead.)

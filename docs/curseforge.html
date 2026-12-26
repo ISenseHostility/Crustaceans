@@ -18,20 +18,22 @@
 
 <p><strong>Crustaceans</strong> brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or brew their claws into Potions of Water Breathing. Just watch your step around the crabs.</p>
 
-<p>Version 1.4.0 adds crab cakes and lobster stew, makes blue lobsters a rare find and gives lobsters sounds of their own, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Version 1.5.0 adds crab pots, lobsters that breed and crabs that dance, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.png" alt="Features" width="800"></p>
 
 <ul>
 <li><strong>Crabs</strong> on every beach, in red, orange and yellow.</li>
 <li><strong>Lobsters</strong> on the ocean floor, in red and brown, and once in a while a blue one.</li>
-<li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour, and the bucket's tooltip names it. A baby crab stays a baby.</li>
-<li><strong>Breeding.</strong> Feed two crabs seagrass and they have a baby, with the colour of one of them.</li>
+<li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby.</li>
+<li><strong>Breeding.</strong> Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one of them. A baby crab drops a claw when it grows up.</li>
+<li><strong>Crab pots.</strong> Bait one with fish or rotten flesh, put it under water and come back later: it catches lobsters in the ocean and crabs anywhere else.</li>
+<li><strong>Dancing.</strong> Crabs dance to a jukebox.</li>
 <li><strong>Food.</strong> Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then make crab cakes or a lobster stew.</li>
 <li><strong>Brewing.</strong> A claw turns an Awkward Potion into a Potion of Water Breathing.</li>
 <li><strong>Pinching.</strong> Crabs pinch players who walk into them, unless they sneak past, and lobsters pinch back when you hit them. Turn it down, or off, in the config.</li>
 <li><strong>Sounds</strong> of their own, with subtitles: hurt, death, footsteps, the clack of claws and the snap of a pinch. The claws move along.</li>
-<li><strong>Advancements.</strong> Four in the Husbandry tab: get pinched, and catch a crab, a lobster and a blue lobster in a bucket.</li>
+<li><strong>Advancements.</strong> Seven in the Husbandry tab: get pinched, catch a crab, a lobster and a blue lobster in a bucket, take a catch out of a crab pot, breed lobsters and watch a crab dance.</li>
 <li><strong>Spawn eggs</strong> and a creative tab of their own.</li>
 <li><strong>Data pack friendly.</strong> Spawn biomes, the food crabs and lobsters follow and the ground crabs spawn on and prefer are tags; drops, recipes and the pinch damage type are plain data files.</li>
 </ul>
@@ -46,7 +48,7 @@
 <tr><td><strong>Lives</strong></td><td>Beaches, on sand, near sea level</td><td>Oceans, 5 to 29 blocks below sea level</td></tr>
 <tr><td><strong>Colours</strong></td><td>Red, orange, yellow</td><td>Red, brown, and blue for about 1 in 50</td></tr>
 <tr><td><strong>Health</strong></td><td>2 hearts</td><td>2 hearts</td></tr>
-<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt. Pinches players who touch it, unless they sneak.</td><td>Crawls along the sea floor, follows players holding seagrass, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
+<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak.</td><td>Crawls along the sea floor, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
 <tr><td><strong>Drops</strong></td><td>1 crab (cooked if it dies on fire), 5% chance of a claw</td><td>1 lobster (cooked if it dies on fire), 5% chance of a claw</td></tr>
 </tbody>
 </table>
@@ -66,11 +68,14 @@
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_lobster.png" alt="" width="32"></td><td><strong>Cooked Lobster</strong></td><td>Cook a lobster</td><td>Food: 6 hunger, good saturation</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_cakes.png" alt="" width="32"></td><td><strong>Crab Cakes</strong></td><td>Craft a cooked crab, bread and an egg</td><td>Food: 9 hunger, good saturation</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_stew.png" alt="" width="32"></td><td><strong>Lobster Stew</strong></td><td>Craft a cooked lobster, a carrot, a baked potato and a bowl</td><td>Food: 10 hunger, good saturation. Leaves the bowl.</td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" alt="" width="32"></td><td><strong>Claw</strong></td><td>Rare drop from crabs and lobsters</td><td>Brewing</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" alt="" width="32"></td><td><strong>Claw</strong></td><td>From baby crabs that grow up. Rare drop from crabs and lobsters, and rare catch in a crab pot.</td><td>Brewing</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_pot.png" alt="" width="32"></td><td><strong>Crab Pot</strong></td><td>Craft sticks, string and an iron ingot</td><td>Catches crabs and lobsters</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_bucket.png" alt="" width="32"></td><td><strong>Crab Bucket</strong></td><td>Use a water bucket on a crab</td><td>Release the crab somewhere else</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_bucket.png" alt="" width="32"></td><td><strong>Lobster Bucket</strong></td><td>Use a water bucket on a lobster</td><td>Release the lobster somewhere else</td></tr>
 </tbody>
 </table>
+
+<p>A crab pot is made of four sticks in the corners, four string between them and an iron ingot in the middle. Right-click it with cod, salmon, tropical fish or rotten flesh to bait it. Once it is baited and under water it catches something in about 5 minutes: a lobster in the ocean, a crab anywhere else. Right-click it again for one or two raw crabs or lobsters, and a claw one time in ten. Each catch uses up the bait.</p>
 
 <p>Both dishes are shapeless recipes, in any slots of the crafting grid.</p>
 
@@ -104,12 +109,14 @@
 <tr><td><code>spawning.lobsterWeight</code></td><td><code>12</code></td><td>How common lobsters are.</td></tr>
 <tr><td><code>spawning.lobsterMinGroupSize</code>, <code>lobsterMaxGroupSize</code></td><td><code>3</code>, <code>6</code></td><td>Lobster group size.</td></tr>
 <tr><td><code>spawning.blueLobsterChance</code></td><td><code>2.0</code></td><td>How many lobsters in 100 are blue. The others are red or brown. (1.4.0 and later.)</td></tr>
+<tr><td><code>growing.growingCrabsDropClaws</code></td><td><code>true</code></td><td>A baby crab drops a claw when it grows up. (1.5.0 and later.)</td></tr>
+<tr><td><code>crabPot.minutesPerCatch</code></td><td><code>5.0</code></td><td>How many minutes a baited crab pot under water takes to catch something, on average. Each catch takes between half and one and a half times this long. (1.5.0 and later.)</td></tr>
 </tbody>
 </table>
 
-<p>Pinch damage and the blue lobster chance go from 0 to 100, spawn weights from 0 to 1000 and group sizes from 1 to 16. A value outside its range counts as the nearest end of it.</p>
+<p>Pinch damage and the blue lobster chance go from 0 to 100, spawn weights from 0 to 1000, group sizes from 1 to 16 and the minutes per catch from 0.05 to 1440 (a day). A value outside its range counts as the nearest end of it.</p>
 
-<p>Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters that spawn from then on. To change <em>where</em> they spawn, override the biome tags <code>crustaceans:spawns_crabs</code> (default: beaches, snowy beaches included, and the beaches other mods add to <code>c:is_beach</code>) and <code>crustaceans:spawns_lobsters</code> (default: <code>#minecraft:is_ocean</code>) in a data pack. More tags a data pack can change (1.2.0 and later):</p>
+<p>Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters that spawn from then on. To change <em>where</em> they spawn, override the biome tags <code>crustaceans:spawns_crabs</code> (default: beaches, snowy beaches included, and the beaches other mods add to <code>c:is_beach</code>) and <code>crustaceans:spawns_lobsters</code> (default: <code>#minecraft:is_ocean</code>) in a data pack. Crab pots catch lobsters in that second one too. More tags a data pack can change (1.2.0 and later):</p>
 
 <table>
 <thead>
@@ -117,7 +124,8 @@
 </thead>
 <tbody>
 <tr><td><code>crustaceans:crab_food</code> (items)</td><td>seagrass</td><td>Items crabs follow and breed on.</td></tr>
-<tr><td><code>crustaceans:lobster_food</code> (items)</td><td>seagrass</td><td>Items lobsters follow.</td></tr>
+<tr><td><code>crustaceans:lobster_food</code> (items)</td><td>seagrass</td><td>Items lobsters follow and, since 1.5.0, breed on.</td></tr>
+<tr><td><code>crustaceans:crab_pot_bait</code> (items)</td><td>cod, salmon, tropical fish, rotten flesh</td><td>Bait for crab pots. (1.5.0 and later.)</td></tr>
 <tr><td><code>crustaceans:crab_preferred_ground</code> (blocks)</td><td><code>#minecraft:sand</code></td><td>Ground crabs wander towards, which keeps them on the beach.</td></tr>
 <tr><td><code>crustaceans:crabs_spawnable_on</code> (blocks)</td><td><code>#crustaceans:crab_preferred_ground</code></td><td>Ground crabs spawn on, in the biomes above. Before 1.4.0 this was always sand.</td></tr>
 </tbody>
@@ -169,6 +177,8 @@
 </p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="800"></p>
+
+<p><strong>1.5.0</strong>: crab pots that catch crabs and lobsters, lobsters that breed on seagrass, a claw from each baby crab that grows up, buckets that show the colour of what is inside, crabs that dance to a jukebox, and three advancements. Two new config options.</p>
 
 <p><strong>1.4.0</strong>: crab cakes and lobster stew, blue lobsters as a rare find with an advancement, footsteps and clacking claws for lobsters, and dolphins, cats and ocelots that take crab and lobster. Bred crabs count as pets and don't pinch, data packs can pick the ground crabs spawn on, and updating no longer logs config errors on Fabric. One new config option.</p>
 

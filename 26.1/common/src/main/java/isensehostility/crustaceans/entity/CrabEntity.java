@@ -3,18 +3,21 @@ package isensehostility.crustaceans.entity;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import isensehostility.crustaceans.config.CrustaceansConfig;
+import isensehostility.crustaceans.registry.ModAdvancements;
 import isensehostility.crustaceans.registry.ModDamageTypes;
 import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -34,6 +37,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
@@ -47,13 +51,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.DynamicGameEventListener;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 public class CrabEntity extends Animal implements Bucketable {
 
@@ -69,6 +81,8 @@ public class CrabEntity extends Animal implements Bucketable {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> DATA_DANCING = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.BOOLEAN);
+
     /** Set on crabs that crabs had together, which makes them pets. Since 1.4.0. */
     private static final String BRED_KEY = "Bred";
 
@@ -76,12 +90,25 @@ public class CrabEntity extends Animal implements Bucketable {
     private static final byte PINCH_EVENT = 101;
     private static final byte CLACK_EVENT = 102;
 
+    /** How long a crab dances on after it last heard a jukebox, in ticks. Jukeboxes are heard every 20 while they play. */
+    private static final int DANCE_TICKS = 30;
+    /** How close, in blocks, players must be to a dancing crab to get the advancement for it. */
+    private static final double DANCE_AUDIENCE_RANGE = 16.0;
+
     /** Client side: the claw animations, started by the entity events above. */
     public final AnimationState pinchAnimationState = new AnimationState();
     public final AnimationState clackAnimationState = new AnimationState();
+    /** Client side: the dance, which runs for as long as the crab dances. */
+    public final AnimationState danceAnimationState = new AnimationState();
 
     /** Whether this crab was bred. Only the server needs to know. */
     private boolean bred;
+
+    /** Server side: how many ticks of dancing are left, unless the jukebox is heard again. */
+    private int danceTicks;
+
+    /** Tells the crab about jukeboxes nearby. */
+    private final DynamicGameEventListener<JukeboxListener> jukeboxListener = new DynamicGameEventListener<>(new JukeboxListener());
 
     public CrabEntity(EntityType<? extends CrabEntity> type, Level level) {
         super(type, level);
@@ -105,10 +132,11 @@ public class CrabEntity extends Animal implements Bucketable {
         goalSelector.addGoal(1, new PanicGoal(this, 1.5));
         goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ModTags.CRAB_FOOD), false));
-        goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
+        goalSelector.addGoal(4, new DanceGoal());
+        goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         // Wandering crabs walk out of the water and pick sand over other ground, and a crab on sand only
         // wanders to more sand, so they stay on the beach. Food still leads them anywhere.
-        goalSelector.addGoal(5, new BeachStrollGoal(this));
+        goalSelector.addGoal(6, new BeachStrollGoal(this));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
@@ -154,13 +182,91 @@ public class CrabEntity extends Animal implements Bucketable {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, Variant.RED.getId());
         builder.define(DATA_FROM_BUCKET, false);
+        builder.define(DATA_DANCING, false);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel serverLevel && isAlive()) {
-            pinchTouchingEntities(serverLevel);
+        if (level() instanceof ServerLevel serverLevel) {
+            if (danceTicks > 0) {
+                danceTicks--;
+            }
+            if (isAlive()) {
+                pinchTouchingEntities(serverLevel);
+            }
+        } else {
+            danceAnimationState.animateWhen(isDancing(), tickCount);
+        }
+    }
+
+    /** Whether this crab is dancing to a jukebox. */
+    public boolean isDancing() {
+        return entityData.get(DATA_DANCING);
+    }
+
+    @Override
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> action) {
+        if (level() instanceof ServerLevel serverLevel) {
+            action.accept(jukeboxListener, serverLevel);
+        }
+    }
+
+    /** Hears jukeboxes as far away as allays do. A playing jukebox makes itself heard once a second. */
+    private class JukeboxListener implements GameEventListener {
+
+        private final PositionSource source = new EntityPositionSource(CrabEntity.this, 0.0F);
+
+        @Override
+        public PositionSource getListenerSource() {
+            return source;
+        }
+
+        @Override
+        public int getListenerRadius() {
+            return GameEvent.JUKEBOX_PLAY.value().notificationRadius();
+        }
+
+        @Override
+        public boolean handleGameEvent(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 pos) {
+            if (event.is(GameEvent.JUKEBOX_PLAY)) {
+                danceTicks = DANCE_TICKS;
+                if (isDancing()) {
+                    for (ServerPlayer player : level.getPlayers(it -> !it.isSpectator() && it.distanceToSqr(CrabEntity.this) < DANCE_AUDIENCE_RANGE * DANCE_AUDIENCE_RANGE)) {
+                        ModAdvancements.award(player, ModAdvancements.DANCING_CRAB);
+                    }
+                }
+                return true;
+            }
+            if (event.is(GameEvent.JUKEBOX_STOP_PLAY)) {
+                danceTicks = 0;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    /** Dances on the spot while there is music. Fleeing, breeding and food come first. */
+    private class DanceGoal extends Goal {
+
+        DanceGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return danceTicks > 0;
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
+            entityData.set(DATA_DANCING, true);
+        }
+
+        @Override
+        public void stop() {
+            entityData.set(DATA_DANCING, false);
         }
     }
 
@@ -249,6 +355,16 @@ public class CrabEntity extends Animal implements Bucketable {
         super.finalizeSpawnChildFromBreeding(level, partner, baby);
         if (baby instanceof CrabEntity crab) {
             crab.bred = true;
+        }
+    }
+
+    /** A crab outgrows its shell: a baby that grows up leaves a claw behind, as turtles leave a scute. */
+    @Override
+    protected void ageBoundaryReached() {
+        super.ageBoundaryReached();
+        if (!isBaby() && level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_DROPS)
+                && CrustaceansConfig.getActive().growing.growingCrabsDropClaws) {
+            spawnAtLocation(serverLevel, ModItems.CLAW.asItemLike());
         }
     }
 

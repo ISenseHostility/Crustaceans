@@ -33,6 +33,7 @@ public class CrabRenderer extends MobRenderer<CrabEntity, CrabRenderState, CrabM
         state.variant = crab.getVariant();
         state.pinchAnimationState.copyFrom(crab.pinchAnimationState);
         state.clackAnimationState.copyFrom(crab.clackAnimationState);
+        state.danceAnimationState.copyFrom(crab.danceAnimationState);
     }
 
     // Babies are drawn at half size. (Vanilla mobs use separate baby models instead.)

@@ -1,11 +1,11 @@
 package isensehostility.crustaceans.item;
 
+import com.mojang.serialization.Codec;
 import isensehostility.crustaceans.entity.CrabEntity;
 import isensehostility.crustaceans.entity.LobsterEntity;
 import isensehostility.crustaceans.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
@@ -38,19 +38,28 @@ public class CrustaceanBucketItem extends MobBucketItem {
      * held one (from the creative tab, for example): what comes out of it gets a random colour.
      */
     public static Optional<Component> variantLine(ItemStack stack) {
-        CustomData data = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
-        if (data.isEmpty()) {
-            return Optional.empty();
-        }
-        CompoundTag tag = data.copyTag();
-        Optional<String> key;
-        if (stack.is(ModItems.CRAB_BUCKET.asItemLike().asItem())) {
-            key = tag.read(CrabEntity.VARIANT_KEY, CrabEntity.Variant.CODEC).map(variant -> "entity.crustaceans.crab.variant." + variant.getName());
-        } else if (stack.is(ModItems.LOBSTER_BUCKET.asItemLike().asItem())) {
-            key = tag.read(LobsterEntity.VARIANT_KEY, LobsterEntity.Variant.CODEC).map(variant -> "entity.crustaceans.lobster.variant." + variant.getName());
-        } else {
-            key = Optional.empty();
-        }
+        Optional<String> key = crabVariant(stack).map(variant -> "entity.crustaceans.crab.variant." + variant.getName())
+                .or(() -> lobsterVariant(stack).map(variant -> "entity.crustaceans.lobster.variant." + variant.getName()));
         return key.map(it -> Component.translatable(it).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+
+    /** The number of that colour, which picks the bucket's icon. 0 (red) for a bucket that has never held anything. */
+    public static int variantId(ItemStack stack) {
+        return crabVariant(stack).map(CrabEntity.Variant::getId)
+                .or(() -> lobsterVariant(stack).map(LobsterEntity.Variant::getId))
+                .orElse(0);
+    }
+
+    private static Optional<CrabEntity.Variant> crabVariant(ItemStack stack) {
+        return stack.is(ModItems.CRAB_BUCKET.asItemLike().asItem()) ? read(stack, CrabEntity.VARIANT_KEY, CrabEntity.Variant.CODEC) : Optional.empty();
+    }
+
+    private static Optional<LobsterEntity.Variant> lobsterVariant(ItemStack stack) {
+        return stack.is(ModItems.LOBSTER_BUCKET.asItemLike().asItem()) ? read(stack, LobsterEntity.VARIANT_KEY, LobsterEntity.Variant.CODEC) : Optional.empty();
+    }
+
+    private static <T> Optional<T> read(ItemStack stack, String key, Codec<T> codec) {
+        CustomData data = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
+        return data.isEmpty() ? Optional.empty() : data.copyTag().read(key, codec);
     }
 }

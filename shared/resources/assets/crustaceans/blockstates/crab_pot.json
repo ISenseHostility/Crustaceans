@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "contents=bait": {
+      "model": "crustaceans:block/crab_pot_bait"
+    },
+    "contents=crab": {
+      "model": "crustaceans:block/crab_pot_crab"
+    },
+    "contents=empty": {
+      "model": "crustaceans:block/crab_pot"
+    },
+    "contents=lobster": {
+      "model": "crustaceans:block/crab_pot_lobster"
+    }
+  }
+}

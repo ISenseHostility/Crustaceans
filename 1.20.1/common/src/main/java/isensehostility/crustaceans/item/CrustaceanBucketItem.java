@@ -37,18 +37,27 @@ public class CrustaceanBucketItem extends MobBucketItem {
      * held one (from the creative tab, for example): what comes out of it gets a random colour.
      */
     public static Optional<Component> variantLine(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag == null) {
-            return Optional.empty();
-        }
-        Optional<String> key;
-        if (stack.is(ModItems.CRAB_BUCKET.get())) {
-            key = CrabEntity.Variant.read(tag).map(variant -> "entity.crustaceans.crab.variant." + variant.getName());
-        } else if (stack.is(ModItems.LOBSTER_BUCKET.get())) {
-            key = LobsterEntity.Variant.read(tag).map(variant -> "entity.crustaceans.lobster.variant." + variant.getName());
-        } else {
-            key = Optional.empty();
-        }
+        Optional<String> key = crabVariant(stack).map(variant -> "entity.crustaceans.crab.variant." + variant.getName())
+                .or(() -> lobsterVariant(stack).map(variant -> "entity.crustaceans.lobster.variant." + variant.getName()));
         return key.map(it -> Component.translatable(it).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+
+    /** The number of that colour, which picks the bucket's icon. 0 (red) for a bucket that has never held anything. */
+    public static int variantId(ItemStack stack) {
+        return crabVariant(stack).map(CrabEntity.Variant::getId)
+                .or(() -> lobsterVariant(stack).map(LobsterEntity.Variant::getId))
+                .orElse(0);
+    }
+
+    private static Optional<CrabEntity.Variant> crabVariant(ItemStack stack) {
+        return stack.is(ModItems.CRAB_BUCKET.get()) ? data(stack).flatMap(CrabEntity.Variant::read) : Optional.empty();
+    }
+
+    private static Optional<LobsterEntity.Variant> lobsterVariant(ItemStack stack) {
+        return stack.is(ModItems.LOBSTER_BUCKET.get()) ? data(stack).flatMap(LobsterEntity.Variant::read) : Optional.empty();
+    }
+
+    private static Optional<CompoundTag> data(ItemStack stack) {
+        return Optional.ofNullable(stack.getTag());
     }
 }

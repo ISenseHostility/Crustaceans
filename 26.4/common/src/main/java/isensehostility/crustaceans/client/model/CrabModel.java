@@ -10,12 +10,14 @@ public class CrabModel extends EntityModel<CrabRenderState> {
     private final KeyframeAnimation walkAnimation;
     private final KeyframeAnimation pinchAnimation;
     private final KeyframeAnimation clackAnimation;
+    private final KeyframeAnimation danceAnimation;
 
     public CrabModel(ModelPart root) {
         super(root);
         this.walkAnimation = CrabAnimations.WALK.bake(root);
         this.pinchAnimation = CrabAnimations.PINCH.bake(root);
         this.clackAnimation = CrabAnimations.CLACK.bake(root);
+        this.danceAnimation = CrabAnimations.DANCE.bake(root);
     }
 
     @Override
@@ -25,5 +27,6 @@ public class CrabModel extends EntityModel<CrabRenderState> {
         // The claw animations add to the walk: a crab can snap and clack on the move.
         pinchAnimation.apply(state.pinchAnimationState, state.ageInTicks);
         clackAnimation.apply(state.clackAnimationState, state.ageInTicks);
+        danceAnimation.apply(state.danceAnimationState, state.ageInTicks);
     }
 }

@@ -3,6 +3,48 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
 
+## 1.5.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.4 with Fabric Loader 0.20.1, NeoForge 26.4.0.19-beta and Forge 67.0.2; 26.3 with Fabric
+Loader 0.19.5, NeoForge 26.3.0.37-beta and Forge 66.1.12; 26.2 with Fabric Loader 0.19.3 and
+NeoForge 26.2.0.72; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7; 26.1
+with NeoForge 26.1.0.19-beta; 1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21;
+1.20.1 with Fabric Loader 0.17.3 and Forge 47.4.29. The crab pots, buckets, dance and advancements
+were tried in clients for 26.4.1 (Fabric, NeoForge and Forge), 1.21.1 (Fabric and NeoForge) and
+1.20.1 (Fabric and Forge).
+
+### New
+
+- Crab pots. Craft one from four sticks, four string and an iron ingot, bait it with cod, salmon,
+  tropical fish or rotten flesh, and put it under water. In about 5 minutes it catches something: a
+  lobster in the biomes lobsters live in, a crab anywhere else. Right-click it for one or two raw crabs
+  or lobsters, and now and then a claw. Breaking a full pot drops the catch as well.
+- Lobsters breed. Feed two of them seagrass and they have a baby with the colour of one of them, so two
+  blue lobsters have blue babies. Baby lobsters don't pinch back, and a bucket keeps them a baby.
+  Lobsters you fed or bred don't despawn. As with crabs, a few of the lobsters in the sea are babies.
+- A baby crab drops a claw when it grows up.
+- Buckets show the colour of the crab or lobster inside, also the ones you already have.
+- Crabs near a playing jukebox dance.
+- Three advancements in the Husbandry tab: Pot Luck (take a catch out of a crab pot), Shellmates (breed
+  two lobsters) and Crab Rave (watch a crab dance).
+- Two config options: `crabPot.minutesPerCatch` (default `5.0`) and `growing.growingCrabsDropClaws`
+  (default `true`).
+- For data packs: the item tag `crustaceans:crab_pot_bait`, and the loot tables
+  `crustaceans:gameplay/crab_pot/crab` and `crustaceans:gameplay/crab_pot/lobster` for what a catch
+  gives.
+
+### Fixes
+
+- On 1.21.1, baby crabs were drawn as big as grown ones.
+
+### Good to know
+
+- Worlds from 1.4.0 load as they are. If you go back to 1.4.0, crab pots disappear, also from
+  chests, and baby lobsters are grown up at once.
+
 ## 1.4.0
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

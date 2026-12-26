@@ -1,6 +1,26 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "crustaceans:item/crab_bucket"
+    "type": "minecraft:range_dispatch",
+    "property": "crustaceans:bucket_variant",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "crustaceans:item/crab_bucket_orange"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "crustaceans:item/crab_bucket_yellow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "crustaceans:item/crab_bucket"
+    }
   }
 }

@@ -44,6 +44,7 @@ public class ForgeCrustaceans {
         Balm.initializeMod(Crustaceans.MOD_ID, context, () -> Crustaceans.initialize(new ForgeItemFactory()));
         if (FMLEnvironment.dist.isClient()) {
             BalmClient.initializeMod(Crustaceans.MOD_ID, context, CrustaceansClient::initialize);
+            modEventBus.addListener(ForgeCrustaceansClient::clientSetup);
         }
 
         BIOME_MODIFIER_SERIALIZERS.register(modEventBus);

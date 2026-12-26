@@ -24,5 +24,6 @@ public class CrabModel extends HierarchicalModel<CrabEntity> {
         // The claw animations add to the walk: a crab can snap and clack on the move.
         animate(crab.pinchAnimationState, CrabAnimations.PINCH, ageInTicks);
         animate(crab.clackAnimationState, CrabAnimations.CLACK, ageInTicks);
+        animate(crab.danceAnimationState, CrabAnimations.DANCE, ageInTicks);
     }
 }

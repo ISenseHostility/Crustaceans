@@ -52,7 +52,7 @@ Minecraft 26.1 to 26.4 notes:
   26.1.1 and 26.1.2 only, because Balm's Forge builds for 26.1 do not start.
 - On Forge 26.3 and 26.4, Balm's Forge registrars fail (they ask for holders before Forge has filled
   the registries, and refuse to add mob spawns), so the Forge module registers the sound events,
-  entity types, items and creative tab itself (`forge/.../registry/`) and adds the spawns with a biome modifier,
+  blocks, entity types, items and creative tab itself (`forge/.../registry/`) and adds the spawns with a biome modifier,
   `data/crustaceans/forge/biome_modifier/natural_spawns.json`.
 - On NeoForge 26.x the mod adds its items to the vanilla creative tabs itself: Balm's callback
   listens on the wrong event bus there.
@@ -73,7 +73,7 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.4.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.5.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
@@ -81,11 +81,16 @@ tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
   (item tags not on 1.20.1), two crabs breeding, how many of 400 lobsters are blue, a crafter making
   both dishes (not on 1.20.1, which has no crafter), and the mod's data loading without errors. It
   prints a PASS or FAIL line for each.
+- `farm` sets crab pots to catch something every 3 seconds or so and checks what they hold in a plains
+  and an ocean biome, dry and without bait, and what they drop when broken. It also breeds lobsters,
+  puts a baby in a bucket, checks that lobsters don't drown, lets baby crabs grow up for their claws
+  and plays a jukebox to crabs. Baiting and emptying a pot by hand, and the three
+  advancements, need a real player: check those in a client.
 - `pinch` writes a config with `pinching.pinchOtherMobs = true` and lets cows stand in for players:
   a crab pinches a cow in it but a pet or baby crab does not, and a lobster pinches back a cow that
   hits it from close by but not from 4 blocks away. Sneaking needs a real player, so it is not
   checked here. The config it writes lacks the other options, like one from an older version, so
-  this also checks that they get added.
+  this also checks that they get added. It turns `growing.growingCrabsDropClaws` off and checks that too.
 - `wander` puts 20 crabs between a strip of sand, a strip of grass and a pool, and counts where they
   are each minute. `WANDER_START=inside` starts them on the sand and in the water instead.
 - `beach` makes a normal world, loads the land around five beaches and counts the crabs (and

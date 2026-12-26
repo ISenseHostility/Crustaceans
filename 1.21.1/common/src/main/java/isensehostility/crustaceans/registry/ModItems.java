@@ -10,6 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,6 +26,7 @@ public final class ModItems {
     public static BalmItemRegistration COOKED_LOBSTER;
     public static BalmItemRegistration CRAB_CAKES;
     public static BalmItemRegistration LOBSTER_STEW;
+    public static BalmItemRegistration CRAB_POT;
     public static BalmItemRegistration CRAB_BUCKET;
     public static BalmItemRegistration LOBSTER_BUCKET;
     public static BalmItemRegistration CRAB_SPAWN_EGG;
@@ -44,6 +46,7 @@ public final class ModItems {
         LOBSTER_STEW = items.register("lobster_stew", Item::new, properties -> properties.stacksTo(1)
                 .food(new FoodProperties.Builder().nutrition(10).saturationModifier(0.6F).usingConvertsTo(Items.BOWL).build()));
 
+        CRAB_POT = items.register("crab_pot", properties -> new BlockItem(ModBlocks.CRAB_POT.asHolder().value(), properties));
         CRAB_BUCKET = items.register("crab_bucket",
                 properties -> factory.createMobBucket(ModEntities::crab, properties),
                 properties -> properties.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY));
@@ -80,6 +83,7 @@ public final class ModItems {
         Balm.getItems().addToCreativeModeTab(vanillaTab("ingredients"), () -> new ItemLike[]{CLAW.asItemLike()});
         Balm.getItems().addToCreativeModeTab(vanillaTab("tools_and_utilities"), () -> new ItemLike[]{
                 CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike()});
+        Balm.getItems().addToCreativeModeTab(vanillaTab("functional_blocks"), () -> new ItemLike[]{CRAB_POT.asItemLike()});
         Balm.getItems().addToCreativeModeTab(vanillaTab("spawn_eggs"), () -> new ItemLike[]{
                 CRAB_SPAWN_EGG.asItemLike(), LOBSTER_SPAWN_EGG.asItemLike()});
     }
@@ -90,7 +94,7 @@ public final class ModItems {
 
     private static ItemLike[] allItems() {
         return new ItemLike[]{
-                CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike(),
+                CRAB_POT.asItemLike(), CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike(),
                 CRAB.asItemLike(), COOKED_CRAB.asItemLike(), LOBSTER.asItemLike(), COOKED_LOBSTER.asItemLike(),
                 CRAB_CAKES.asItemLike(), LOBSTER_STEW.asItemLike(),
                 CLAW.asItemLike(),

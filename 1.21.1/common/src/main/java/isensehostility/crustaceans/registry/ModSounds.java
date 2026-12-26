@@ -21,12 +21,16 @@ public final class ModSounds {
     public static final SoundEvent LOBSTER_STEP = create("entity.lobster.step");
     public static final SoundEvent LOBSTER_PINCH = create("entity.lobster.pinch");
     public static final SoundEvent LOBSTER_AMBIENT = create("entity.lobster.ambient");
+    public static final SoundEvent CRAB_POT_BAIT = create("block.crab_pot.bait");
+    public static final SoundEvent CRAB_POT_CATCH = create("block.crab_pot.catch");
+    public static final SoundEvent CRAB_POT_COLLECT = create("block.crab_pot.collect");
     public static final SoundEvent CRAB_BUCKET_FILL = create("item.bucket.fill_crab");
     public static final SoundEvent LOBSTER_BUCKET_FILL = create("item.bucket.fill_lobster");
 
     private static final List<SoundEvent> ALL = List.of(
             CRAB_HURT, CRAB_DEATH, CRAB_STEP, CRAB_PINCH, CRAB_AMBIENT,
             LOBSTER_HURT, LOBSTER_DEATH, LOBSTER_STEP, LOBSTER_PINCH, LOBSTER_AMBIENT,
+            CRAB_POT_BAIT, CRAB_POT_CATCH, CRAB_POT_COLLECT,
             CRAB_BUCKET_FILL, LOBSTER_BUCKET_FILL);
 
     private ModSounds() {

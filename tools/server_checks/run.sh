@@ -1,12 +1,12 @@
 #!/bin/bash
 # Runs checks.py against a real dedicated server with the given mod jars.
 #
-#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|pinch|wander|beach|rocky> <jar>...
+#   tools/server_checks/run.sh <fabric|neoforge|forge> <minecraft> <loader version> <flat|farm|pinch|wander|beach|rocky> <jar>...
 #
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.4.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.5.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
@@ -64,7 +64,11 @@ cp "${jars[@]}" mods/ || exit 1
 if [ "$mode" = pinch ]; then
   # The pinch checks use mobs in place of players. The mod fills in the other options with their
   # defaults, as after an update; NeoForge for 26.3 and later names the file crustaceans-local.toml.
-  printf '[pinching]\n# a note of my own\npinchOtherMobs = true\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+  printf '[pinching]\n# a note of my own\npinchOtherMobs = true\n\n[growing]\ngrowingCrabsDropClaws = false\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+fi
+if [ "$mode" = farm ]; then
+  # Crab pots that catch something every 3 seconds or so, for the checks to wait for.
+  printf '[crabPot]\nminutesPerCatch = 0.05\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
 fi
 if [ "$mode" = rocky ]; then
   # A data pack that lets crabs live on stony shores: the biome, and the rock there as their ground.

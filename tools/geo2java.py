@@ -34,7 +34,8 @@ TARGET_DIRS = [
 # model name -> (geo file, animation file, {bedrock animation name: java constant})
 MODELS = {
     "Crab": ("crab.geo.json", "crab.animation.json",
-             {"animation.crab.walk": "WALK", "animation.crab.pinch": "PINCH", "animation.crab.clack": "CLACK"}),
+             {"animation.crab.walk": "WALK", "animation.crab.pinch": "PINCH", "animation.crab.clack": "CLACK",
+              "animation.crab.dance": "DANCE"}),
     "Lobster": ("lobster.geo.json", "lobster.animation.json",
                 {"animation.lobster.walk": "WALK", "animation.lobster.pinch": "PINCH", "animation.lobster.clack": "CLACK"}),
 }

@@ -2,6 +2,7 @@ package isensehostility.crustaceans;
 
 import isensehostility.crustaceans.config.CrustaceansConfig;
 import isensehostility.crustaceans.platform.ItemFactory;
+import isensehostility.crustaceans.registry.ModBlocks;
 import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
@@ -22,6 +23,7 @@ public final class Crustaceans {
     public static void initialize(ItemFactory itemFactory) {
         Balm.getConfig().registerConfig(CrustaceansConfig.class);
         ModSounds.initialize();
+        ModBlocks.initialize();
         ModEntities.initialize();
         ModItems.initialize(itemFactory);
     }

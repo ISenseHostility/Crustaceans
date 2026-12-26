@@ -2,5 +2,19 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "crustaceans:item/crab_bucket"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "crustaceans:bucket_variant": 0.5
+      },
+      "model": "crustaceans:item/crab_bucket_orange"
+    },
+    {
+      "predicate": {
+        "crustaceans:bucket_variant": 1.0
+      },
+      "model": "crustaceans:item/crab_bucket_yellow"
+    }
+  ]
 }

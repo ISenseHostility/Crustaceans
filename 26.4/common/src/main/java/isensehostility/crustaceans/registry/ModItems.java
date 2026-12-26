@@ -11,6 +11,7 @@ import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,7 @@ public final class ModItems {
     public static BalmItemRegistration COOKED_LOBSTER;
     public static BalmItemRegistration CRAB_CAKES;
     public static BalmItemRegistration LOBSTER_STEW;
+    public static BalmItemRegistration CRAB_POT;
     public static BalmItemRegistration CRAB_BUCKET;
     public static BalmItemRegistration LOBSTER_BUCKET;
     public static BalmItemRegistration CRAB_SPAWN_EGG;
@@ -46,6 +48,8 @@ public final class ModItems {
         CRAB_CAKES = items.register("crab_cakes", Item::new, properties -> properties.food(food(9, 0.6F)));
         LOBSTER_STEW = items.register("lobster_stew", Item::new,
                 properties -> properties.stacksTo(1).food(food(10, 0.6F)).usingConvertsTo(Items.BOWL));
+
+        CRAB_POT = items.register("crab_pot", properties -> new BlockItem(ModBlocks.crabPot(), properties), Item.Properties::useBlockDescriptionPrefix);
 
         // Dispensers empty these like fish buckets: the creature is released and an empty bucket is left.
         CRAB_BUCKET = items.register("crab_bucket",
@@ -80,7 +84,7 @@ public final class ModItems {
     }
 
     /** The vanilla tabs this mod adds items to. */
-    private static final String[] VANILLA_TABS = {"food_and_drinks", "ingredients", "tools_and_utilities", "spawn_eggs"};
+    private static final String[] VANILLA_TABS = {"food_and_drinks", "ingredients", "tools_and_utilities", "functional_blocks", "spawn_eggs"};
 
     /**
      * Adds the items to the vanilla tabs through Balm. Fabric and Forge use this; Balm's NeoForge
@@ -103,6 +107,7 @@ public final class ModItems {
                     CRAB_CAKES.asItemLike(), LOBSTER_STEW.asItemLike()};
             case "ingredients" -> new ItemLike[]{CLAW.asItemLike()};
             case "tools_and_utilities" -> new ItemLike[]{CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike()};
+            case "functional_blocks" -> new ItemLike[]{CRAB_POT.asItemLike()};
             case "spawn_eggs" -> new ItemLike[]{CRAB_SPAWN_EGG.asItemLike(), LOBSTER_SPAWN_EGG.asItemLike()};
             default -> new ItemLike[0];
         };
@@ -113,7 +118,7 @@ public final class ModItems {
 
     private static ItemLike[] allItems() {
         return new ItemLike[]{
-                CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike(),
+                CRAB_POT.asItemLike(), CRAB_BUCKET.asItemLike(), LOBSTER_BUCKET.asItemLike(),
                 CRAB.asItemLike(), COOKED_CRAB.asItemLike(), LOBSTER.asItemLike(), COOKED_LOBSTER.asItemLike(),
                 CRAB_CAKES.asItemLike(), LOBSTER_STEW.asItemLike(),
                 CLAW.asItemLike(),

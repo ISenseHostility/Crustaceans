@@ -2,6 +2,7 @@ package isensehostility.crustaceans.entity;
 
 import isensehostility.crustaceans.config.CrustaceansConfig;
 import isensehostility.crustaceans.registry.ModDamageTypes;
+import isensehostility.crustaceans.registry.ModEntities;
 import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModTags;
@@ -19,7 +20,9 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,16 +32,20 @@ import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
-import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
@@ -46,13 +53,20 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class LobsterEntity extends WaterAnimal implements Bucketable {
+/**
+ * Lobsters live on the sea floor. They are animals rather than vanilla water animals, because only animals
+ * can breed; what water animals do differently is at the end of this class.
+ */
+public class LobsterEntity extends Animal implements Bucketable {
 
     /**
      * Where the colour is saved, in the entity and in bucket data: its name, such as "blue". Versions
      * before 1.2.0 saved a number there, which still loads.
      */
     public static final String VARIANT_KEY = "Variant";
+
+    /** Where buckets keep a lobster's age (negative for babies), as axolotl buckets do. Since 1.5.0. */
+    public static final String AGE_KEY = "Age";
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(LobsterEntity.class, EntityDataSerializers.BOOLEAN);
@@ -87,7 +101,9 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new PanicGoal(this, 1.5));
+        goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         goalSelector.addGoal(3, new TemptGoal(this, 1.25, Ingredient.of(ModTags.LOBSTER_FOOD), false));
+        goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         goalSelector.addGoal(5, new RandomStrollGoal(this, 1.5));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -97,12 +113,6 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
         super.defineSynchedData();
         entityData.define(DATA_VARIANT, Variant.RED.getId());
         entityData.define(DATA_FROM_BUCKET, false);
-    }
-
-    // Lobsters walk along the sea floor but can also survive a trip onto land.
-    @Override
-    protected void handleAirSupply(int airSupply) {
-        setAirSupply(getMaxAirSupply());
     }
 
     @Override
@@ -117,11 +127,12 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     /**
      * Pinches whoever just hit this lobster, if they did it by hand from close by: arrows, tridents
      * and blows from further than PINCH_BACK_REACH go unanswered. Follows the crabs' rules for
-     * damage, Peaceful and other mobs, and pinches back once per hit (the attacker's i-frames).
+     * damage, Peaceful and other mobs, and pinches back once per hit (the attacker's i-frames). Babies
+     * never pinch.
      */
     private void pinchBack(DamageSource source) {
         CrustaceansConfig.Pinching pinching = CrustaceansConfig.getActive().pinching;
-        if (!pinching.lobstersPinchBack || pinching.damage() <= 0.0F) {
+        if (!pinching.lobstersPinchBack || pinching.damage() <= 0.0F || isBaby()) {
             return;
         }
         if (level().getDifficulty() == Difficulty.PEACEFUL && !pinching.pinchInPeaceful) {
@@ -227,16 +238,21 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
         entityData.set(DATA_FROM_BUCKET, fromBucket);
     }
 
+    /** Buckets keep the colour, and the age like axolotl buckets do, so a baby lobster stays a baby. */
     @Override
     public void saveToBucketTag(ItemStack bucket) {
         Bucketable.saveDefaultDataToBucketTag(this, bucket);
         bucket.getOrCreateTag().putString(VARIANT_KEY, getVariant().getName());
+        bucket.getOrCreateTag().putInt(AGE_KEY, getAge());
     }
 
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
         Variant.read(tag).ifPresent(this::setVariant);
+        if (tag.contains(AGE_KEY, Tag.TAG_ANY_NUMERIC)) {
+            setAge(tag.getInt(AGE_KEY));
+        }
     }
 
     @Override
@@ -265,8 +281,78 @@ public class LobsterEntity extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        return Bucketable.bucketMobPickup(player, hand, this).orElseGet(() -> super.mobInteract(player, hand));
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        return Bucketable.bucketMobPickup(player, hand, this).orElseGet(() -> {
+            InteractionResult result = super.mobInteract(player, hand);
+            // Wild lobsters despawn like fish. One that someone has fed stays, as hoglins do.
+            if (result.consumesAction()) {
+                setPersistenceRequired();
+            }
+            return result;
+        });
+    }
+
+    /** Lobsters breed on what they follow: the crustaceans:lobster_food tag (seagrass). */
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return stack.is(ModTags.LOBSTER_FOOD);
+    }
+
+    /** A baby lobster takes the colour of one of its parents, so two blue ones have blue babies. */
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        LobsterEntity baby = ModEntities.lobster().create(level);
+        if (baby != null) {
+            boolean fromPartner = partner instanceof LobsterEntity && getRandom().nextBoolean();
+            baby.setVariant(fromPartner ? ((LobsterEntity) partner).getVariant() : getVariant());
+        }
+        return baby;
+    }
+
+    /** Lobsters that someone bred stay, and so do their parents. */
+    @Override
+    public void finalizeSpawnChildFromBreeding(ServerLevel level, Animal partner, @Nullable AgeableMob baby) {
+        super.finalizeSpawnChildFromBreeding(level, partner, baby);
+        setPersistenceRequired();
+        partner.setPersistenceRequired();
+        if (baby != null) {
+            baby.setPersistenceRequired();
+        }
+    }
+
+    // What vanilla's water animals do and land animals don't. Lobsters also survive a trip onto land.
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    @Override
+    public boolean checkSpawnObstruction(LevelReader level) {
+        return level.isUnobstructed(this);
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashed(Player player) {
+        return false;
+    }
+
+    /** Boats scoop up land animals that swim into them, but not water animals. */
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return !(vehicle instanceof Boat) && super.canRide(vehicle);
+    }
+
+    // Land animals wander towards grass and light, which would lead lobsters out of the sea.
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     /**

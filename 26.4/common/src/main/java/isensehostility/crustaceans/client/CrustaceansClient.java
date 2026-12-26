@@ -1,6 +1,7 @@
 package isensehostility.crustaceans.client;
 
 import isensehostility.crustaceans.Crustaceans;
+import isensehostility.crustaceans.client.item.BucketVariantProperty;
 import isensehostility.crustaceans.client.model.CrabModelGeometry;
 import isensehostility.crustaceans.client.model.LobsterModelGeometry;
 import isensehostility.crustaceans.client.renderer.CrabRenderer;
@@ -28,5 +29,7 @@ public final class CrustaceansClient {
             renderers.register("crab", ModEntities::crab, CrabRenderer::new);
             renderers.register("lobster", ModEntities::lobster, LobsterRenderer::new);
         });
+        registrars.rangeSelectItemModelProperties(properties ->
+                properties.register(Crustaceans.id("bucket_variant"), BucketVariantProperty.CODEC));
     }
 }

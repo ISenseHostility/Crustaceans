@@ -19,6 +19,12 @@ public class CrustaceansConfig {
     @Comment("Natural spawning. Biomes are set by the crustaceans:spawns_crabs and crustaceans:spawns_lobsters biome tags. Changes apply after a world restart.")
     public Spawning spawning = new Spawning();
 
+    @Comment("Baby crabs growing up.")
+    public Growing growing = new Growing();
+
+    @Comment("How crab pots catch.")
+    public CrabPot crabPot = new CrabPot();
+
     public static class Pinching {
         @Comment("Damage dealt by one pinch (in half-hearts), from 0 to 100. Set to 0 to turn pinching off.")
         public double damage = 2.0;
@@ -85,6 +91,21 @@ public class CrustaceansConfig {
         /** A group size, kept within its range in case the file was edited by hand. */
         public static int groupSize(int size) {
             return Math.clamp(size, 1, 16);
+        }
+    }
+
+    public static class Growing {
+        @Comment("If true, a baby crab drops a claw when it grows up.")
+        public boolean growingCrabsDropClaws = true;
+    }
+
+    public static class CrabPot {
+        @Comment("How many minutes a baited crab pot under water takes to catch something, on average, from 0.05 to 1440. Each catch takes between half and one and a half times this long.")
+        public double minutesPerCatch = 5.0;
+
+        /** The average wait in ticks, with the option kept within its range in case the file was edited by hand. */
+        public double ticksPerCatch() {
+            return Math.clamp(minutesPerCatch, 0.05, 1440.0) * 60.0 * 20.0;
         }
     }
 

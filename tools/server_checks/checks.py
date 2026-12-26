@@ -1,15 +1,19 @@
 """Checks Crustaceans on a running dedicated server, over RCON. tools/server_checks/run.sh starts
 the server and runs this; to run it on a server of your own, enable RCON on port 25575 with the
-password "checks" and use a new world (flat for flat, pinch and wander, normal for beach and rocky).
+password "checks" and use a new world (flat for flat, farm, pinch and wander, normal for beach and rocky).
 
-Usage: python3 -I checks.py <flat|pinch|wander|beach|rocky> <26|1.21.1|1.20.1>
+Usage: python3 -I checks.py <flat|farm|pinch|wander|beach|rocky> <26|1.21.1|1.20.1>
 
 flat:   colours saved as names (and the numbers versions before 1.2.0 saved still loading), buckets
         released by a dispenser (keeping a baby crab a baby), hurt and death sounds, sound events in
         the registry, tags, crabs breeding, how many lobsters are blue, the dishes in a crafter (not on
         1.20.1, which has none), and recipes and advancements loading without errors.
+farm:   crab pots (what they catch where, what a catch gives, what breaking one drops), lobsters
+        breeding, staying alive under water and keeping their age in a bucket, claws from baby crabs
+        that grow up, and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
         them unless they are pets or babies, and lobsters pinch back a mob that hits them from close by.
+        No claws from growing crabs, with that option off.
         Also that the mod filled in the options the config file lacked, without touching the rest.
 wander: where 20 crabs placed between a strip of sand, a strip of grass and a pool end up, minute by
         minute. WANDER_START=inside starts them on the sand and in the water instead of on the grass.
@@ -30,7 +34,7 @@ import time
 PORT = int(os.environ.get("RCON_PORT", "25575"))
 PASSWORD = "checks"
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "pinch", "wander", "beach", "rocky"):
+if len(sys.argv) != 3 or sys.argv[1] not in ("flat", "farm", "pinch", "wander", "beach", "rocky"):
     sys.exit(__doc__)
 mode, era = sys.argv[1], sys.argv[2]
 modern_items = era != "1.20.1"   # item components and "execute if items" (1.20.5+)
@@ -67,6 +71,8 @@ results = {"PASS": 0, "FAIL": 0}
 
 
 def cmd(line, show=False):
+    """Runs a command and returns what it says. It has to say something: Forge for 1.21.1 never answers one
+    that doesn't, such as "execute as" with nobody to run as."""
     counter[0] += 1
     sock.sendall(packet(counter[0], 2, line))
     body = read_packet(sock)[2]
@@ -105,6 +111,26 @@ def number(body):
 
 def health(tag):
     return number(cmd(f"data get entity @e[tag={tag},limit=1] Health"))
+
+
+def position(selector):
+    """Where one entity is, as numbers, or None if there is no such entity."""
+    pos = re.findall(r"(-?[\d.]+)d", cmd(f"data get entity {selector} Pos"))
+    return tuple(float(v) for v in pos) if len(pos) == 3 else None
+
+
+def items_near(x, y, z, id_, distance=3):
+    """How many of an item lie around a spot."""
+    total = 0
+    for _ in range(40):
+        sel = f'@e[type=minecraft:item,x={x},y={y},z={z},distance=..{distance},tag=!counted,limit=1,nbt={{Item:{{id:"{id_}"}}}}]'
+        body = cmd(f"data get entity {sel} Item")
+        if "entity data:" not in body:
+            break
+        m = re.search(r"count: (\d+)", body, re.IGNORECASE)
+        total += int(m.group(1)) if m else 1
+        cmd(f"tag {sel} add counted")
+    return total
 
 
 def log_lines(pattern):
@@ -240,7 +266,8 @@ def flat():
     # Sound events: an instrument naming a sound must find it in the registry.
     sounds = ["entity.crab.hurt", "entity.crab.death", "entity.crab.step", "entity.crab.pinch", "entity.crab.ambient",
               "entity.lobster.hurt", "entity.lobster.death", "entity.lobster.step", "entity.lobster.pinch", "entity.lobster.ambient",
-              "item.bucket.fill_crab", "item.bucket.fill_lobster"]
+              "item.bucket.fill_crab", "item.bucket.fill_lobster",
+              "block.crab_pot.bait", "block.crab_pot.catch", "block.crab_pot.collect"]
     if modern_items:
         cmd("setblock 4 -60 20 minecraft:chest")
 
@@ -272,7 +299,7 @@ def flat():
     if modern_items:
         cmd("setblock 8 -60 24 minecraft:chest")
         for slot, it in enumerate(("crustaceans:crab", "crustaceans:cooked_lobster", "crustaceans:crab_bucket", "minecraft:seagrass", "minecraft:wheat",
-                                   "crustaceans:crab_cakes", "crustaceans:lobster_stew")):
+                                   "crustaceans:crab_cakes", "crustaceans:lobster_stew", "minecraft:cod")):
             cmd(f"item replace block 8 -60 24 container.{slot} with {it}")
         for slot, tag, want in ((0, "#c:foods/raw_fish", True), (0, "#c:foods", True), (1, "#c:foods/cooked_fish", True),
                                 (2, "#c:buckets/entity_water", True), (2, "#c:buckets", True),
@@ -280,11 +307,156 @@ def flat():
                                 (4, "#crustaceans:crab_food", False),
                                 (0, "#minecraft:cat_food", True), (0, "#minecraft:ocelot_food", True), (0, "#minecraft:fishes", True),
                                 (1, "#minecraft:cat_food", False), (1, "#minecraft:fishes", True),
-                                (5, "#c:foods", True), (6, "#c:foods/soup", True)):
+                                (5, "#c:foods", True), (6, "#c:foods/soup", True),
+                                (7, "#crustaceans:crab_pot_bait", True), (0, "#crustaceans:crab_pot_bait", False)):
             r = cmd(f"execute if items block 8 -60 24 container.{slot} {tag}")
             check(f"slot {slot} {'in' if want else 'not in'} {tag}", ("passed" in r) == want, r)
     else:
         info("item tags", "no 'execute if items' on 1.20.1; tag files are checked by the log")
+
+
+def farm():
+    """What 1.5.0 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    cmd("forceload add -16 -16 80 80")
+    time.sleep(3)
+
+    # Crab pots: baited ones under water catch, lobsters in the sea and crabs elsewhere.
+    cmd("fillbiome 32 -64 0 47 -50 15 minecraft:ocean")
+    pots = {"plains": (0, "bait", "true", "crab"), "ocean": (36, "bait", "true", "lobster"),
+            "dry": (4, "bait", "false", "bait"), "no bait": (8, "empty", "true", "empty")}
+    for x, contents, water, _ in pots.values():
+        cmd(f"setblock {x} -60 4 crustaceans:crab_pot[contents={contents},waterlogged={water}]")
+
+    # Lobsters in love, at the bottom of a pool: two blue ones, so the baby is blue.
+    cmd("fill 0 -61 20 8 -61 28 minecraft:sand")
+    cmd("fill 0 -60 20 8 -58 28 minecraft:glass")
+    cmd("fill 1 -60 21 7 -58 27 minecraft:water")
+    for x in (3.5, 4.5):
+        cmd(f'summon crustaceans:lobster {x} -60 24.5 {{Variant:"blue",InLove:600,Tags:["parent"]}}')
+    # Under water next to them, a lobster and a cow that can't come up for air. Drowning starts after 15 seconds.
+    for mob, tag, x in (("crustaceans:lobster", "diver", 1.5), ("minecraft:cow", "drowner", 6.5)):
+        cmd(f'summon {mob} {x} -60 26.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["{tag}"]}}')
+
+    # A lobster bucket keeps the age.
+    cmd("setblock 20 -60 4 minecraft:dispenser[facing=east]")
+    baby_bucket = item("crustaceans:lobster_bucket", '{Variant:"blue",Age:-24000}')
+    cmd(f"item replace block 20 -60 4 container.0 with {baby_bucket}")
+    cmd("setblock 20 -60 5 minecraft:redstone_block")
+
+    # A baby crab one second from growing up, and one that has a long way to go.
+    cmd('summon crustaceans:crab 60 -60 4 {NoAI:1b,Age:-20,Tags:["teen"]}')
+    cmd('summon crustaceans:crab 68 -60 4 {NoAI:1b,Age:-24000,Tags:["baby"]}')
+
+    # Crabs around a jukebox, and others too far away to hear it.
+    for x, tag in ((10.5, "near"), (60.5, "far")):
+        for dx, dz in ((-3, -3), (-3, 3), (3, -3), (3, 3), (0, 4), (0, -4), (4, 0), (-4, 0)):
+            cmd(f'summon crustaceans:crab {x + dx} -60 {60.5 + dz} {{Tags:["{tag}"]}}')
+    cmd("setblock 10 -60 60 minecraft:jukebox")
+    cmd("item replace block 10 -60 60 container.0 with minecraft:music_disc_cat")
+    time.sleep(2)
+    # Know it again later: it walks off.
+    cmd("tag @e[type=crustaceans:lobster,x=21.5,y=-60,z=4.5,distance=..4,sort=nearest,limit=1] add released")
+
+    crabs = {tag: [f"@e[tag={tag}{i},limit=1]" for i in range(8)] for tag in ("near", "far")}
+    for tag in crabs:
+        for i in range(8):
+            cmd(f"tag @e[tag={tag},tag=!idx,limit=1] add {tag}{i}")
+            cmd(f"tag @e[tag={tag}{i}] add idx")
+
+    def watch(seconds):
+        """How many near and far crabs change place in that time. A harmless hit now and then keeps them strolling with no player around."""
+        before = {tag: [position(sel) for sel in sels] for tag, sels in crabs.items()}
+        for _ in range(seconds // 4):
+            cmd("execute as @e[tag=idx] run damage @s 0 minecraft:generic")
+            time.sleep(4)
+        after = {tag: [position(sel) for sel in sels] for tag, sels in crabs.items()}
+        return {tag: sum(a is not None and b is not None and max(abs(p - q) for p, q in zip(a, b)) > 0.05
+                         for a, b in zip(before[tag], after[tag])) for tag in crabs}
+
+    playing = watch(16)
+    check("crabs near a playing jukebox dance on the spot, others wander", playing["near"] == 0 and playing["far"] >= 4, playing)
+    # Taking the disc out with a command does not stop the music on 1.20.1, so break the jukebox there.
+    cmd("item replace block 10 -60 60 container.0 with minecraft:air" if modern_items else "setblock 10 -60 60 minecraft:air")
+    stopped = watch(16)
+    check("they wander again when the music stops", stopped["near"] >= 4, stopped)
+
+    # Well over 4.5 seconds later: the pots.
+    for name, (x, _, water, expected) in pots.items():
+        got = [c for c in ("empty", "bait", "crab", "lobster")
+               if "passed" in cmd(f"execute if block {x} -60 4 crustaceans:crab_pot[contents={c},waterlogged={water}]")]
+        check(f"crab pot ({name}) holds {expected}", got == [expected], got)
+    r = cmd("execute if block 0 -60 4 #minecraft:mineable/axe")
+    check("axes are the tool for crab pots", "passed" in r, r)
+    # Breaking a pot drops it and the catch, but not bait.
+    for name, (x, _, _, expected) in pots.items():
+        cmd(f"setblock {x} -60 4 minecraft:air destroy")
+        time.sleep(0.3)
+        got = {i: items_near(x, -60, 4, f"crustaceans:{i}") for i in ("crab_pot", "crab", "lobster")}
+        want = {i: 1 <= n <= 2 if i == expected else n == (i == "crab_pot") for i, n in got.items()}
+        check(f"breaking the pot ({name}) drops it" + (" and the catch" if expected in got else " alone"), all(want.values()), got)
+
+    # What 100 catches give: one or two crabs or lobsters each, and about 10 claws.
+    for x in range(10):
+        cmd(f'summon minecraft:armor_stand {x} -60 40 {{Marker:1b,Tags:["roll"]}}')
+    for z, creature in ((44, "crab"), (46, "lobster")):
+        cmd(f"setblock 0 -60 {z} minecraft:chest")
+        for _ in range(10):
+            cmd(f"execute as @e[tag=roll] run loot insert 0 -60 {z} loot crustaceans:gameplay/crab_pot/{creature}")
+        body = cmd(f"data get block 0 -60 {z} Items")
+        got = {"claw": 0, creature: 0}
+        for stack in re.findall(r"\{[^{}]*\}", body):
+            id_ = re.search(r'id: "crustaceans:(\w+)"', stack)
+            n = re.search(r"count: (\d+)", stack, re.IGNORECASE)
+            if id_:
+                got[id_.group(1)] = got.get(id_.group(1), 0) + (int(n.group(1)) if n else 1)
+        check(f"100 {creature} catches give 100 to 200 of them and a few claws",
+              110 <= got[creature] <= 190 and 1 <= got["claw"] <= 30 and len(got) == 2, got)
+    if modern_items:
+        cmd("setblock 0 -60 50 minecraft:crafter")
+        for slot in range(9):
+            it = "minecraft:iron_ingot" if slot == 4 else "minecraft:string" if slot % 2 else "minecraft:stick"
+            cmd(f"item replace block 0 -60 50 container.{slot} with {it}")
+        cmd("setblock 0 -59 50 minecraft:redstone_block")
+        time.sleep(1.5)
+        made = items_near(0, -60, 50, "crustaceans:crab_pot", 4)
+        check("a crafter makes a crab pot", made == 1, made)
+
+    # Claws from growing crabs.
+    age = number(cmd("data get entity @e[tag=teen,limit=1] Age"))
+    claws = items_near(60, -60, 4, "crustaceans:claw")
+    check("a baby crab that grew up left one claw", age is not None and age >= 0 and claws == 1, f"age {age}, claws {claws}")
+    claws = items_near(68, -60, 4, "crustaceans:claw")
+    check("a baby crab that is still a baby left none", claws == 0, claws)
+
+    # The lobsters.
+    babies = "@e[type=crustaceans:lobster,tag=!parent,tag=!diver,x=4.5,y=-60,z=24.5,distance=..8]"
+    n = count(babies)
+    check("two lobsters in love have a baby", n == 1, n)
+    if n:
+        one = babies[:-1] + ",limit=1]"
+        age = number(cmd(f"data get entity {one} Age"))
+        check("the lobster they had is a baby", age is not None and age < 0, age)
+        got = variant_of(one)
+        check("the baby lobster has its parents' colour", got == '"blue"', got)
+        stays = [cmd(f"data get entity {sel} PersistenceRequired").strip()[-2:] for sel in (one, "@e[tag=parent,limit=1]")]
+        check("the baby lobster and its parents don't despawn", stays == ["1b", "1b"], stays)
+    age = number(cmd("data get entity @e[tag=released,limit=1] Age"))
+    check("a lobster bucket with Age:-24000 releases a baby lobster", age is not None and age < 0,
+          f"age {age}, now at {position('@e[tag=released,limit=1]')}")
+    cmd('summon crustaceans:lobster 30 -60 30 {NoAI:1b,Tags:["grown"]}')
+    age = number(cmd("data get entity @e[tag=grown,limit=1] Age"))
+    check("a lobster saved without an age is grown up", age == 0, age)
+    lobster, cow = health("diver"), health("drowner")
+    check("a lobster does not drown, a cow does", lobster == 4 and (cow is None or cow < 10), f"lobster {lobster}, cow {cow}")
+    if era != "26":
+        # Boats pick up land animals that touch them, but not lobsters (nor vanilla's water animals).
+        for x, mob in ((40, "crustaceans:lobster"), (50, "crustaceans:crab")):
+            cmd(f'summon minecraft:boat {x} -60 60 {{Tags:["boat{x}"]}}')
+            cmd(f"summon {mob} {x} -60 60.5 {{NoAI:1b}}")
+        time.sleep(2)
+        riders = [cmd(f"data get entity @e[tag=boat{x},limit=1] Passengers") for x in (40, 50)]
+        check("a boat does not pick up a lobster, but does a crab",
+              ["lobster" in riders[0], "crustaceans:crab" in riders[1]] == [False, True], " / ".join(r[:120] for r in riders))
 
 
 def pinch():
@@ -325,6 +497,13 @@ def pinch():
     check("a lobster hit from 1 block away pinches back", h == 8, f"{h} / {r}")
     h = health("l4")
     check("the lobster took the hit", h == 3, h)
+    # Baby lobsters (1.5.0) don't.
+    cmd('summon minecraft:cow 8.5 -60 10.5 {NoAI:1b,Tags:["c8"]}')
+    cmd('summon crustaceans:lobster 9.5 -60 10.5 {NoAI:1b,Age:-24000,Tags:["l8"]}')
+    r = cmd("damage @e[tag=l8,limit=1] 1 minecraft:mob_attack by @e[tag=c8,limit=1]")
+    time.sleep(0.5)
+    h = (health("c8"), health("l8"))
+    check("a baby lobster does not pinch back", h == (10, 3), f"{h} / {r}")
     # From 4 blocks away it cannot reach.
     cmd('summon minecraft:cow 0.5 -60 20.5 {NoAI:1b,Tags:["c5"]}')
     cmd('summon crustaceans:lobster 4.5 -60 20.5 {NoAI:1b,Tags:["l5"]}')
@@ -338,18 +517,25 @@ def pinch():
     h = health("l6")
     check("a lobster hurt by nobody stays put", h == 3, h)
 
-    # The config file from before the start only had pinchOtherMobs, and got the other options.
+    # With growingCrabsDropClaws off (1.5.0), a crab that grows up drops nothing.
+    cmd('summon crustaceans:crab 30 -60 4 {NoAI:1b,Age:-20,Tags:["teen"]}')
+    time.sleep(3)
+    age, claws = number(cmd("data get entity @e[tag=teen,limit=1] Age")), items_near(30, -60, 4, "crustaceans:claw")
+    check("no claw from a growing crab with that option off", age is not None and age >= 0 and claws == 0, f"age {age}, claws {claws}")
+
+    # The config file from before the start only had pinchOtherMobs and the claws, and got the other options.
     names = [n for n in ("crustaceans-local.toml", "crustaceans-common.toml") if os.path.exists(os.path.join("config", n))]
     texts = {n: open(os.path.join("config", n), encoding="utf-8").read() for n in names}
     full = [n for n, text in texts.items() if re.search(r"pinchOtherMobs\s*=\s*true", text)
-            and all(re.search(rf"^\s*{option}\s*=", text, re.MULTILINE) for option in ("lobstersPinchBack", "crabWeight", "blueLobsterChance"))]
-    check("the config file has the missing options and keeps the setting it had", bool(full), names)
+            and all(re.search(rf"^\s*{option}\s*=", text, re.MULTILINE) for option in ("lobstersPinchBack", "crabWeight", "blueLobsterChance", "minutesPerCatch"))
+            and re.search(r"growingCrabsDropClaws\s*=\s*false", text)]
+    check("the config file has the missing options and keeps the settings it had", bool(full), names)
     if os.path.exists("fabric-server-launch.jar"):
         # On Fabric this is the mod's own doing (1.4.0). Balm would log errors and start a new file.
         check("the config file keeps its own notes", "a note of my own" in texts.get("crustaceans-common.toml", ""))
         backups = [n for n in os.listdir("config") if n.startswith("crustaceans") and ".bak" in n]
         check("no backup of a damaged config file", not backups, backups)
-        problems = log_lines(r"config|- .*(pinching|spawning)")
+        problems = log_lines(r"config|- .*(pinching|spawning|growing|crabPot)")
         check("no config errors in the log", not problems, " | ".join(problems[:3]))
 
 
@@ -465,7 +651,7 @@ def rocky():
     check("crabs spawn on the rock of stony shores with the data pack", on_rock > 0, on_rock)
 
 
-{"flat": flat, "pinch": pinch, "wander": wander, "beach": beach, "rocky": rocky}[mode]()
+{"flat": flat, "farm": farm, "pinch": pinch, "wander": wander, "beach": beach, "rocky": rocky}[mode]()
 print(f"SUMMARY {results['PASS']} passed, {results['FAIL']} failed", flush=True)
 cmd("stop")
 sock.close()

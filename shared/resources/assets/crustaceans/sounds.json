@@ -116,5 +116,36 @@
         "type": "event"
       }
     ]
+  },
+  "block.crab_pot.bait": {
+    "subtitle": "subtitles.crustaceans.block.crab_pot.bait",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item_frame.add_item",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "block.crab_pot.catch": {
+    "subtitle": "subtitles.crustaceans.block.crab_pot.catch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.splash",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "block.crab_pot.collect": {
+    "subtitle": "subtitles.crustaceans.block.crab_pot.collect",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item_frame.remove_item",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
   }
 }

@@ -8,8 +8,8 @@ The data format changed a few times, so each version gets the shape its game rea
   26.1    ingredients are plain item ids.
   26.2    entity predicate keys are namespaced ("minecraft:flags", "minecraft:equipment").
   26.3+   loot uses "modifier" and single "condition" objects keyed by "type", whole-number
-          rolls, and recipe_unlocked takes "recipes". Brewing recipes are data files. Tag ids
-          in damage type predicates start with "#".
+          rolls, "match_block" for block states, and recipe_unlocked takes "recipes". Brewing
+          recipes are data files. Tag ids in damage type predicates start with "#".
 """
 import json
 import os
@@ -91,6 +91,16 @@ husbandry_advancement("blue_lobster_in_a_bucket", "crustaceans:husbandry/lobster
         "item": {"items": water_bucket if modern else [water_bucket]},
         "entity": in_condition if loot_v2 else [in_condition]}}}, frame="goal")
 
+# Breeding two lobsters. The trigger looks at the baby.
+baby_lobster = condition("entity_properties", entity="this", predicate={"minecraft:entity_type" if namespaced_predicates else "type": "crustaceans:lobster"})
+husbandry_advancement("breed_lobsters", "minecraft:husbandry/breed_an_animal", "minecraft:seagrass", {
+    "bred": {"trigger": "minecraft:bred_animals", "conditions": {"child": baby_lobster if loot_v2 else [baby_lobster]}}})
+
+# No vanilla trigger notices these two, so the mod grants the criterion itself (see ModAdvancements).
+for name, parent, icon in (("crab_pot_catch", "minecraft:husbandry/fishy_business", "crustaceans:crab_pot"),
+                           ("dancing_crab", "minecraft:husbandry/root", "minecraft:jukebox")):
+    husbandry_advancement(name, parent, icon, {"done": {"trigger": "minecraft:impossible"}})
+
 # Entity loot: one raw crab/lobster (cooked when killed by fire), plus a claw at 5% (+1% per Looting level).
 on_fire = condition("entity_properties", entity="this", predicate=predicate("flags", {"is_on_fire": True}))
 if modern:
@@ -118,10 +128,10 @@ def pool(entry, pool_condition=None):
     return result
 
 
-def write_recipe_unlock(recipe, item):
-    """Unlocks a food recipe in the recipe book once the player holds the item."""
+def write_recipe_unlock(recipe, item, folder="food"):
+    """Unlocks a recipe in the recipe book once the player holds the item."""
     recipe_id = f"crustaceans:{recipe}"
-    write(f"crustaceans/{advancement_folder}/recipes/food/{recipe}.json", {
+    write(f"crustaceans/{advancement_folder}/recipes/{folder}/{recipe}.json", {
         "parent": "minecraft:recipes/root",
         "criteria": {
             "has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": item if modern else [item]}]}},
@@ -163,6 +173,42 @@ for dish, cooked_item, others in (
         "result": {"id" if modern else "item": f"crustaceans:{dish}"}})
     write_recipe_unlock(dish, f"crustaceans:{cooked_item}")
 
+# The crab pot: a wooden frame with string for netting and iron to sink it.
+pot_key = {"#": "minecraft:stick", "~": "minecraft:string", "I": "minecraft:iron_ingot"}
+write(f"crustaceans/{recipe_folder}/crab_pot.json", {
+    "type": "minecraft:crafting_shaped",
+    "key": pot_key if plain_ingredients else {key: {"item": it} for key, it in pot_key.items()},
+    "pattern": ["#~#", "~I~", "#~#"],
+    "result": {"id" if modern else "item": "crustaceans:crab_pot"}})
+write_recipe_unlock("crab_pot", "minecraft:string", "decorations")
+
+# What a catch gives: one or two raw crabs or lobsters, and a claw one time in ten.
+for creature in ("crab", "lobster"):
+    count = {"type": "minecraft:uniform", "min": 1 if loot_v2 else 1.0, "max": 2 if loot_v2 else 2.0}
+    raw = {"type": "minecraft:item", "name": f"crustaceans:{creature}"}
+    if loot_v2:
+        raw["modifier"] = {"type": "minecraft:set_count", "count": count}
+    else:
+        raw["functions"] = [{"function": "minecraft:set_count", "count": count}]
+    table = {"type": "minecraft:chest", "pools": [
+        pool(raw),
+        pool({"type": "minecraft:item", "name": "crustaceans:claw"}, condition("random_chance", chance=0.1))]}
+    if modern:
+        table["random_sequence"] = f"crustaceans:gameplay/crab_pot/{creature}"
+    write(f"crustaceans/{loot_folder}/gameplay/crab_pot/{creature}.json", table)
+
+# Breaking a pot drops it, together with the catch if there is one.
+pools = [pool({"type": "minecraft:item", "name": "crustaceans:crab_pot"}, condition("survives_explosion"))]
+for creature in ("crab", "lobster"):
+    holds_catch = (condition("match_block", blocks="crustaceans:crab_pot", state={"contents": creature}) if loot_v2
+                   else condition("block_state_property", block="crustaceans:crab_pot", properties={"contents": creature}))
+    pools.append(pool({"type": "minecraft:loot_table", "value" if modern else "name": f"crustaceans:gameplay/crab_pot/{creature}"}, holds_catch))
+table = {"type": "minecraft:block", "pools": pools}
+if modern:
+    table["random_sequence"] = "crustaceans:blocks/crab_pot"
+write(f"crustaceans/{loot_folder}/blocks/crab_pot.json", table)
+write(f"minecraft/{block_tags}/mineable/axe.json", {"replace": False, "values": ["crustaceans:crab_pot"]})
+
 # From 26.3 brewing is data-driven: Awkward Potion + Claw = Potion of Water Breathing, for each
 # kind of bottle. (Earlier versions register the same mix in code, see ModBrewing.)
 if loot_v2:
@@ -191,10 +237,13 @@ else:
 write("crustaceans/tags/worldgen/biome/spawns_crabs.json", {"values": crab_biomes})
 write("crustaceans/tags/worldgen/biome/spawns_lobsters.json", {"values": ["#minecraft:is_ocean"]})
 
-# What each creature follows, and the ground crabs prefer to wander on (it keeps them on the beach).
+# What each creature follows and breeds on, and the ground crabs prefer to wander on (it keeps them on the beach).
 write(f"crustaceans/{item_tags}/crab_food.json", {"values": ["minecraft:seagrass"]})
 write(f"crustaceans/{item_tags}/lobster_food.json", {"values": ["minecraft:seagrass"]})
 write(f"crustaceans/{block_tags}/crab_preferred_ground.json", {"values": ["#minecraft:sand"]})
+# Bait for crab pots. Not all of minecraft:fishes: that has crab and lobster in it.
+write(f"crustaceans/{item_tags}/crab_pot_bait.json", {"values": [
+    "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:rotten_flesh"]})
 # Crabs can spawn on the ground they prefer, so a data pack that adds mud there gets crabs on mud.
 write(f"crustaceans/{block_tags}/crabs_spawnable_on.json", {"values": ["#crustaceans:crab_preferred_ground"]})
 

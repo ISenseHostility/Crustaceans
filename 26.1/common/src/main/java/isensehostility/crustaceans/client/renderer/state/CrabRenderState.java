@@ -9,4 +9,5 @@ public class CrabRenderState extends LivingEntityRenderState {
     public CrabEntity.Variant variant = CrabEntity.Variant.RED;
     public final AnimationState pinchAnimationState = new AnimationState();
     public final AnimationState clackAnimationState = new AnimationState();
+    public final AnimationState danceAnimationState = new AnimationState();
 }

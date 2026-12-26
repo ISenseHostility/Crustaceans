@@ -14,7 +14,7 @@
 shared/resources/     assets used by every version (textures, language files, item models)
 shared/resources-26/  assets only 26.x uses (item model definitions in items/, spawn egg models
                       and textures)
-buildlogic/           publishing.gradle, the Modrinth and CurseForge upload setup shared by every build
+buildlogic/           publishing.gradle, the CurseForge upload setup shared by every build
 tools/                gen_data.py (writes the data files: loot tables, recipes, tags...),
                       geo2java.py (writes the model and animation code of every version folder
                       from the Blockbench files in art/source-models),
@@ -121,11 +121,11 @@ other folders, and their jobs fail the tag check.
 1. Set `version=` in the `gradle.properties` of every version folder (`1.20.1`, `1.21.1`, `26.1`,
    `26.2`, `26.3`, `26.4`).
 2. Add a `## <version>` section at the top of `CHANGELOG.md`. That section becomes the release notes
-   on Modrinth and CurseForge, and publishing stops with an error if it is missing.
+   on CurseForge, and publishing stops with an error if it is missing.
 3. Commit and push, then publish a GitHub release whose tag is the version (`1.2.0` or `v1.2.0`).
 
 The **Publish** workflow then builds every Minecraft version and uploads every loader's jar to
-Modrinth and CurseForge, with:
+CurseForge, with:
 
 | | |
 |---|---|
@@ -142,40 +142,38 @@ You can also start it by hand under **Actions → Publish → Run workflow**, fo
 versions (`all`) or for a comma-separated list of version folders, such as `26.4, 26.3, 26.2, 26.1`
 to publish only the 26.x builds. A hand-started run is a dry run unless you untick **Dry run**.
 
-## Secrets
+## Secret
 
-Add these under **Settings → Secrets and variables → Actions** of the GitHub repository:
+Add this under **Settings → Secrets and variables → Actions** of the GitHub repository:
 
 | Secret | Where to get it |
 |---|---|
-| `MODRINTH_TOKEN` | modrinth.com → Settings → Personal access tokens. Scopes: *Create versions* (and *Read projects*). |
 | `CURSEFORGE_TOKEN` | curseforge.com → Account settings → API tokens. |
 
-The workflow stops with an error if either secret is missing, unless it is a dry run. After adding a
-missing secret, open the failed run in the Actions tab and choose **Re-run all jobs**.
+The workflow stops with an error if the secret is missing, unless it is a dry run. After adding it,
+open the failed run in the Actions tab and choose **Re-run all jobs**.
 
 ## Publishing from your own computer
 
 ```bash
 cd 26.4
-MODRINTH_TOKEN=... CURSEFORGE_TOKEN=... ./gradlew build publishMods
+CURSEFORGE_TOKEN=... ./gradlew build publishMods
 ```
 
-Without tokens (or with `PUBLISH_DRY_RUN=true`) `publishMods` is a dry run: it prints every file,
-dependency and changelog it would upload, and uploads nothing. Single platforms:
-`publishModrinth`, `publishCurseforge`.
+Without the token (or with `PUBLISH_DRY_RUN=true`) `publishMods` is a dry run: it prints every file,
+dependency and changelog it would upload, and uploads nothing.
 
-The project ids are `modrinth_project_id` and `curseforge_project_id` in each `gradle.properties`.
+The project id is `curseforge_project_id` in each `gradle.properties`.
 
 ## Project pages
 
 - `README.md` is the GitHub page.
-- `docs/modrinth.md` is the Modrinth description: paste it into the project's Description tab.
 - `docs/curseforge.html` is the CurseForge description: paste it into the description editor's
   source (HTML) view.
 
-Both pages load their images from `raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/`,
-so the images must be on the `master` branch before the pages show them.
+The CurseForge page loads its images from
+`raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/`, so the images must be on the
+`master` branch before the page shows them.
 
 To redraw the images after changing the generator: `python3 art/generator/build.py` (needs Pillow).
 It also writes the in-game mod icon, `shared/resources/crustaceans.png`.

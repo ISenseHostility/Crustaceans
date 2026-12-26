@@ -22,19 +22,16 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    exclusiveContent {
-        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup('maven.modrinth') }
-    }
 }
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
     compileOnly("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
-    // Dev runs use the Modrinth release jar (what players install), which carries its libraries as jar-in-jar.
-    runtimeOnly("maven.modrinth:balm:${balm_version}+forge-${minecraft_version}")
+    // Dev runs use the full jar (what players install), which carries its libraries as jar-in-jar. Without
+    // "@jar" Gradle picks the "slim" jar, which lacks them.
+    runtimeOnly("net.blay09.mods:balm-forge:${balm_version}@jar")
 }
 
-// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+// Upload to CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
 apply from: rootProject.file('../buildlogic/publishing.gradle')
 publishLoader(file: jar.archiveFile, loaders: ['forge'])

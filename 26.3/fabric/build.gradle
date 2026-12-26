@@ -30,6 +30,6 @@ loom {
     }
 }
 
-// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+// Upload to CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
 apply from: rootProject.file('../buildlogic/publishing.gradle')
 publishLoader(file: jar.archiveFile, loaders: ['fabric'], requires: ['fabric-api'])

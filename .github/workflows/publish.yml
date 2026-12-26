@@ -1,9 +1,9 @@
-# Uploads the jars of every loader to Modrinth and CurseForge.
+# Uploads the jars of every loader to CurseForge.
 #
 # Runs when a GitHub release is published (all Minecraft versions), or by hand from the Actions tab
 # (all versions or a comma-separated list such as "26.1, 26.2"; a dry run by default). Needs the
-# repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN: a real publish stops with an error if either
-# is missing. See docs/PUBLISHING.md.
+# repository secret CURSEFORGE_TOKEN: a real publish stops with an error if it is missing. See
+# docs/PUBLISHING.md.
 name: Publish
 
 on:
@@ -63,19 +63,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Without tokens the Gradle build only does a dry run, which would pass without uploading
-      # anything. A real publish therefore needs both secrets.
-      - name: Check the upload tokens are set
+      # Without the token the Gradle build only does a dry run, which would pass without uploading
+      # anything. A real publish therefore needs the secret.
+      - name: Check the upload token is set
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
-          missing=""
-          [ -n "$MODRINTH_TOKEN" ] || missing="$missing MODRINTH_TOKEN"
-          [ -n "$CURSEFORGE_TOKEN" ] || missing="$missing CURSEFORGE_TOKEN"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:$missing. Add them under Settings > Secrets and variables > Actions, then re-run this workflow."
+          if [ -z "$CURSEFORGE_TOKEN" ]; then
+            echo "::error::Missing repository secret: CURSEFORGE_TOKEN. Add it under Settings > Secrets and variables > Actions, then re-run this workflow."
             exit 1
           fi
 
@@ -108,7 +104,6 @@ jobs:
 
       - name: Build and publish
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           PUBLISH_DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'true' || 'false' }}
         run: ./gradlew build publishMods --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64

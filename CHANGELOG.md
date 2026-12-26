@@ -1,7 +1,7 @@
 # Changelog
 
 Each version has one section. The publishing pipeline uploads the section of the version it
-publishes as the release notes on Modrinth and CurseForge, so keep the heading as `## <version>`.
+publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
 ## 1.5.0
 
@@ -247,7 +247,7 @@ NeoForge.
 - Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4 on Fabric and NeoForge, and on Forge for
   26.1.1, 26.1.2, 26.3 and 26.4. There is no Forge build for 26.1 and 26.2: Balm has no Forge build
   for 26.2, and its Forge builds for 26.1 do not start.
-- Built on [Balm](https://modrinth.com/mod/balm). GeckoLib is no longer needed: the crab and lobster
+- Built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm). GeckoLib is no longer needed: the crab and lobster
   models and walk animations are now plain vanilla models.
 - Crab and lobster spawn eggs. On 26.x they have their own textures, like the vanilla eggs there.
 - A Crustaceans creative tab. The items also show up in the matching vanilla tabs.
@@ -296,7 +296,7 @@ NeoForge.
 - Builds for each Minecraft version live in `1.20.1/`, `1.21.1/`, `26.1/` (26.1 to 26.1.2), `26.2/`,
   `26.3/` and `26.4/`. Assets shared by all of them are in `shared/resources/`, and those only 26.x
   uses (item model definitions, spawn egg textures) in `shared/resources-26/`.
-- GitHub Actions builds every push, and publishes to Modrinth and CurseForge when a GitHub release
+- GitHub Actions builds every push, and publishes to CurseForge when a GitHub release
   is published. See [docs/PUBLISHING.md](https://github.com/ISenseHostility/Crustaceans/blob/master/docs/PUBLISHING.md).
 
 ## 1.0.1

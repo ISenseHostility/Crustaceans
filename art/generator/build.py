@@ -1,4 +1,4 @@
-"""Builds every image for the README, Modrinth and CurseForge pages, plus the in-game mod icon.
+"""Builds every image for the README and the CurseForge page, plus the in-game mod icon.
 
 Run from the repository root:  python3 art/generator/build.py
 Output: docs/images/*.png and shared/resources/crustaceans.png
@@ -292,7 +292,7 @@ def build_headers():
 BADGES = {
     "minecraft": ("MINECRAFT", "1.20.1 \u00b7 1.21.1 \u00b7 26.1 - 26.4", "#38b764", "#1a1c2c"),
     "loaders": ("LOADERS", "FABRIC \u00b7 FORGE \u00b7 NEOFORGE", "#ffcd75", "#1a1c2c"),
-    "license": ("LICENSE", "ALL RIGHTS RESERVED", "#8b5cc9", WHITE),
+    "license": ("LICENSE", "MIT", "#8b5cc9", WHITE),
     "requires-balm": ("REQUIRES", "BALM", "#41a6f6", "#1a1c2c"),
 }
 
@@ -333,7 +333,6 @@ def _tint(color, factor=0.45):
 # ---------------------------------------------------------------- big cards
 
 CARDS = {
-    "modrinth": ("DOWNLOAD ON", "Modrinth", "download"),
     "curseforge": ("DOWNLOAD ON", "CurseForge", "download_orange"),
     "balm": ("REQUIRES", "Balm", "jar"),
     "fabric-api": ("REQUIRES ON FABRIC", "Fabric API", "fabric_api"),

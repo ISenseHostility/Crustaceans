@@ -30,6 +30,6 @@ dependencies {
     implementation("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
 }
 
-// Upload to Modrinth and CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
+// Upload to CurseForge: ./gradlew publishMods (see ../../buildlogic/publishing.gradle).
 apply from: rootProject.file('../buildlogic/publishing.gradle')
 publishLoader(file: jar.archiveFile, loaders: ['neoforge'])

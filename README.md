@@ -5,15 +5,14 @@
 <p align="center">
   <img src="docs/images/badge-minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" width="376" height="26">
   <img src="docs/images/badge-loaders.png" alt="Loaders: Fabric, Forge, NeoForge" width="388" height="26">
-  <img src="docs/images/badge-license.png" alt="License: All Rights Reserved" width="332" height="26">
+  <img src="docs/images/badge-license.png" alt="License: MIT" width="148" height="26">
 </p>
 
 <p align="center">
-  <a href="https://modrinth.com/mod/crustaceans"><img src="docs/images/card-modrinth.png" alt="Download on Modrinth" width="336"></a>
   <a href="https://www.curseforge.com/projects/616110"><img src="docs/images/card-curseforge.png" alt="Download on CurseForge" width="336"></a>
   <br>
-  <a href="https://modrinth.com/mod/balm"><img src="docs/images/card-balm.png" alt="Requires Balm" width="336"></a>
-  <a href="https://modrinth.com/mod/fabric-api"><img src="docs/images/card-fabric-api.png" alt="Requires on Fabric: Fabric API" width="336"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="docs/images/card-balm.png" alt="Requires Balm" width="336"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><img src="docs/images/card-fabric-api.png" alt="Requires on Fabric: Fabric API" width="336"></a>
 </p>
 
 <img src="docs/images/header-about.png" alt="About" width="100%">
@@ -149,28 +148,28 @@ which a resource pack can replace.
 1. Install the mod loader: [Fabric](https://fabricmc.net/use/), [NeoForge](https://neoforged.net/) or
    [Forge](https://files.minecraftforge.net/).
 2. Download Crustaceans for your Minecraft version and loader from
-   [Modrinth](https://modrinth.com/mod/crustaceans) or [CurseForge](https://www.curseforge.com/projects/616110).
+   [CurseForge](https://www.curseforge.com/projects/616110).
 3. Download what it needs, for the same Minecraft version and loader (see the table below).
 4. Put the jars in your `mods` folder. On a server, the server and every player need the mod.
 
 | Minecraft | Loader | Needs |
 |---|---|---|
-| 26.4, 26.4.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 26.4, 26.4.1 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
-| 26.4, 26.4.1 | Forge | [Balm](https://modrinth.com/mod/balm) 26.4.0.3 or newer |
-| 26.3 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 26.3 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |
-| 26.3 | Forge | [Balm](https://modrinth.com/mod/balm) 26.3.0.4 or newer |
-| 26.2 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.2.0.10 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 26.2 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.2.0.10 or newer |
-| 26.1, 26.1.1, 26.1.2 | Fabric | [Balm](https://modrinth.com/mod/balm) 26.1.0.6 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 26.1, 26.1.1, 26.1.2 | NeoForge | [Balm](https://modrinth.com/mod/balm) 26.1.0.6 or newer |
-| 26.1.1, 26.1.2 | Forge | [Balm](https://modrinth.com/mod/balm) 26.1.1.2 or newer |
-| 1.21.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 1.21.1 | NeoForge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
-| 1.21.1 | Forge | [Balm](https://modrinth.com/mod/balm) 21.0.68 or newer |
-| 1.20.1 | Fabric | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) |
-| 1.20.1 | Forge | [Balm](https://modrinth.com/mod/balm) 7.3.44 or newer |
+| 26.4, 26.4.1 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.4.0.3 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.4, 26.4.1 | NeoForge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.4.0.3 or newer |
+| 26.4, 26.4.1 | Forge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.4.0.3 or newer |
+| 26.3 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.3.0.4 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.3 | NeoForge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.3.0.4 or newer |
+| 26.3 | Forge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.3.0.4 or newer |
+| 26.2 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.2.0.10 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.2 | NeoForge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.2.0.10 or newer |
+| 26.1, 26.1.1, 26.1.2 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.1.0.6 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 26.1, 26.1.1, 26.1.2 | NeoForge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.1.0.6 or newer |
+| 26.1.1, 26.1.2 | Forge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 26.1.1.2 or newer |
+| 1.21.1 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 21.0.68 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 1.21.1 | NeoForge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 21.0.68 or newer |
+| 1.21.1 | Forge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 21.0.68 or newer |
+| 1.20.1 | Fabric | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 7.3.44 or newer, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| 1.20.1 | Forge | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) 7.3.44 or newer |
 
 There is no Forge build for 26.1 and 26.2: Balm has no Forge build for 26.2, and its Forge
 builds for 26.1 do not start. Use NeoForge or Fabric there.
@@ -220,7 +219,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 <img src="docs/images/header-links.png" alt="Links" width="100%">
 
-- Downloads: [Modrinth](https://modrinth.com/mod/crustaceans) · [CurseForge](https://www.curseforge.com/projects/616110)
+- Downloads: [CurseForge](https://www.curseforge.com/projects/616110)
 - Bugs and ideas: [issue tracker](https://github.com/ISenseHostility/Crustaceans/issues)
 - Building from source and publishing: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
@@ -229,4 +228,4 @@ The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-All rights reserved. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

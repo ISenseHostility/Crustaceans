@@ -78,6 +78,9 @@ public class CrabEntity extends Animal implements Bucketable {
     /** Where buckets keep a crab's age (negative for babies), as axolotl buckets do. Since 1.3.0. */
     public static final String AGE_KEY = "Age";
 
+    /** Where buckets keep whether a golden dandelion stopped the baby from growing up, as axolotl buckets do. Since 1.6.0. */
+    public static final String AGE_LOCKED_KEY = "AgeLocked";
+
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FROM_BUCKET = SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -455,13 +458,14 @@ public class CrabEntity extends Animal implements Bucketable {
         entityData.set(DATA_FROM_BUCKET, fromBucket);
     }
 
-    /** Buckets keep the colour, and the age like axolotl buckets do, so a baby crab stays a baby. */
+    /** Buckets keep the colour, and the age like axolotl buckets do, so a baby crab stays a baby, for good if it got a golden dandelion. */
     @Override
     public void saveToBucketTag(ItemStack bucket) {
         Bucketable.saveDefaultDataToBucketTag(this, bucket);
         CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> {
             tag.putString(VARIANT_KEY, getVariant().getName());
             tag.putInt(AGE_KEY, getAge());
+            tag.putBoolean(AGE_LOCKED_KEY, isAgeLocked());
         });
     }
 
@@ -470,6 +474,7 @@ public class CrabEntity extends Animal implements Bucketable {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
         tag.read(VARIANT_KEY, Variant.CODEC).ifPresent(this::setVariant);
         tag.getInt(AGE_KEY).ifPresent(this::setAge);
+        setAgeLocked(tag.getBooleanOr(AGE_LOCKED_KEY, false));
     }
 
     @Override

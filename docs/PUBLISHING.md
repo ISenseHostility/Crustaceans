@@ -73,16 +73,17 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.5.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
-  dispenser (a baby crab's too), hurt and death sounds, the sound events (not on 1.20.1), the tags
+  dispenser (a baby's too, and on 26.x one that a golden dandelion keeps small), hurt and death sounds, the sound events (not on 1.20.1), the tags
   (item tags not on 1.20.1), two crabs breeding, how many of 400 lobsters are blue, a crafter making
   both dishes (not on 1.20.1, which has no crafter), and the mod's data loading without errors. It
   prints a PASS or FAIL line for each.
 - `farm` sets crab pots to catch something every 3 seconds or so and checks what they hold in a plains
-  and an ocean biome, dry and without bait, and what they drop when broken. It also breeds lobsters,
+  and an ocean biome, dry and without bait, and what they drop when broken. Hoppers bait and empty some
+  of them, and comparators read them. It also breeds lobsters,
   puts a baby in a bucket, checks that lobsters don't drown, lets baby crabs grow up for their claws
   and plays a jukebox to crabs. Baiting and emptying a pot by hand, and the three
   advancements, need a real player: check those in a client.

@@ -17,16 +17,16 @@
 
 <p><strong>Crustaceans</strong> brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or brew their claws into Potions of Water Breathing. Just watch your step around the crabs.</p>
 
-<p>Version 1.5.0 adds crab pots, lobsters that breed and crabs that dance, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Version 1.6.0 lets hoppers bait and empty crab pots and comparators read them, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.png" alt="Features" width="800"></p>
 
 <ul>
 <li><strong>Crabs</strong> on every beach, in red, orange and yellow.</li>
 <li><strong>Lobsters</strong> on the ocean floor, in red and brown, and once in a while a blue one.</li>
-<li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby.</li>
+<li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby, for good if it got a golden dandelion (26.1 and later).</li>
 <li><strong>Breeding.</strong> Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one of them. A baby crab drops a claw when it grows up.</li>
-<li><strong>Crab pots.</strong> Bait one with fish or rotten flesh, put it under water and come back later: it catches lobsters in the ocean and crabs anywhere else.</li>
+<li><strong>Crab pots.</strong> Bait one with fish or rotten flesh, put it under water and come back later: it catches lobsters in the ocean and crabs anywhere else. Hoppers can do the work for you.</li>
 <li><strong>Dancing.</strong> Crabs dance to a jukebox.</li>
 <li><strong>Food.</strong> Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then make crab cakes or a lobster stew.</li>
 <li><strong>Brewing.</strong> A claw turns an Awkward Potion into a Potion of Water Breathing.</li>
@@ -75,6 +75,8 @@
 </table>
 
 <p>A crab pot is made of four sticks in the corners, four string between them and an iron ingot in the middle. Right-click it with cod, salmon, tropical fish or rotten flesh to bait it. Once it is baited and under water it catches something in about 5 minutes: a lobster in the ocean, a crab anywhere else. Right-click it again for one or two raw crabs or lobsters, and a claw one time in ten. Each catch uses up the bait.</p>
+
+<p>Hoppers work crab pots too: a hopper that points into a pot, from above or from the side, puts in one bait at a time, and a hopper underneath gets the whole catch. While that hopper is full or locked by redstone, the pot keeps the catch. A comparator reads 0 from an empty pot, 1 from a baited one and 15 from one with a catch. (1.6.0 and later.)</p>
 
 <p>Both dishes are shapeless recipes, in any slots of the crafting grid.</p>
 
@@ -176,6 +178,8 @@
 </p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="800"></p>
+
+<p><strong>1.6.0</strong>: hoppers bait crab pots and take out the catch, and comparators read what a pot holds. On 26.1 and later, a baby crab or lobster that a golden dandelion keeps small stays that way in a bucket.</p>
 
 <p><strong>1.5.0</strong>: crab pots that catch crabs and lobsters, lobsters that breed on seagrass, a claw from each baby crab that grows up, buckets that show the colour of what is inside, crabs that dance to a jukebox, and three advancements. Two new config options.</p>
 

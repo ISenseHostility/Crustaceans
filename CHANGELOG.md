@@ -3,6 +3,36 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
+## 1.6.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.3 with Fabric Loader 0.20.1, NeoForge 26.3.0.119 and Forge 66.1.12; 26.2 with Fabric Loader
+0.20.1 and NeoForge 26.2.0.95; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7;
+1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with Fabric Loader 0.17.3
+and Forge 47.4.29.
+
+### New
+
+- Hoppers work crab pots. One that points into a pot, from above or from the side, baits it whenever it
+  is empty, one bait at a time. One underneath gets the catch: the crabs or lobsters, and the claw if
+  there is one. While that hopper is full or locked by redstone, the pot keeps the catch.
+- Comparators read crab pots: 0 for an empty pot, 1 for a baited one and 15 for one with a catch.
+
+### Fixes
+
+- On 26.1 and later, a baby crab or lobster that you gave a golden dandelion, so that it stays a baby,
+  grew up after all once it had been in a bucket. Buckets now keep that, as axolotl buckets do.
+
+### Good to know
+
+- Pots work as before without hoppers. If a pot already holds a catch and stands on a hopper when you
+  update, empty it by hand once, or place the hopper again.
+- The Pot Luck advancement is still for a catch you take out yourself.
+- Babies that were caught with a golden dandelion before 1.6.0 grow up once they are released. Give them
+  another one.
+
 ## 1.5.0
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

@@ -15,22 +15,29 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -44,18 +51,26 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * A pot that catches crabs and lobsters. Once it is baited and under water (waterlogged) it catches
  * something after a while: a lobster in the biomes lobsters spawn in, a crab anywhere else. What is in
  * the pot is part of the block state, so it needs no block entity, and what a catch gives comes from a
  * loot table.
+ *
+ * <p>Hoppers work a pot too: one that points into it baits it, and one underneath gets the catch. A
+ * comparator reads whether a pot is empty (0), baited (1) or holds a catch (15).
  */
-public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
+public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, WorldlyContainerHolder {
 
     public static final MapCodec<CrabPotBlock> CODEC = simpleCodec(CrabPotBlock::new);
 
     public static final EnumProperty<CrabPotContents> CONTENTS = EnumProperty.create("contents", CrabPotContents.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+
+    /** How often a pot with a catch tries the hopper underneath, in ticks: as often as hoppers move things. */
+    private static final int HOPPER_DELAY = 8;
 
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 10.0, 15.0);
 
@@ -106,8 +121,15 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
+        // Once the catch is gone, a try at the hopper may still be pending. With new bait in the pot that
+        // tick would count as the end of the wait, so drop it.
+        if (level instanceof ServerLevel serverLevel && oldState.is(this) && oldState.getValue(CONTENTS).isCatch() && !state.getValue(CONTENTS).isCatch()) {
+            serverLevel.getBlockTicks().clearArea(new BoundingBox(pos));
+        }
         if (isFishing(state)) {
             level.scheduleTick(pos, this, catchDelay(level.getRandom()));
+        } else if (state.getValue(CONTENTS).isCatch() && level.getBlockState(pos.below()).getBlock() instanceof HopperBlock) {
+            level.scheduleTick(pos, this, HOPPER_DELAY);
         }
     }
 
@@ -121,6 +143,10 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
         if (isFishing(state)) {
             ticks.scheduleTick(pos, this, catchDelay(random));
         }
+        // For a hopper that is put under a pot with a catch.
+        if (state.getValue(CONTENTS).isCatch() && direction == Direction.DOWN && neighborState.getBlock() instanceof HopperBlock) {
+            ticks.scheduleTick(pos, this, HOPPER_DELAY);
+        }
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
@@ -132,6 +158,10 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(CONTENTS).isCatch()) {
+            emptyIntoHopper(level, pos, state);
+            return;
+        }
         if (!isFishing(state)) {
             return;
         }
@@ -170,19 +200,77 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
 
     /** Hands the catch to the player and leaves the pot empty, ready for new bait. */
     private static void collect(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
-        LootTable loot = level.getServer().reloadableRegistries().getLootTable(state.getValue(CONTENTS).lootTable());
-        LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-                .withParameter(LootContextParams.THIS_ENTITY, player)
-                .withLuck(player.getLuck())
-                .create(LootContextParamSets.CHEST);
+        List<ItemStack> loot = rollCatch(level, pos, state, player);
         setContents(level, pos, state, CrabPotContents.EMPTY, player, ModSounds.CRAB_POT_COLLECT);
-        for (ItemStack stack : loot.getRandomItems(params)) {
+        for (ItemStack stack : loot) {
             if (!player.addItem(stack)) {
                 popResource(level, pos, stack);
             }
         }
         ModAdvancements.award(player, ModAdvancements.CRAB_POT_CATCH);
+    }
+
+    /** What the catch in the pot gives, from its loot table. */
+    private static List<ItemStack> rollCatch(ServerLevel level, BlockPos pos, BlockState state, @Nullable Player player) {
+        LootTable loot = level.getServer().reloadableRegistries().getLootTable(state.getValue(CONTENTS).lootTable());
+        LootParams.Builder params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos));
+        if (player != null) {
+            params.withParameter(LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck());
+        }
+        return loot.getRandomItems(params.create(LootContextParamSets.CHEST));
+    }
+
+    /**
+     * Puts the catch in the hopper underneath, if there is one. A catch is one block state and can't be
+     * taken out item by item, so it goes in whole: while the hopper is locked or too full, the pot keeps
+     * the catch and tries again.
+     */
+    private void emptyIntoHopper(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!(level.getBlockEntity(pos.below()) instanceof HopperBlockEntity hopper)) {
+            return;
+        }
+        if (level.getBlockState(pos.below()).getValue(HopperBlock.ENABLED)) {
+            List<ItemStack> loot = rollCatch(level, pos, state, null);
+            if (fits(loot, hopper)) {
+                setContents(level, pos, state, CrabPotContents.EMPTY, null, ModSounds.CRAB_POT_COLLECT);
+                for (ItemStack stack : loot) {
+                    HopperBlockEntity.addItem(null, hopper, stack, Direction.UP);
+                }
+                return;
+            }
+        }
+        level.scheduleTick(pos, this, HOPPER_DELAY);
+    }
+
+    /** Whether the hopper has room for all of the loot, tried out on a copy of what it holds. */
+    private static boolean fits(List<ItemStack> loot, HopperBlockEntity hopper) {
+        SimpleContainer copy = new SimpleContainer(hopper.getContainerSize());
+        for (int slot = 0; slot < copy.getContainerSize(); slot++) {
+            copy.setItem(slot, hopper.getItem(slot).copy());
+        }
+        for (ItemStack stack : loot) {
+            if (!HopperBlockEntity.addItem(null, copy, stack.copy(), Direction.UP).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** What hoppers, and other mods' pipes, see of a pot: a place for one bait, if there is nothing in it yet. */
+    @Override
+    public WorldlyContainer getContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+        return new BaitContainer(state, level, pos);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        CrabPotContents contents = state.getValue(CONTENTS);
+        return contents.isCatch() ? 15 : contents == CrabPotContents.BAIT ? 1 : 0;
     }
 
     private static void setContents(ServerLevel level, BlockPos pos, BlockState state, CrabPotContents contents, @Nullable Player player, SoundEvent sound) {
@@ -198,6 +286,57 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock {
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
         if (state.getValue(CONTENTS).isCatch() && player instanceof ServerPlayer serverPlayer) {
             ModAdvancements.award(serverPlayer, ModAdvancements.CRAB_POT_CATCH);
+        }
+    }
+
+    /** Takes one bait, from any side but the bottom, and passes it on to the pot. Nothing comes out this way. */
+    private static class BaitContainer extends SimpleContainer implements WorldlyContainer {
+
+        private final BlockState state;
+        private final LevelAccessor level;
+        private final BlockPos pos;
+        private boolean open;
+
+        BaitContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+            super(1);
+            this.state = state;
+            this.level = level;
+            this.pos = pos;
+            this.open = state.getValue(CONTENTS) == CrabPotContents.EMPTY;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return open && stack.is(ModTags.CRAB_POT_BAIT);
+        }
+
+        @Override
+        public int[] getSlotsForFace(Direction side) {
+            return open && side != Direction.DOWN ? new int[]{0} : new int[0];
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+            return side != Direction.DOWN && canPlaceItem(slot, stack);
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+            return false;
+        }
+
+        @Override
+        public void setChanged() {
+            if (open && !getItem(0).isEmpty() && level instanceof ServerLevel serverLevel) {
+                open = false;
+                removeItemNoUpdate(0);
+                setContents(serverLevel, pos, state, CrabPotContents.BAIT, null, ModSounds.CRAB_POT_BAIT);
+            }
         }
     }
 }

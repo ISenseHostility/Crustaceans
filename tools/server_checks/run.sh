@@ -6,7 +6,7 @@
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.5.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded

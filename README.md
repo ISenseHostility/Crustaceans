@@ -21,7 +21,7 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.5.0 adds crab pots, lobsters that breed and crabs that dance, on **Minecraft 1.20.1,
+Version 1.6.0 lets hoppers bait and empty crab pots and comparators read them, on **Minecraft 1.20.1,
 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
@@ -30,11 +30,12 @@ See the [changelog](CHANGELOG.md).
 - **Crabs** on every beach, in red, orange and yellow.
 - **Lobsters** on the ocean floor, in red and brown, and once in a while a blue one.
 - **Buckets.** Catch either one with a water bucket and let it go wherever you like. It keeps its
-  colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby.
+  colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby, for good if it
+  got a golden dandelion (26.1 and later).
 - **Breeding.** Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one
   of them. A baby crab drops a claw when it grows up.
 - **Crab pots.** Bait one with fish or rotten flesh, put it under water and come back later: it
-  catches lobsters in the ocean and crabs anywhere else.
+  catches lobsters in the ocean and crabs anywhere else. Hoppers can do the work for you.
 - **Dancing.** Crabs dance to a jukebox.
 - **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then
   make crab cakes or a lobster stew.
@@ -81,6 +82,11 @@ middle. Right-click it with cod, salmon, tropical fish or rotten flesh to bait i
 and under water it catches something in about 5 minutes: a lobster in the ocean, a crab anywhere
 else. Right-click it again for one or two raw crabs or lobsters, and a claw one time in ten. Each
 catch uses up the bait.
+
+Hoppers work crab pots too: a hopper that points into a pot, from above or from the side, puts in one
+bait at a time, and a hopper underneath gets the whole catch. While that hopper is full or locked by
+redstone, the pot keeps the catch. A comparator reads 0 from an empty pot, 1 from a baited one and 15
+from one with a catch. (1.6.0 and later.)
 
 Both dishes are shapeless recipes, in any slots of the crafting grid.
 
@@ -183,6 +189,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.6.0**: hoppers bait crab pots and take out the catch, and comparators read what a pot holds. On
+26.1 and later, a baby crab or lobster that a golden dandelion keeps small stays that way in a bucket.
 
 **1.5.0**: crab pots that catch crabs and lobsters, lobsters that breed on seagrass, a claw from
 each baby crab that grows up, buckets that show the colour of what is inside, crabs that dance to a

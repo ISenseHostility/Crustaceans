@@ -5,10 +5,11 @@ password "checks" and use a new world (flat for flat, farm, pinch and wander, no
 Usage: python3 -I checks.py <flat|farm|pinch|wander|beach|rocky> <26|1.21.1|1.20.1>
 
 flat:   colours saved as names (and the numbers versions before 1.2.0 saved still loading), buckets
-        released by a dispenser (keeping a baby crab a baby), hurt and death sounds, sound events in
+        released by a dispenser (keeping a baby crab a baby, for good after a golden dandelion), hurt and death sounds, sound events in
         the registry, tags, crabs breeding, how many lobsters are blue, the dishes in a crafter (not on
         1.20.1, which has none), and recipes and advancements loading without errors.
-farm:   crab pots (what they catch where, what a catch gives, what breaking one drops), lobsters
+farm:   crab pots (what they catch where, what a catch gives, what breaking one drops, hoppers that
+        bait and empty them, comparators that read them), lobsters
         breeding, staying alive under water and keeping their age in a bucket, claws from baby crabs
         that grow up, and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
@@ -209,6 +210,21 @@ def flat():
     age = number(cmd("data get entity @e[tag=baby,limit=1] Age"))
     check("a crab bucket with Age:-24000 releases a baby crab", age is not None and age < 0, age)
 
+    # On 26.x a golden dandelion keeps a baby from growing up, and buckets keep that (1.6.0). A bucket from
+    # before 1.6.0 doesn't say, and holds a baby that grows up.
+    if era == "26":
+        for z, creature, data, expected in ((24, "crab", "Age:-24000,AgeLocked:1b", "1b"), (28, "lobster", "Age:-24000,AgeLocked:1b", "1b"),
+                                            (32, "crab", "Age:-24000", "0b")):
+            cmd(f"setblock 0 -60 {z} minecraft:dispenser[facing=east]")
+            locked_bucket = item(f"crustaceans:{creature}_bucket", "{" + data + "}")
+            cmd(f"item replace block 0 -60 {z} container.0 with {locked_bucket}")
+            cmd(f"setblock 0 -60 {z + 1} minecraft:redstone_block")
+            time.sleep(1)
+            cmd(f"tag @e[type=crustaceans:{creature},x=1.5,y=-60,z={z}.5,distance=..3,tag=!seen,sort=nearest,limit=1] add locked{z}")
+            cmd(f"tag @e[tag=locked{z}] add seen")
+            got = cmd(f"data get entity @e[tag=locked{z},limit=1] AgeLocked").strip()
+            check(f"a {creature} bucket with {data} releases one with AgeLocked:{expected}", got.endswith(expected), got)
+
     # Breeding (1.3.0): two crabs in love have a baby with the colour of one of them.
     for x in (30, 31):
         cmd(f'summon crustaceans:crab {x} -60 30 {{Variant:"yellow",InLove:600,Tags:["parent"]}}')
@@ -316,7 +332,7 @@ def flat():
 
 
 def farm():
-    """What 1.5.0 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0 and 1.6.0 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
     cmd("forceload add -16 -16 80 80")
     time.sleep(3)
 
@@ -326,6 +342,57 @@ def farm():
             "dry": (4, "bait", "false", "bait"), "no bait": (8, "empty", "true", "empty")}
     for x, contents, water, _ in pots.values():
         cmd(f"setblock {x} -60 4 crustaceans:crab_pot[contents={contents},waterlogged={water}]")
+
+    # Hoppers (1.6.0). One over a pot baits it and one under it gets the catch: three cod, three catches.
+    def hopper(x, y, items, enabled="true"):
+        cmd(f"setblock {x} {y} 10 minecraft:hopper[facing=down,enabled={enabled}]")
+        for slot, it in enumerate(items):
+            cmd(f"item replace block {x} {y} 10 container.{slot} with {it}")
+
+    def holds(x, y, z=10):
+        """What a hopper holds: how many of each item."""
+        got = {}
+        for stack in re.findall(r"\{[^{}]*\}", cmd(f"data get block {x} {y} {z} Items")):
+            id_, n = re.search(r'id: "(?:minecraft:|crustaceans:)?(\w+)"', stack), re.search(r"count: (\d+)", stack, re.IGNORECASE)
+            if id_:
+                got[id_.group(1)] = got.get(id_.group(1), 0) + (int(n.group(1)) if n else 1)
+        return got
+
+    def pot_holds(x, y=-59, z=10):
+        return next((c for c in ("empty", "bait", "crab", "lobster") if "passed" in cmd(f"execute if block {x} {y} {z} crustaceans:crab_pot[contents={c}]")), None)
+
+    hopper(0, -60, [])
+    cmd("setblock 0 -59 10 crustaceans:crab_pot[waterlogged=true]")
+    hopper(0, -58, ["minecraft:cod 3"])
+    # Only bait goes in, and the bait doesn't come out again underneath.
+    cmd("setblock 4 -59 10 crustaceans:crab_pot[waterlogged=true]")
+    hopper(4, -58, ["minecraft:wheat 3"])
+    hopper(8, -60, [])
+    cmd("setblock 8 -59 10 crustaceans:crab_pot")
+    hopper(8, -58, ["minecraft:cod 3"])
+    # From the side works as well.
+    cmd("setblock 53 -60 10 crustaceans:crab_pot")
+    cmd("setblock 52 -60 10 minecraft:hopper[facing=east]")
+    cmd("item replace block 52 -60 10 container.0 with minecraft:rotten_flesh 3")
+    # A pot keeps its catch while the hopper is full, or locked by redstone.
+    hopper(12, -60, ["minecraft:dirt 64"] * 5)
+    cmd("setblock 12 -59 10 crustaceans:crab_pot[contents=crab]")
+    cmd("setblock 17 -60 10 minecraft:redstone_block")
+    hopper(16, -60, [], "false")
+    cmd("setblock 16 -59 10 crustaceans:crab_pot[contents=lobster]")
+    # A hopper that is put there later gets the catch too.
+    cmd("setblock 20 -59 10 crustaceans:crab_pot[contents=lobster]")
+    hopper(20, -60, [])
+
+    # Comparators (1.6.0): 0 for an empty pot, 1 for bait, 15 for a catch.
+    comparators = {"empty": 0, "bait": 1, "crab": 15, "lobster": 15}
+    for i, contents in enumerate(comparators):
+        cmd(f"setblock {25 + 3 * i} -60 10 minecraft:comparator[facing=west]")
+        cmd(f"setblock {24 + 3 * i} -60 10 crustaceans:crab_pot[contents={contents}]")
+    # And one that has to notice a catch, through a wall that keeps the pot's water in.
+    cmd("fill 47 -60 29 49 -60 31 minecraft:stone")
+    cmd("setblock 50 -60 30 minecraft:comparator[facing=west]")
+    cmd("setblock 48 -60 30 crustaceans:crab_pot[contents=bait,waterlogged=true]")
 
     # Lobsters in love, at the bottom of a pool: two blue ones, so the baby is blue.
     cmd("fill 0 -61 20 8 -61 28 minecraft:sand")
@@ -385,6 +452,45 @@ def farm():
         got = [c for c in ("empty", "bait", "crab", "lobster")
                if "passed" in cmd(f"execute if block {x} -60 4 crustaceans:crab_pot[contents={c},waterlogged={water}]")]
         check(f"crab pot ({name}) holds {expected}", got == [expected], got)
+
+    def comparator(x, z):
+        return number(cmd(f"data get block {x} -60 {z} OutputSignal").replace("block data:", "entity data:"))
+
+    got = {contents: comparator(25 + 3 * i, 10) for i, contents in enumerate(comparators)}
+    check("comparators read 0 from an empty pot, 1 from a baited one and 15 from a catch", got == comparators, got)
+    got = comparator(50, 30)
+    check("a comparator notices that a pot caught something", got == 15, str(got))
+
+    # Hoppers.
+    top, pot, bottom = holds(0, -58), pot_holds(0), holds(0, -60)
+    check("a hopper baits a pot, and the one underneath gets three catches from three cod",
+          (top, pot) == ({}, "empty") and 3 <= bottom.get("crab", 0) <= 6 and set(bottom) <= {"crab", "claw"}, f"{top}, {pot}, {bottom}")
+    top, pot = holds(4, -58), pot_holds(4)
+    check("a hopper doesn't put wheat in a pot", (top, pot) == ({"wheat": 3}, "empty"), f"{top}, {pot}")
+    top, pot, bottom = holds(8, -58), pot_holds(8), holds(8, -60)
+    check("one bait goes into a dry pot and stays there", (top, pot, bottom) == ({"cod": 2}, "bait", {}), f"{top}, {pot}, {bottom}")
+    side, pot = holds(52, -60), pot_holds(53, -60)
+    check("a hopper baits a pot from the side", (side, pot) == ({"rotten_flesh": 2}, "bait"), f"{side}, {pot}")
+    pot, bottom = pot_holds(12), holds(12, -60)
+    check("a pot over a full hopper keeps its catch", (pot, bottom) == ("crab", {"dirt": 320}), f"{pot}, {bottom}")
+    pot, bottom = pot_holds(16), holds(16, -60)
+    check("a pot over a locked hopper keeps its catch", (pot, bottom) == ("lobster", {}), f"{pot}, {bottom}")
+    pot, bottom = pot_holds(20), holds(20, -60)
+    check("a hopper put under a pot with a catch gets it", pot == "empty" and 1 <= bottom.get("lobster", 0) <= 2, f"{pot}, {bottom}")
+    # New bait after a catch the hopper had no room for: a catch takes at least 1.5 seconds again.
+    cmd("setblock 12 -59 10 crustaceans:crab_pot[contents=bait,waterlogged=true]")
+    time.sleep(0.8)
+    pot = pot_holds(12)
+    check("new bait in a pot over a full hopper starts a new wait", pot == "bait", pot)
+    cmd("item replace block 12 -60 10 container.0 with minecraft:air")
+    cmd("item replace block 12 -60 10 container.1 with minecraft:air")
+    cmd("setblock 17 -60 10 minecraft:air")
+    time.sleep(6)
+    pot, bottom = pot_holds(12), holds(12, -60)
+    check("the hopper gets the catch once it has room", pot == "empty" and 1 <= bottom.get("crab", 0) <= 2, f"{pot}, {bottom}")
+    pot, bottom = pot_holds(16), holds(16, -60)
+    check("the hopper gets the catch once it is unlocked", pot == "empty" and 1 <= bottom.get("lobster", 0) <= 2, f"{pot}, {bottom}")
+
     r = cmd("execute if block 0 -60 4 #minecraft:mineable/axe")
     check("axes are the tool for crab pots", "passed" in r, r)
     # Breaking a pot drops it and the catch, but not bait.
@@ -418,7 +524,8 @@ def farm():
             cmd(f"item replace block 0 -60 50 container.{slot} with {it}")
         cmd("setblock 0 -59 50 minecraft:redstone_block")
         time.sleep(1.5)
-        made = items_near(0, -60, 50, "crustaceans:crab_pot", 4)
+        # About 3 crafters in 100 throw it further than 4 blocks.
+        made = items_near(0, -60, 50, "crustaceans:crab_pot", 6)
         check("a crafter makes a crab pot", made == 1, made)
 
     # Claws from growing crabs.
@@ -428,8 +535,8 @@ def farm():
     claws = items_near(68, -60, 4, "crustaceans:claw")
     check("a baby crab that is still a baby left none", claws == 0, claws)
 
-    # The lobsters.
-    babies = "@e[type=crustaceans:lobster,tag=!parent,tag=!diver,x=4.5,y=-60,z=24.5,distance=..8]"
+    # The lobsters. The one from the bucket may have walked over to the pool.
+    babies = "@e[type=crustaceans:lobster,tag=!parent,tag=!diver,tag=!released,x=4.5,y=-60,z=24.5,distance=..8]"
     n = count(babies)
     check("two lobsters in love have a baby", n == 1, n)
     if n:

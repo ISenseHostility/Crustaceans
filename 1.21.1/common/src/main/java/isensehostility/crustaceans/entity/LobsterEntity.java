@@ -7,6 +7,7 @@ import isensehostility.crustaceans.registry.ModItems;
 import isensehostility.crustaceans.registry.ModSounds;
 import isensehostility.crustaceans.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -15,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -29,11 +31,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
@@ -49,6 +53,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -104,7 +109,8 @@ public class LobsterEntity extends Animal implements Bucketable {
         goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ModTags.LOBSTER_FOOD), false));
         goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
-        goalSelector.addGoal(5, new RandomStrollGoal(this, 1.5));
+        goalSelector.addGoal(5, new BackToSeaGoal(this));
+        goalSelector.addGoal(6, new SeaStrollGoal(this));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
@@ -342,10 +348,93 @@ public class LobsterEntity extends Animal implements Bucketable {
         return !(vehicle instanceof Boat) && super.canRide(vehicle);
     }
 
-    // Land animals wander towards grass and light, which would lead lobsters out of the sea.
+    /**
+     * How much a lobster wants to go to a spot. Land animals like grass and light, which would lead
+     * lobsters out of the sea; lobsters like water, also when they flee and when they are on land.
+     */
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return 0.0F;
+        return leadsToWater(level, pos) ? 10.0F : 0.0F;
+    }
+
+    /**
+     * Whether a lobster that heads for the given spot ends up in water. Spots are picked at random and
+     * may be inside the ground; the path then goes to the first free block above, so look there.
+     */
+    private static boolean leadsToWater(LevelReader level, BlockPos pos) {
+        BlockPos.MutableBlockPos spot = pos.mutable();
+        for (int i = 0; i < 16 && level.getBlockState(spot).isSolid(); i++) {
+            spot.move(Direction.UP);
+        }
+        return level.getFluidState(spot).is(FluidTags.WATER);
+    }
+
+    /** Takes a lobster on land to the nearest water it can walk into. Turtles find the sea the same way. */
+    private static class BackToSeaGoal extends MoveToBlockGoal {
+
+        /** How far to look, in blocks: to the sides, and up and down. */
+        private static final int RANGE = 12;
+        private static final int VERTICAL_RANGE = 4;
+
+        BackToSeaGoal(LobsterEntity lobster) {
+            super(lobster, 1.5, RANGE, VERTICAL_RANGE);
+        }
+
+        @Override
+        public boolean canUse() {
+            return !mob.isInWater() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !mob.isInWater() && super.canContinueToUse();
+        }
+
+        /** Looks again every 3 to 6 seconds. */
+        @Override
+        protected int nextStartTick(PathfinderMob mob) {
+            return reducedTickDelay(60 + mob.getRandom().nextInt(60));
+        }
+
+        /** Lobsters walk on the bottom, so the water has to have one right there. */
+        @Override
+        protected boolean isValidTarget(LevelReader level, BlockPos pos) {
+            return level.getFluidState(pos).is(FluidTags.WATER) && !level.getBlockState(pos).isSolid()
+                    && level.getBlockState(pos.below()).isSolid();
+        }
+
+        /** Into the water, not onto the block as other mobs do. */
+        @Override
+        protected BlockPos getMoveToTarget() {
+            return blockPos;
+        }
+    }
+
+    /**
+     * Wanders like other animals, but looks for a spot in the water. If it finds none, a lobster in the
+     * water stays where it is, and one on land goes anywhere, which may bring it closer to the sea.
+     */
+    private static class SeaStrollGoal extends RandomStrollGoal {
+
+        /** How often to look. One look compares ten random spots, and on a shore few of them are in the water. */
+        private static final int LOOKS = 4;
+
+        SeaStrollGoal(LobsterEntity lobster) {
+            super(lobster, 1.5);
+        }
+
+        @Nullable
+        @Override
+        protected Vec3 getPosition() {
+            Vec3 target = null;
+            for (int i = 0; i < LOOKS; i++) {
+                target = super.getPosition();
+                if (target != null && leadsToWater(mob.level(), BlockPos.containing(target))) {
+                    return target;
+                }
+            }
+            return mob.isInWater() ? null : target;
+        }
     }
 
     /**

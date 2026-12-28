@@ -6,7 +6,7 @@
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.1.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
@@ -69,6 +69,13 @@ fi
 if [ "$mode" = farm ]; then
   # Crab pots that catch something every 3 seconds or so, for the checks to wait for.
   printf '[crabPot]\nminutesPerCatch = 0.05\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+  # A data pack that makes deserts an ocean as a biome mod would: in the loaders' shared ocean tag
+  # (c:is_ocean, or Fabric's older c:ocean on 1.20.1).
+  case $mc in 1.20.1) ocean=ocean;; *) ocean=is_ocean;; esac
+  pack=world/datapacks/other_ocean
+  mkdir -p $pack/data/c/tags/worldgen/biome
+  echo '{"pack": {"description": "Deserts count as oceans", "pack_format": 15, "supported_formats": [15, 9999], "min_format": 15, "max_format": 9999}}' > $pack/pack.mcmeta
+  echo '{"values": ["minecraft:desert"]}' > $pack/data/c/tags/worldgen/biome/$ocean.json
 fi
 if [ "$mode" = rocky ]; then
   # A data pack that lets crabs live on stony shores: the biome, and the rock there as their ground.

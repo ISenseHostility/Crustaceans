@@ -10,8 +10,10 @@ flat:   colours saved as names (and the numbers versions before 1.2.0 saved stil
         1.20.1, which has none), and recipes and advancements loading without errors.
 farm:   crab pots (what they catch where, what a catch gives, what breaking one drops, hoppers that
         bait and empty them, comparators that read them), lobsters
-        breeding, staying alive under water and keeping their age in a bucket, claws from baby crabs
-        that grow up, and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds.
+        breeding, staying alive under water, staying in the sea and getting back to it, keeping out of
+        trouble with pufferfish and keeping their age in a bucket, claws from baby crabs that grow up,
+        and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
+        pack that makes deserts count as an ocean from another mod.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
         them unless they are pets or babies, and lobsters pinch back a mob that hits them from close by.
         No claws from growing crabs, with that option off.
@@ -332,9 +334,31 @@ def flat():
 
 
 def farm():
-    """What 1.5.0 and 1.6.0 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0, 1.6.0 and 1.6.1 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
     cmd("forceload add -16 -16 80 80")
+    cmd("forceload add 96 0 143 47")
     time.sleep(3)
+
+    # Lobsters stay in the sea (1.6.1). Ten in a pond one block deep, which they can walk out of, and
+    # eight on the grass next to it, which have to find their way in.
+    cmd("fill 100 -61 10 111 -61 21 minecraft:water")
+    strollers = {"sea": [(102.5 + 1.5 * (i % 5), -61, 13.5 + 4 * (i // 5)) for i in range(10)],
+                 "land": [(x, -60, 11.5 + 3 * i) for x in (97.5, 114.5) for i in range(4)]}
+    for tag, spots in strollers.items():
+        for i, (x, y, z) in enumerate(spots):
+            cmd(f'summon crustaceans:lobster {x} {y} {z} {{PersistenceRequired:1b,Tags:["stroller","{tag}{i}"]}}')
+
+    # Puffed up pufferfish sting what they touch, but not lobsters or crabs (1.6.1, not on 1.20.1).
+    stung = {"cow": 10, "crab": 4, "lobster": 4}
+    for i, mob in enumerate(stung):
+        x = 124 + 4 * i
+        cmd(f"setblock {x} -61 4 minecraft:water")
+        cmd(f"summon minecraft:pufferfish {x}.5 -61 4.5 {{NoAI:1b,PuffState:2,PersistenceRequired:1b}}")
+        cmd(f'summon {"minecraft" if mob == "cow" else "crustaceans"}:{mob} {x}.5 -61 4.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["puff_{mob}"]}}')
+
+    # The oceans of other mods (1.6.1): the data pack from run.sh puts deserts in the loaders' ocean tag.
+    cmd("fillbiome 128 -64 32 143 -50 47 minecraft:desert")
+    cmd("setblock 136 -60 40 crustaceans:crab_pot[contents=bait,waterlogged=true]")
 
     # Crab pots: baited ones under water catch, lobsters in the sea and crabs elsewhere.
     cmd("fillbiome 32 -64 0 47 -50 15 minecraft:ocean")
@@ -435,6 +459,7 @@ def farm():
         before = {tag: [position(sel) for sel in sels] for tag, sels in crabs.items()}
         for _ in range(seconds // 4):
             cmd("execute as @e[tag=idx] run damage @s 0 minecraft:generic")
+            cmd("execute as @e[tag=stroller] run damage @s 0 minecraft:generic")
             time.sleep(4)
         after = {tag: [position(sel) for sel in sels] for tag, sels in crabs.items()}
         return {tag: sum(a is not None and b is not None and max(abs(p - q) for p, q in zip(a, b)) > 0.05
@@ -447,11 +472,30 @@ def farm():
     stopped = watch(16)
     check("they wander again when the music stops", stopped["near"] >= 4, stopped)
 
+    # The lobsters had those 32 seconds as well.
+    in_water = {tag: sum("passed" in cmd(f"execute at @e[tag={tag}{i},limit=1] if block ~ ~ ~ minecraft:water") for i in range(len(spots)))
+                for tag, spots in strollers.items()}
+    check("lobsters stay in the water", in_water["sea"] == 10, in_water)
+    check("lobsters on land walk back into the water", in_water["land"] == 8, in_water)
+    ends = [position(f"@e[tag=sea{i},limit=1]") for i in range(10)]
+    moved = sum(end is not None and max(abs(a - b) for a, b in zip(end, start)) > 0.5 for end, start in zip(ends, strollers["sea"]))
+    check("lobsters in the water still wander", moved >= 6, moved)
+
+    left = {mob: health(f"puff_{mob}") for mob in stung}
+    if era == "1.20.1":
+        info("pufferfish", f"lobsters and crabs can't be exempted on 1.20.1: health {left}")
+    else:
+        check("a pufferfish stings a cow, but no crab or lobster",
+              (left["cow"] is None or left["cow"] < 10) and (left["crab"], left["lobster"]) == (4, 4), left)
+
     # Well over 4.5 seconds later: the pots.
     for name, (x, _, water, expected) in pots.items():
         got = [c for c in ("empty", "bait", "crab", "lobster")
                if "passed" in cmd(f"execute if block {x} -60 4 crustaceans:crab_pot[contents={c},waterlogged={water}]")]
         check(f"crab pot ({name}) holds {expected}", got == [expected], got)
+
+    got = pot_holds(136, -60, 40)
+    check("a pot in an ocean from another mod holds a lobster", got == "lobster", got)
 
     def comparator(x, z):
         return number(cmd(f"data get block {x} -60 {z} OutputSignal").replace("block data:", "entity data:"))

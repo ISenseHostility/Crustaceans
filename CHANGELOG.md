@@ -3,6 +3,31 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
+## 1.6.1
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.3 with Fabric Loader 0.20.1, NeoForge 26.3.0.119 and Forge 66.1.12; 26.2 with Fabric Loader
+0.20.1 and NeoForge 26.2.0.95; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7;
+1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with Fabric Loader 0.17.3
+and Forge 47.4.29.
+
+### Fixes
+
+- Lobsters crawled out of the sea, and out of ponds and tanks. A lobster in the water now only wanders to
+  other spots in the water, and one on land walks to the nearest water within 12 blocks. Seagrass still
+  leads them anywhere.
+- Pufferfish puffed up at lobsters and crabs, and could sting them to death. They now leave both alone,
+  as they do turtles and fish. Not on 1.20.1, where a mod can't change this with data.
+- Lobsters only lived in the oceans of other mods if those were in `minecraft:is_ocean`. The tag
+  `crustaceans:spawns_lobsters` now also takes in the shared ocean tag, `c:is_ocean` (on Fabric for
+  1.20.1: `c:ocean`), as crabs already did with beaches. Crab pots in those oceans catch lobsters too.
+
+### Good to know
+
+- A data pack that replaces `crustaceans:spawns_lobsters` keeps its own list.
+
 ## 1.6.0
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

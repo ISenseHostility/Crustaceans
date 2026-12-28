@@ -17,7 +17,7 @@
 
 <p><strong>Crustaceans</strong> brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or brew their claws into Potions of Water Breathing. Just watch your step around the crabs.</p>
 
-<p>Version 1.6.0 lets hoppers bait and empty crab pots and comparators read them, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Version 1.6.1 keeps lobsters in the sea and safe from pufferfish, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.png" alt="Features" width="800"></p>
 
@@ -47,7 +47,7 @@
 <tr><td><strong>Lives</strong></td><td>Beaches, on sand, near sea level</td><td>Oceans, 5 to 29 blocks below sea level</td></tr>
 <tr><td><strong>Colours</strong></td><td>Red, orange, yellow</td><td>Red, brown, and blue for about 1 in 50</td></tr>
 <tr><td><strong>Health</strong></td><td>2 hearts</td><td>2 hearts</td></tr>
-<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak.</td><td>Crawls along the sea floor, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
+<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak.</td><td>Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
 <tr><td><strong>Drops</strong></td><td>1 crab (cooked if it dies on fire), 5% chance of a claw</td><td>1 lobster (cooked if it dies on fire), 5% chance of a claw</td></tr>
 </tbody>
 </table>
@@ -79,6 +79,8 @@
 <p>Hoppers work crab pots too: a hopper that points into a pot, from above or from the side, puts in one bait at a time, and a hopper underneath gets the whole catch. While that hopper is full or locked by redstone, the pot keeps the catch. A comparator reads 0 from an empty pot, 1 from a baited one and 15 from one with a catch. (1.6.0 and later.)</p>
 
 <p>Both dishes are shapeless recipes, in any slots of the crafting grid.</p>
+
+<p>Pufferfish leave crabs and lobsters alone, as they do turtles and fish (1.6.1 and later, not on 1.20.1).</p>
 
 <p>Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish. Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs for both creatures are in the creative menu.</p>
 
@@ -117,7 +119,7 @@
 
 <p>Pinch damage and the blue lobster chance go from 0 to 100, spawn weights from 0 to 1000, group sizes from 1 to 16 and the minutes per catch from 0.05 to 1440 (a day). A value outside its range counts as the nearest end of it.</p>
 
-<p>Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters that spawn from then on. To change <em>where</em> they spawn, override the biome tags <code>crustaceans:spawns_crabs</code> (default: beaches, snowy beaches included, and the beaches other mods add to <code>c:is_beach</code>) and <code>crustaceans:spawns_lobsters</code> (default: <code>#minecraft:is_ocean</code>) in a data pack. Crab pots catch lobsters in that second one too. More tags a data pack can change (1.2.0 and later):</p>
+<p>Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters that spawn from then on. To change <em>where</em> they spawn, override the biome tags <code>crustaceans:spawns_crabs</code> (default: beaches, snowy beaches included, and the beaches other mods add to <code>c:is_beach</code>) and <code>crustaceans:spawns_lobsters</code> (default: <code>#minecraft:is_ocean</code>, and since 1.6.1 the oceans other mods add to <code>c:is_ocean</code>) in a data pack. Crab pots catch lobsters in that second one too. More tags a data pack can change (1.2.0 and later):</p>
 
 <table>
 <thead>
@@ -178,6 +180,8 @@
 </p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.png" alt="Changelog" width="800"></p>
+
+<p><strong>1.6.1</strong>: lobsters stay in the water, and go back to it from land. Pufferfish leave crabs and lobsters alone (not on 1.20.1), and lobsters also live in the oceans other mods add to <code>c:is_ocean</code>.</p>
 
 <p><strong>1.6.0</strong>: hoppers bait crab pots and take out the catch, and comparators read what a pot holds. On 26.1 and later, a baby crab or lobster that a golden dandelion keeps small stays that way in a bucket.</p>
 

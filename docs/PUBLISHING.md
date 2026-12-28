@@ -73,7 +73,7 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.1.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
@@ -83,10 +83,11 @@ tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
   prints a PASS or FAIL line for each.
 - `farm` sets crab pots to catch something every 3 seconds or so and checks what they hold in a plains
   and an ocean biome, dry and without bait, and what they drop when broken. Hoppers bait and empty some
-  of them, and comparators read them. It also breeds lobsters,
-  puts a baby in a bucket, checks that lobsters don't drown, lets baby crabs grow up for their claws
-  and plays a jukebox to crabs. Baiting and emptying a pot by hand, and the three
-  advancements, need a real player: check those in a client.
+  of them, and comparators read them. A data pack puts deserts in the loaders' ocean tag, and a pot there
+  has to catch a lobster. It also breeds lobsters, puts a baby in a bucket, checks that lobsters don't
+  drown, stay in a pond and walk back into it, and aren't stung by pufferfish (that last one not on 1.20.1),
+  lets baby crabs grow up for their claws and plays a jukebox to crabs. Baiting and
+  emptying a pot by hand, and the three advancements, need a real player: check those in a client.
 - `pinch` writes a config with `pinching.pinchOtherMobs = true` and lets cows stand in for players:
   a crab pinches a cow in it but a pet or baby crab does not, and a lobster pinches back a cow that
   hits it from close by but not from 4 blocks away. Sneaking needs a real player, so it is not

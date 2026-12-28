@@ -21,8 +21,8 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.6.0 lets hoppers bait and empty crab pots and comparators read them, on **Minecraft 1.20.1,
-1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
+Version 1.6.1 keeps lobsters in the sea and safe from pufferfish, on **Minecraft 1.20.1, 1.21.1 and
+26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
 <img src="docs/images/header-features.png" alt="Features" width="100%">
@@ -57,7 +57,7 @@ See the [changelog](CHANGELOG.md).
 | **Lives** | Beaches, on sand, near sea level | Oceans, 5 to 29 blocks below sea level |
 | **Colours** | Red, orange, yellow | Red, brown, and blue for about 1 in 50 |
 | **Health** | 2 hearts | 2 hearts |
-| **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak. | Crawls along the sea floor, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air. |
+| **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak. | Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air. |
 | **Drops** | 1 crab (cooked if it dies on fire), 5% chance of a claw | 1 lobster (cooked if it dies on fire), 5% chance of a claw |
 
 Looting raises the claw chance by 1% per level.
@@ -89,6 +89,9 @@ redstone, the pot keeps the catch. A comparator reads 0 from an empty pot, 1 fro
 from one with a catch. (1.6.0 and later.)
 
 Both dishes are shapeless recipes, in any slots of the crafting grid.
+
+Pufferfish leave crabs and lobsters alone, as they do turtles and fish (1.6.1 and later, not on
+1.20.1).
 
 Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish.
 Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs
@@ -133,8 +136,8 @@ as the nearest end of it.
 Spawn changes apply after a world restart, except the blue lobster chance, which counts for lobsters
 that spawn from then on. To change *where* they spawn, override the biome tags
 `crustaceans:spawns_crabs` (default: beaches, snowy beaches included, and the beaches other mods add to
-`c:is_beach`) and `crustaceans:spawns_lobsters` (default: `#minecraft:is_ocean`) in a data pack. Crab
-pots catch lobsters in that second one too. More tags a data pack can change (1.2.0 and later):
+`c:is_beach`) and `crustaceans:spawns_lobsters` (default: `#minecraft:is_ocean`, and since
+1.6.1 the oceans other mods add to `c:is_ocean`) in a data pack. Crab pots catch lobsters in that second one too. More tags a data pack can change (1.2.0 and later):
 
 | Tag | Default | What it does |
 |---|---|---|
@@ -189,6 +192,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
+
+**1.6.1**: lobsters stay in the water, and go back to it from land. Pufferfish leave crabs and lobsters
+alone (not on 1.20.1), and lobsters also live in the oceans other mods add to `c:is_ocean`.
 
 **1.6.0**: hoppers bait crab pots and take out the catch, and comparators read what a pot holds. On
 26.1 and later, a baby crab or lobster that a golden dandelion keeps small stays that way in a bucket.

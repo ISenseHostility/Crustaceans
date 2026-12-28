@@ -235,7 +235,9 @@ if modern:
 else:
     crab_biomes += ["#minecraft:is_beach", optional("#c:beach"), optional("#forge:is_beach")]
 write("crustaceans/tags/worldgen/biome/spawns_crabs.json", {"values": crab_biomes})
-write("crustaceans/tags/worldgen/biome/spawns_lobsters.json", {"values": ["#minecraft:is_ocean"]})
+# Lobsters likewise also live in the oceans that biome mods add to the loaders' shared tag: c:is_ocean, or
+# Fabric's c:ocean on 1.20.1. Forge for 1.20.1 has no ocean tag of its own.
+write("crustaceans/tags/worldgen/biome/spawns_lobsters.json", {"values": ["#minecraft:is_ocean", optional("#c:is_ocean" if modern else "#c:ocean")]})
 
 # What each creature follows and breeds on, and the ground crabs prefer to wander on (it keeps them on the beach).
 write(f"crustaceans/{item_tags}/crab_food.json", {"values": ["minecraft:seagrass"]})
@@ -277,3 +279,6 @@ if modern:
     write(f"minecraft/{entity_tags}/arthropod.json", {"replace": False, "values": ["crustaceans:crab", "crustaceans:lobster"]})
     # Crabs wander into the sea without drowning (1.20.5+ decides this with an entity tag).
     write(f"minecraft/{entity_tags}/can_breathe_under_water.json", {"replace": False, "values": ["crustaceans:crab", "crustaceans:lobster"]})
+    # Pufferfish puff up at every mob that isn't in this tag and sting it. Vanilla lists the sea animals
+    # there. (1.20.1 goes by the mob type, and arthropod is the one that fits.)
+    write(f"minecraft/{entity_tags}/not_scary_for_pufferfish.json", {"replace": False, "values": ["crustaceans:crab", "crustaceans:lobster"]})

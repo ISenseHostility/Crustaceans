@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Crustaceans: crabs on the beach, lobsters on the sea floor" width="100%">
+  <img src="docs/images/banner.gif" alt="Crustaceans: crabs on the beach, lobsters on the sea floor" width="100%">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><img src="docs/images/card-fabric-api.png" alt="Requires on Fabric: Fabric API" width="336"></a>
 </p>
 
-<img src="docs/images/header-about.png" alt="About" width="100%">
+<img src="docs/images/header-about.gif" alt="About" width="100%">
 
 **Crustaceans** brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
@@ -25,7 +25,7 @@ Version 1.6.1 keeps lobsters in the sea and safe from pufferfish, on **Minecraft
 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
-<img src="docs/images/header-features.png" alt="Features" width="100%">
+<img src="docs/images/header-features.gif" alt="Features" width="100%">
 
 - **Crabs** on every beach, in red, orange and yellow.
 - **Lobsters** on the ocean floor, in red and brown, and once in a while a blue one.
@@ -50,7 +50,7 @@ See the [changelog](CHANGELOG.md).
 - **Data pack friendly.** Spawn biomes, the food crabs and lobsters follow and the ground crabs
   spawn on and prefer are tags; drops, recipes and the pinch damage type are plain data files.
 
-<img src="docs/images/header-creatures.png" alt="Creatures" width="100%">
+<img src="docs/images/header-creatures.gif" alt="Creatures" width="100%">
 
 | | Crab | Lobster |
 |---|---|---|
@@ -62,7 +62,7 @@ See the [changelog](CHANGELOG.md).
 
 Looting raises the claw chance by 1% per level.
 
-<img src="docs/images/header-items.png" alt="Items and food" width="100%">
+<img src="docs/images/header-items.gif" alt="Items and food" width="100%">
 
 | | Item | Where from | What for |
 |:---:|---|---|---|
@@ -97,14 +97,14 @@ Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take t
 Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs
 for both creatures are in the creative menu.
 
-<img src="docs/images/header-brewing.png" alt="Brewing" width="100%">
+<img src="docs/images/header-brewing.gif" alt="Brewing" width="100%">
 
 **Awkward Potion + Claw → Potion of Water Breathing (3:00)**
 
 Splash and lingering Awkward Potions give splash and lingering Water Breathing. Add redstone for
 the 8:00 version, as usual.
 
-<img src="docs/images/header-configuration.png" alt="Configuration" width="100%">
+<img src="docs/images/header-configuration.gif" alt="Configuration" width="100%">
 
 The config file is `config/crustaceans-common.toml`, or `config/crustaceans-local.toml` on NeoForge for
 26.3 and 26.4. It is created the first time the game starts. On Forge for 1.20.1, change it while the
@@ -152,7 +152,7 @@ buckets in `c:buckets/entity_water`, for other mods that use these tags (on Fabr
 `c:foods` and `c:entity_water_buckets`). The sounds are listed in `assets/crustaceans/sounds.json`,
 which a resource pack can replace.
 
-<img src="docs/images/header-installation.png" alt="Installation" width="100%">
+<img src="docs/images/header-installation.gif" alt="Installation" width="100%">
 
 1. Install the mod loader: [Fabric](https://fabricmc.net/use/), [NeoForge](https://neoforged.net/) or
    [Forge](https://files.minecraftforge.net/).
@@ -191,7 +191,7 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
   <img src="docs/images/pill-requires-fabric-api.png" alt="On Fabric, requires Fabric API" width="234" height="34">
 </p>
 
-<img src="docs/images/header-changelog.png" alt="Changelog" width="100%">
+<img src="docs/images/header-changelog.gif" alt="Changelog" width="100%">
 
 **1.6.1**: lobsters stay in the water, and go back to it from land. Pufferfish leave crabs and lobsters
 alone (not on 1.20.1), and lobsters also live in the oceans other mods add to `c:is_ocean`.
@@ -232,7 +232,7 @@ turning splash potions into regular ones, food with no saturation, and baby crab
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
-<img src="docs/images/header-links.png" alt="Links" width="100%">
+<img src="docs/images/header-links.gif" alt="Links" width="100%">
 
 - Downloads: [CurseForge](https://www.curseforge.com/projects/616110)
 - Bugs and ideas: [issue tracker](https://github.com/ISenseHostility/Crustaceans/issues)

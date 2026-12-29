@@ -179,3 +179,8 @@ The CurseForge page loads its images from
 
 To redraw the images after changing the generator: `python3 art/generator/build.py` (needs Pillow).
 It also writes the in-game mod icon, `shared/resources/crustaceans.png`.
+
+The banner, the section headers and the icon move. Each of them is a GIF with a PNG of the same name next to it, which
+is its first frame. The pages show the GIFs. Don't delete the PNGs, because older versions of the CurseForge page load
+them. To change how something moves, look at what `build.py` does with `frame`: on frame 0 everything has to be in its
+place, and at the end of the loop it has to be back there.

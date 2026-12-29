@@ -174,5 +174,10 @@ class Canvas:
                         for sx in range(scale):
                             self.put(x + ix * scale + sx, y + iy * scale + sy, c)
 
+    def place(self, sprite, x, y):
+        """Like blit, but (x, y) is where the sprite's own (0, 0) goes. For sprites that change shape while they move."""
+        for (px, py), c in sprite.pixels.items():
+            self.put(x + px, y + py, c)
+
     def save(self, path, scale):
         self.image.resize((self.width * scale, self.height * scale), Image.NEAREST).save(path, optimize=True)

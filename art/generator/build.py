@@ -1,7 +1,9 @@
 """Builds every image for the README and the CurseForge page, plus the in-game mod icon.
 
 Run from the repository root:  python3 art/generator/build.py
-Output: docs/images/*.png, docs/images/icon.gif and shared/resources/crustaceans.png
+Output: docs/images/*.png, docs/images/*.gif and shared/resources/crustaceans.png
+
+What moves is drawn frame by frame. Frame 0 is the still picture: it is the PNG, and the first frame of the GIF.
 """
 import math
 import os
@@ -30,6 +32,20 @@ SEA = ["#3c8fd8", "#3580c9", "#2e71b9", "#2763a8"]
 SAND = "#f2d398"
 SAND_DARK = "#e0b878"
 SAND_WET = "#d9a96a"
+
+FRAME_MS = 80
+
+
+def sway(frame, frames, times=1, phase=0.0):
+    """A sine wave that fits `times` whole periods into the loop. It is 0 on frame 0, also when `phase` shifts it."""
+    return math.sin((frame / frames * times + phase) * math.tau) - math.sin(phase * math.tau)
+
+
+def save_moving(draw, name, scale, frames):
+    """Saves the PNG, which is frame 0, and the GIF of the whole loop."""
+    pictures = [draw(frame) for frame in range(frames)]
+    pictures[0].save(os.path.join(OUT, name + ".png"), scale)
+    save_gif([c.image for c in pictures], os.path.join(OUT, name + ".gif"), scale, FRAME_MS)
 
 
 def title_fill(x, y, height):
@@ -89,6 +105,27 @@ def bubble(size):
     s.ellipse(size, size, size - 1, size - 1, "#5cb5ec") if size > 1 else None
     s.put(size - 1, size - 1, WHITE)
     return s
+
+
+def rising_bubble(canvas, frame, frames, x, y, size, top, bottom):
+    """A bubble that starts small at the bottom, rises to the top and pops there. It is at (x, y) on frame 0."""
+    way = bottom - top + 3  # the last steps are the pop, and the wait after it
+    up = (bottom - y + frame * way // frames) % way
+    now = bottom - up
+    if size == 1:
+        if now >= top:
+            canvas.blit(bubble(1), x, now)
+    elif now < top:
+        if now == top - 1:
+            for dx, dy in ((0, 1), (4, 1), (1, 4), (3, 4)):
+                canvas.put(x + dx, top + dy - 1, "#a3e4f9")
+    elif up < 2:
+        canvas.put(x + 2, now + 2, "#a3e4f9")
+    elif up < 5:
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            canvas.put(x + 2 + dx, now + 2 + dy, "#a3e4f9")
+    else:
+        canvas.blit(bubble(size), x, now)
 
 
 def rounded_panel(canvas, x0, y0, x1, y1, fill, border=OUTLINE, radius=2, highlight=None):
@@ -163,52 +200,114 @@ def draw_icon(frame=0):
 
 
 def build_icon():
-    icon = draw_icon()
-    icon.save(os.path.join(OUT, "icon.png"), 10)
-    icon.save(os.path.join(ROOT, "shared", "resources", "crustaceans.png"), 4)
-    save_gif([draw_icon(i).image for i in range(ICON_FRAMES)], os.path.join(OUT, "icon.gif"), 10, 80)
+    save_moving(draw_icon, "icon", 10, ICON_FRAMES)
+    draw_icon().save(os.path.join(ROOT, "shared", "resources", "crustaceans.png"), 4)
 
 
 # ---------------------------------------------------------------- banner
 
-def build_banner():
+BANNER_FRAMES = 48
+# How far the orange crab is from its place, per frame: it walks to the starfish, snaps at it, and walks back.
+STROLL = [0] * 6 + [i * 18 // 15 for i in range(1, 16)] + [18] * 9 + [18 - i * 18 // 15 for i in range(1, 16)] + [0] * 3
+
+
+def tide(x, frame):
+    """How many pixels the water is up the beach at column x. Every wave comes in from the left. 0 on frame 0."""
+    now = frame - 3 - x * 14 // 320
+    return (0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1)[now] if 0 <= now < 16 else 0
+
+
+def draw_banner(frame=0):
+    """The banner. Frame 0 is the still one, the others are only for banner.gif."""
     w, h = 320, 128
     c = Canvas(w, h)
     rnd = random.Random(42)
     horizon = 78
+
+    def wave(times=1, phase=0.0):
+        return sway(frame, BANNER_FRAMES, times, phase)
     gradient_bands(c, 0, 0, w - 1, horizon - 1, SKY)
-    c.blit(sun(12), 285, 5)
-    for x, y, cw in ((3, 8, 32), (6, 44, 20), (284, 44, 30)):
-        c.blit(cloud(cw), x, y)
-    # Sea with wave highlights.
+    c.blit(sun(12, frame // 8 % 2), 285, 5)
+    for x, y, cw, drift in ((3, 8, 32, 5), (6, 44, 20, 3), (284, 44, 30, -4)):
+        c.blit(cloud(cw), x + round(drift * (0.5 - 0.5 * math.cos(frame / BANNER_FRAMES * math.tau))), y)
+    # Sea with wave highlights. Each of them drifts a little.
     gradient_bands(c, 0, horizon, w - 1, h - 1, SEA)
     c.rect(0, horizon, w - 1, horizon, "#8cd9f7")
-    for _ in range(70):
+    for number in range(70):
         x, y = rnd.randint(0, w - 6), rnd.randint(horizon + 2, horizon + 20)
         length = rnd.randint(2, 5)
         for i in range(length):
-            c.put(x + i, y, "#5cb5ec" if y > horizon + 8 else "#8cd9f7")
+            c.put(x + i + round(1.6 * wave(1, number * 0.37)), y, "#5cb5ec" if y > horizon + 8 else "#8cd9f7")
+    jumping_fish(c, frame - 24, 153, horizon + 9)
     # Beach: sand rising towards the left, with foam along the water line.
     for x in range(w):
         shore = int(104 - 14 * max(0.0, (150 - x) / 150) + 3 * ((x // 23) % 2))
-        for y in range(shore, h):
+        water = shore + tide(x, frame)
+        wet = max(shore + tide(x, max(0, frame - ago)) for ago in range(9))  # the sand stays wet for a while
+        for y in range(water, h):
             c.put(x, y, SAND)
-        c.put(x, shore, WHITE if (x // 3) % 4 else "#cfe8f7")
-        c.put(x, shore - 1, "#cfe8f7" if (x // 5) % 3 == 0 else c.get(x, shore - 1))
-        c.put(x, shore + 1, SAND_WET)
+        c.put(x, water, WHITE if ((x + frame // 4) // 3) % 4 else "#cfe8f7")
+        c.put(x, water - 1, "#cfe8f7" if ((x - frame * 15 // BANNER_FRAMES) // 5) % 3 == 0 else c.get(x, water - 1))
+        for y in range(water, wet + 1):
+            c.put(x, y + 1, SAND_WET)
     for _ in range(140):
         x, y = rnd.randint(0, w - 1), rnd.randint(100, h - 1)
         if c.get(x, y)[:3] == (0xf2, 0xd3, 0x98):
             c.put(x, y, SAND_DARK)
-    # Creatures and beach props.
-    c.blit(sprites.crab().scaled(2), 12, 72)
-    c.blit(sprites.crab(sprites.CRAB_ORANGE), 84, 104)
-    c.blit(sprites.lobster().scaled(2), 212, 74)
-    c.blit(sprites.starfish(), 140, 114)
-    c.blit(sprites.shell(), 196, 118)
+    draw_creatures(c, frame, wave)
     for x, y, size in ((196, 84, 2), (202, 92, 1), (186, 88, 1)):
-        c.blit(bubble(size), x, y)
+        rising_bubble(c, frame, BANNER_FRAMES, x, y, size, horizon + 3, 99)
+    draw_banner_text(c)
+    return c
+
+
+def jumping_fish(canvas, frame, x, y):
+    """A fish that jumps out of the sea at (x, y) and dives back in, in 14 frames, and the splashes it makes."""
+    for start, sx in ((0, x + 3), (13, x + 25)):
+        age = frame - start
+        if 0 <= age < 5:
+            for dx in (-2, 0, 2):
+                canvas.put(sx + dx * (2 + age) // 2, y - (1, 3, 4, 3, 1)[age] - (dx == 0), WHITE)
+            canvas.rect(sx - 2 - age, y, sx + 2 + age, y, "#8cd9f7")
+    if 0 <= frame < 14:
+        up = round(13 * (1 - ((frame - 6.5) / 6.5) ** 2))
+        for (px, py), color in sprites.fish(1 if frame < 5 else -1 if frame > 8 else 0).pixels.items():
+            if py + 2 < up:  # the rest is still under water
+                canvas.put(x + px + round(frame * 1.6), y - up + py + 2, color)
+
+
+def draw_creatures(c, frame, wave):
+    """The creatures and beach props. They walk, wave and snap, each in its own time."""
+    def stand(sprite, still, x, y, scale=1):
+        """Puts a sprite where its still version has its top left corner at (x, y)."""
+        x0, y0, _, _ = still.bounds()
+        c.place(sprite.scaled(scale), x - x0 * scale, y - y0 * scale)
+
+    beat = frame % 24 // 2
+    walk = 3 * wave()
+    crab = sprites.crab(claws=(WAVE[beat], WAVE[(beat + 6) % 12]), snap=(beat in SNAP, (beat + 6) % 12 in SNAP),
+                        step=(0, 1, 0, -1)[frame // 2 % 4], blink=frame in (20, 21, 41, 42))
+    stand(crab, sprites.crab(), 12 + 2 * round(walk), 72, 2)
+
+    walks = STROLL[frame] != STROLL[frame - 1] or STROLL[frame] != STROLL[(frame + 1) % BANNER_FRAMES]
+    greets = frame in (22, 23, 26, 27)
+    crab = sprites.crab(sprites.CRAB_ORANGE, snap=(frame in (3, 4), greets),
+                        step=(0, 1, 0, -1)[frame % 4] if walks else 0, blink=frame in (24, 25, 44, 45))
+    stand(crab, sprites.crab(), 84 + STROLL[frame], 104)
+
+    lobster = sprites.lobster(claws=(round(0.5 + 0.5 * wave(2, 0.75)), round(0.5 + 0.5 * wave(2, 0.25))),
+                              snap=(frame in (9, 10, 13, 14), frame in (31, 32, 35, 36)),
+                              step=(0, 1, 0, -1)[frame // 3 % 4], fan=1 if frame % 24 in (16, 17, 20, 21) else 0,
+                              feel=round(1.4 * wave(2)))
+    stand(lobster, sprites.lobster(), 212, 74, 2)
+
+    stand(sprites.starfish(wave=(1, -1)[frame // 3 % 2] if 27 <= frame < 39 else 0), sprites.starfish(), 140, 114)
+    c.blit(sprites.shell(), 196, 118)
+
+
+def draw_banner_text(c):
     # Title and subtitles.
+    w = c.width
     title = outlined_text("CRUSTACEANS", WHITE, scale=3, fill=title_fill, shadow_offset=2)
     tw, th = title.size()
     c.blit(title, (w - tw) // 2, 6)
@@ -225,13 +324,17 @@ def build_banner():
         rounded_panel(c, x, 59, x + pw - 1, 70, NAVY, radius=3, highlight=NAVY_LIGHT)
         c.blit(text_sprite(text, WHITE if text[0].isalpha() else GOLD), x + 5, 62)
         x += pw + 4
-    c.save(os.path.join(OUT, "banner.png"), 4)
+
+
+def build_banner():
+    save_moving(draw_banner, "banner", 4, BANNER_FRAMES)
 
 
 # ---------------------------------------------------------------- shared pieces
 
 DEEP = ["#1d2b53", "#1f3160", "#22386d", "#253f7a"]
 SCALE = 4
+HEADER_FRAMES = 24
 
 
 def icon_sprite(name):
@@ -258,15 +361,18 @@ def icon_sprite(name):
     return factory()
 
 
-def icon_tile(canvas, x0, y0, w, h, icon):
+def icon_tile(canvas, x0, y0, w, h, icon, still=None):
+    """A tile with an icon in the middle. A moving icon is placed like its `still` version."""
     def fill(x, y):
         return "#3b5dc9" if (y - y0) < h // 2 else "#29366f"
     rounded_panel(canvas, x0, y0, x0 + w - 1, y0 + h - 1, fill, radius=2, highlight="#5d7ee0")
-    iw, ih = icon.size()
-    canvas.blit(icon, x0 + (w - iw) // 2, y0 + (h - ih) // 2)
+    still = still or icon
+    iw, ih = still.size()
+    left, top, _, _ = still.bounds()
+    canvas.place(icon, x0 + (w - iw) // 2 - left, y0 + (h - ih) // 2 - top)
 
 
-def sea_panel(canvas, x0, y0, x1, y1, seed):
+def sea_panel(canvas, x0, y0, x1, y1, seed, frame=0):
     """Rounded deep-sea panel with wave dashes and a few bubbles, used by headers and cards."""
     rnd = random.Random(seed)
     height = y1 - y0
@@ -276,8 +382,9 @@ def sea_panel(canvas, x0, y0, x1, y1, seed):
         band = DEEP[min(len(DEEP) - 1, int(t * len(DEEP)))]
         return band
     rounded_panel(canvas, x0, y0, x1, y1, fill, radius=3, highlight="#3b5dc9")
-    for _ in range((x1 - x0) // 14):
+    for number in range((x1 - x0) // 14):
         x, y = rnd.randint(x0 + 4, x1 - 8), rnd.randint(y0 + 4, y1 - 3)
+        x += round(1.6 * sway(frame, HEADER_FRAMES, 1, number * 0.37))
         for i in range(rnd.randint(2, 4)):
             canvas.put(x + i, y, "#2e4a8c")
 
@@ -297,19 +404,47 @@ HEADERS = {
 }
 
 
-def build_headers():
+def moving_icon(name, frame):
+    """The icon of a header on this frame. Every one of them moves in its own way."""
+    icon = icon_sprite(name)
+    if name in ("crab_bucket", "lobster_bucket"):  # ducks into the water, and waves
+        return icons.bucket_mob(icon, 1 if 7 <= frame < 17 else 0, 1 if frame in (3, 4, 9, 10, 11, 15, 16, 21, 22) else 0)
+    if name == "star":
+        return icons.glint(icon, frame * 2 - 6)
+    if name == "claw":  # snaps twice
+        return icons.claw(icon, {4: 1, 5: 2, 6: 2, 7: 1, 10: 1, 11: 2, 12: 2, 13: 1}.get(frame, 0))
+    if name == "cooked_crab":
+        return icons.steam(icon, frame)
+    if name == "potion":
+        return icons.potion((0, 1, 0, -1)[frame // 3 % 4], [(x, 10 - (frame - start) // 2) for x, start in ((5, 2), (7, 9), (5, 14))
+                                                           if 0 <= frame - start < 8])
+    if name == "gear":
+        return icons.gear(frame // 3 / 8)
+    if name == "download":
+        return icons.arrow(drop=1 if frame % 12 in (5, 6, 7) else 0)
+    if name == "heart":
+        return icons.heart(beat=frame in (6, 7, 11, 12))
+    return icon
+
+
+def draw_header(key, frame=0):
+    title, icon = HEADERS[key]
     w, h = 200, 24
-    for key, (title, icon) in HEADERS.items():
-        c = Canvas(w, h)
-        sea_panel(c, 0, 0, w - 1, h - 1, seed=sum(map(ord, key)))
-        icon_tile(c, 3, 3, 18, 18, icon_sprite(icon))
-        text = outlined_text(title.upper(), WHITE, scale=2, fill=title_fill)
-        tw, th = text.size()
-        c.blit(text, 27, (h - th) // 2)
-        # Tail of bubbles on the right.
-        for bx, by, size in ((w - 14, 6, 2), (w - 22, 13, 1), (w - 9, 15, 1)):
-            c.blit(bubble(size), bx, by)
-        c.save(os.path.join(OUT, "header-" + key + ".png"), SCALE)
+    c = Canvas(w, h)
+    sea_panel(c, 0, 0, w - 1, h - 1, seed=sum(map(ord, key)), frame=frame)
+    icon_tile(c, 3, 3, 18, 18, moving_icon(icon, frame), icon_sprite(icon))
+    text = outlined_text(title.upper(), WHITE, scale=2, fill=title_fill)
+    tw, th = text.size()
+    c.blit(text, 27, (h - th) // 2)
+    # Tail of bubbles on the right.
+    for bx, by, size, bottom in ((w - 14, 6, 2, 13), (w - 22, 13, 1, 20), (w - 9, 15, 1, 20)):
+        rising_bubble(c, frame, HEADER_FRAMES, bx, by, size, 3, bottom)
+    return c
+
+
+def build_headers():
+    for key in HEADERS:
+        save_moving(lambda frame, key=key: draw_header(key, frame), "header-" + key, SCALE, HEADER_FRAMES)
 
 
 # ---------------------------------------------------------------- two-part badges

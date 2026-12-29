@@ -56,10 +56,25 @@ def crab_half(p, claw_y, snap, step, blink):
     return half
 
 
-def lobster(p=LOBSTER_BLUE):
-    """Seen from above, facing left: claws spread forward, segmented tail, tail fan. About 41 x 25."""
-    half = Sprite()
+def lobster(p=LOBSTER_BLUE, claws=(0, 0), snap=(False, False), step=0, fan=0, feel=0):
+    """Seen from above, facing left: claws spread forward, segmented tail, tail fan. About 41 x 25.
+
+    The rest is for animations: how far each claw is folded in, which claws are shut, how far the legs are to the side
+    (-1 to 1), how far the tail fan is folded, and how far the antennae are bent down.
+    """
     cy = 12
+    top, bottom = (lobster_half(p, cy, claws[i], snap[i], step * way, fan) for i, way in ((0, 1), (1, -1)))
+    full = Sprite().merge(top).merge(bottom.flipped(cy)).outlined(p["outline"])
+    # Long thin antennae, drawn after the outline so they stay one pixel wide.
+    for way in (-1, 1):
+        middle, tip = cy + 3 * way + round(feel / 2), cy + 7 * way + feel
+        full.line(9, cy + way, -1, middle, p["outline"])
+        full.line(-1, middle, -9, tip, p["outline"])
+    return full
+
+
+def lobster_half(p, cy, folded, snap, step, fan):
+    half = Sprite()
     # Carapace.
     half.ellipse(17, cy, 6, 3.4, p["main"], where=lambda x, y: y <= cy)
     for x, y in ((15, 9), (16, 9), (14, 10)):
@@ -74,34 +89,46 @@ def lobster(p=LOBSTER_BLUE):
     half.put(26, cy - 2, p["light"])
     half.put(29, cy - 2, p["light"])
     for x, y0 in ((36, cy - 1), (37, cy - 2), (38, cy - 3), (39, cy - 4), (40, cy - 3)):
-        for y in range(y0, cy + 1):
+        for y in range(min(y0 + fan, cy - 1), cy + 1):
             half.put(x, y, p["main"] if x < 40 else p["dark"])
     half.put(38, cy - 2, p["dark"])
     # Arm reaching forward and out, then a big claw with an open pincer.
     half.line(12, cy - 3, 9, cy - 6, p["main"], thickness=2)
-    half.line(9, cy - 6, 7, cy - 8, p["main"], thickness=2)
-    half.ellipse(4, 3, 3.8, 2.4, p["main"])
-    for x, y in ((0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (3, 3)):
-        half.clear(x, y)
-    for x, y in ((3, 1), (4, 1), (5, 1)):
-        half.put(x, y, p["light"])
-    half.recolor(p["main"], p["dark"], lambda x, y: y >= 5 and x <= 7)
+    half.line(9, cy - 6, 7, cy - 8 + folded, p["main"], thickness=2)
+    claw_y = 3 + folded
+    half.ellipse(4, claw_y, 3.8, 2.4, p["main"])
+    for x, y in ((0, -1), (0, 0), (0, 1), (1, -1), (1, 0), (1, 1), (2, 0), (3, 0)):
+        if not snap or y and not x:
+            half.clear(x, claw_y + y)
+    for x in (3, 4, 5):
+        half.put(x, claw_y - 2, p["light"])
+    half.recolor(p["main"], p["dark"], lambda x, y: y >= claw_y + 2 and x <= 7)
     # Walking legs, angled back.
-    for x0 in (15, 17, 19, 21):
-        half.line(x0, cy - 3, x0 + 2, cy - 6, p["dark"])
-    full = Sprite().merge(half).merge(half.flipped(cy)).outlined(p["outline"])
-    # Long thin antennae, drawn after the outline so they stay one pixel wide.
-    antenna = Sprite()
-    antenna.line(9, cy - 1, -1, cy - 3, p["outline"])
-    antenna.line(-1, cy - 3, -9, cy - 7, p["outline"])
-    return full.merge(antenna).merge(antenna.flipped(cy))
+    for i, x0 in enumerate((15, 17, 19, 21)):
+        half.line(x0, cy - 3, x0 + 2 + (step if i % 2 else -step), cy - 6, p["dark"])
+    return half
 
 
-def starfish(main="#ef7d57", dark="#b13e53"):
+def fish(climb=0, back="#c9606a", body="#f08a7a", belly="#f4e1c1"):
+    """A little fish that swims to the right. `climb` is 1 on its way up, -1 on its way down."""
+    s = Sprite()
+    for x, column in enumerate(("b.b", ".b.", ".b.", "bow", "bow", "bow", ".o.")):
+        for y, key in enumerate(column):
+            if key != ".":
+                s.put(x, y - climb * (x // 2 - 1), {"b": back, "o": body, "w": belly}[key])
+    s.put(5, 1 - climb, OUTLINE)
+    return s.outlined(OUTLINE)
+
+
+def starfish(main="#ef7d57", dark="#b13e53", wave=0):
+    """`wave` is how far it bends its top arm to the side, -1 to 1."""
     s = Sprite()
     for x, y in ((3, 0), (3, 1), (2, 2), (3, 2), (4, 2), (0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3),
                  (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (2, 5), (3, 5), (4, 5), (1, 6), (2, 6), (4, 6), (5, 6), (0, 7), (6, 7)):
         s.put(x, y, main)
+    if wave:
+        s.clear(3, 0)
+        s.put(3 + wave, 0, main)
     s.put(3, 3, "#ffcd75")
     s.put(1, 6, dark)
     s.put(5, 6, dark)

@@ -1,8 +1,9 @@
 """Builds every image for the README and the CurseForge page, plus the in-game mod icon.
 
 Run from the repository root:  python3 art/generator/build.py
-Output: docs/images/*.png and shared/resources/crustaceans.png
+Output: docs/images/*.png, docs/images/icon.gif and shared/resources/crustaceans.png
 """
+import math
 import os
 import random
 import sys
@@ -12,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import font as fonts  # noqa: E402
 import icons  # noqa: E402
 import sprites  # noqa: E402
-from canvas import Canvas, Sprite, text_sprite  # noqa: E402
+from canvas import Canvas, Sprite, save_gif, text_sprite  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "images")
@@ -71,9 +72,9 @@ def cloud(width):
     return s
 
 
-def sun(radius):
+def sun(radius, turn=0):
     s = Sprite()
-    s.ellipse(radius + 2, radius + 2, radius + 2, radius + 2, "#ffe9a6", where=lambda x, y: (x + y) % 2 == 0)
+    s.ellipse(radius + 2, radius + 2, radius + 2, radius + 2, "#ffe9a6", where=lambda x, y: (x + y) % 2 == turn)
     s.ellipse(radius + 2, radius + 2, radius, radius, "#ffd75e")
     s.ellipse(radius + 1, radius + 1, radius - 3, radius - 3, "#fff3b0")
     return s
@@ -115,8 +116,19 @@ def item_icon(name):
 
 # ---------------------------------------------------------------- icon
 
-def build_icon():
+ICON_FRAMES = 24
+# How far a claw is down while the crab waves, and when the other one snaps. Both go twice per loop.
+WAVE = (0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0)
+SNAP = (8, 10)
+
+
+def draw_icon(frame=0):
+    """The icon. Frame 0 is the still one, the others are only for icon.gif."""
     size = 40
+    swing = math.sin(frame / ICON_FRAMES * math.tau)
+    ripple = (0, 1, 2, 1)[frame // 6]
+    wash = 1 if 9 <= frame < 17 else 0  # the foam comes up the beach once, and leaves the sand wet
+    wet = 2 if 9 <= frame < 21 else 1
     c = Canvas(size, size)
     rnd = random.Random(7)
 
@@ -127,21 +139,34 @@ def build_icon():
             return SEA[min(len(SEA) - 1, (y - 21) // 2)]
         return SAND
     rounded_panel(c, 0, 0, size - 1, size - 1, fill, radius=5)
-    c.blit(sun(4), 27, 3)
-    c.blit(cloud(12), 4, 5)
+    c.blit(sun(4, frame // 6 % 2), 27, 3)
+    c.blit(cloud(12), 4 + (1 if 6 <= frame < 18 else 0), 5)
     for x in range(2, size - 2):  # wave highlights and foam
-        if (x // 3) % 3 == 0:
+        if ((x + ripple) // 3) % 3 == 0:
             c.put(x, 23, "#8cd9f7")
-        c.put(x, 28, WHITE if (x // 2) % 3 else "#cfe8f7")
-        c.put(x, 29, SAND_WET)
+        if wash:
+            c.put(x, 28, SEA[-1])
+        for y in range(28 + wash, 28 + wet):
+            c.put(x, y + 1, SAND_WET)
+        c.put(x, 28 + wash, WHITE if ((x - ripple) // 2) % 3 else "#cfe8f7")
     for _ in range(18):
         x, y = rnd.randint(3, size - 4), rnd.randint(31, size - 3)
         c.put(x, y, SAND_DARK)
-    crab = sprites.crab()
-    w, h = crab.size()
-    c.blit(crab, (size - w) // 2, size - h - 3)
-    c.save(os.path.join(OUT, "icon.png"), 10)
-    c.save(os.path.join(ROOT, "shared", "resources", "crustaceans.png"), 4)
+    beat = frame % 12
+    crab = sprites.crab(claws=(WAVE[beat], WAVE[(beat + 6) % 12]), snap=(beat in SNAP, (beat + 6) % 12 in SNAP),
+                        step=(0, 1, 0, -1)[frame // 2 % 4], blink=frame in (15, 16))
+    # It scuttles to the right and back, with its feet always on the same row.
+    x0, _, x1, y1 = crab.bounds()
+    rest = (size - sprites.crab().size()[0]) // 2 - sprites.crab().bounds()[0]
+    c.blit(crab, rest + x0 + round(2 * swing), size - crab.size()[1] - 3)
+    return c
+
+
+def build_icon():
+    icon = draw_icon()
+    icon.save(os.path.join(OUT, "icon.png"), 10)
+    icon.save(os.path.join(ROOT, "shared", "resources", "crustaceans.png"), 4)
+    save_gif([draw_icon(i).image for i in range(ICON_FRAMES)], os.path.join(OUT, "icon.gif"), 10, 80)
 
 
 # ---------------------------------------------------------------- banner

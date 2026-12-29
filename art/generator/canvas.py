@@ -122,6 +122,25 @@ def text_sprite(text, color, font=fonts.REGULAR, scale=1, spacing=1, fill=None):
     return sprite
 
 
+def save_gif(frames, path, scale, delay):
+    """Saves RGBA images as an endless GIF, scaled up, in exactly the colours they have."""
+    colors = sorted({c for f in frames for _, c in f.getcolors(f.width * f.height) if c[3]})
+    if len(colors) > 255:
+        raise ValueError(f"{len(colors)} colours do not fit in a GIF")
+    # 0 is see-through: the corners, and in later frames also whatever did not change.
+    index = {c: i + 1 for i, c in enumerate(colors)}
+    indexed = [[index.get(p, 0) for p in zip(*[iter(f.tobytes())] * 4)] for f in frames]
+    out = []
+    for i, pixels in enumerate(indexed):
+        if i:
+            pixels = [0 if p == before else p for p, before in zip(pixels, indexed[i - 1])]
+        image = Image.frombytes("P", frames[i].size, bytes(pixels))
+        image.putpalette([0, 0, 0] + [v for c in colors for v in c[:3]])
+        out.append(image.resize((image.width * scale, image.height * scale), Image.NEAREST))
+    out[0].save(path, save_all=True, append_images=out[1:], duration=delay, loop=0, transparency=0, disposal=1,
+                optimize=False)
+
+
 class Canvas:
     def __init__(self, width, height, background=None):
         self.width, self.height = width, height

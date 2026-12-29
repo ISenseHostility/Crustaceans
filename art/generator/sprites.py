@@ -9,8 +9,22 @@ LOBSTER_BLUE = {"main": "#4f6fd0", "dark": "#33479a", "light": "#8fb0f2", "eye":
 LOBSTER_RED = {"main": "#c8453f", "dark": "#8f2b33", "light": "#ec7b6a", "eye": "#1a1c2c", "pupil": "#1a1c2c", "outline": "#3d0f1a"}
 
 
-def crab(p=CRAB, raised=True):
-    """Front view, claws up. About 27 x 19 before the outline."""
+def crab(p=CRAB, raised=True, claws=(0, 0), snap=(False, False), step=0, blink=False):
+    """Front view, claws up. About 27 x 19 before the outline.
+
+    The rest is for animations: how far each claw is lowered, which claws are shut, how far the feet are to the side
+    (-1 to 1), and whether the eyes are closed.
+    """
+    left, right = (crab_half(p, (4 if raised else 8) + claws[i], snap[i], step * way, blink)
+                   for i, way in ((0, 1), (1, -1)))
+    full = Sprite().merge(left).merge(right.mirrored(13))
+    # Smile.
+    for x in (12, 13, 14):
+        full.put(x, 13, p["dark"])
+    return full.outlined(p["outline"])
+
+
+def crab_half(p, claw_y, snap, step, blink):
     half = Sprite()
     # Shell: wide oval, darker underside, a couple of highlight pixels.
     half.ellipse(13, 12, 8.5, 4, p["main"])
@@ -20,28 +34,26 @@ def crab(p=CRAB, raised=True):
     # Spots along the shell rim.
     half.put(6, 13, p["dark"])
     # Arm from the shell up to the claw.
-    claw_y = 4 if raised else 8
     half.line(6, 11, 4, claw_y + 3, p["main"], thickness=2)
     # Claw: round pincer with an open notch on top.
     half.ellipse(3, claw_y, 2.6, 2.6, p["main"])
     for x, y in ((3, claw_y - 3), (3, claw_y - 2), (4, claw_y - 3), (3, claw_y - 1)):
-        half.clear(x, y)
+        if not snap or y == claw_y - 3:
+            half.clear(x, y)
     half.put(1, claw_y - 1, p["light"])
     half.put(2, claw_y - 2, p["light"])
     half.recolor(p["main"], p["dark"], lambda x, y: y >= claw_y + 2 and x <= 4)
     # Eye stalks and eyes.
     half.line(11, 8, 11, 6, p["main"])
     for x, y in ((10, 4), (11, 4), (10, 5)):
-        half.put(x, y, p["eye"])
+        half.put(x, y, p["main"] if blink else p["eye"])
     half.put(11, 5, p["pupil"])
+    if blink:
+        half.put(10, 5, p["pupil"])
     # Legs: three per side, angled down and out.
     for i, (x0, y0, x1, y1) in enumerate(((7, 14, 4, 17), (9, 15, 7, 18), (11, 16, 10, 19))):
-        half.line(x0, y0, x1, y1, p["dark"])
-    full = Sprite().merge(half).merge(half.mirrored(13))
-    # Smile.
-    for x in (12, 13, 14):
-        full.put(x, 13, p["dark"])
-    return full.outlined(p["outline"])
+        half.line(x0, y0, x1 + (step if i % 2 else -step), y1, p["dark"])
+    return half
 
 
 def lobster(p=LOBSTER_BLUE):

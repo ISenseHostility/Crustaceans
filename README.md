@@ -21,8 +21,8 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.6.1 keeps lobsters in the sea and safe from pufferfish, on **Minecraft 1.20.1, 1.21.1 and
-26.1 to 26.4** with **Fabric, Forge and NeoForge**.
+Version 1.6.2 makes crabs careful with turtle eggs and keeps lobsters safe from magma, on **Minecraft
+1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
 <img src="docs/images/header-features.gif" alt="Features" width="100%">
@@ -36,7 +36,7 @@ See the [changelog](CHANGELOG.md).
   of them. A baby crab drops a claw when it grows up.
 - **Crab pots.** Bait one with fish or rotten flesh, put it under water and come back later: it
   catches lobsters in the ocean and crabs anywhere else. Hoppers can do the work for you.
-- **Dancing.** Crabs dance to a jukebox.
+- **Dancing.** Crabs dance to a jukebox, and don't pinch while they do.
 - **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then
   make crab cakes or a lobster stew.
 - **Brewing.** A claw turns an Awkward Potion into a Potion of Water Breathing.
@@ -57,7 +57,7 @@ See the [changelog](CHANGELOG.md).
 | **Lives** | Beaches, on sand, near sea level | Oceans, 5 to 29 blocks below sea level |
 | **Colours** | Red, orange, yellow | Red, brown, and blue for about 1 in 50 |
 | **Health** | 2 hearts | 2 hearts |
-| **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak. | Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air. |
+| **Behaviour** | Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak or the crab is dancing. | Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air. |
 | **Drops** | 1 crab (cooked if it dies on fire), 5% chance of a claw | 1 lobster (cooked if it dies on fire), 5% chance of a claw |
 
 Looting raises the claw chance by 1% per level.
@@ -92,6 +92,9 @@ Both dishes are shapeless recipes, in any slots of the crafting grid.
 
 Pufferfish leave crabs and lobsters alone, as they do turtles and fish (1.6.1 and later, not on
 1.20.1).
+
+Crabs and lobsters don't break the turtle eggs they walk on, and magma blocks under water don't hurt
+them (1.6.2 and later).
 
 Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish.
 Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs
@@ -192,6 +195,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.gif" alt="Changelog" width="100%">
+
+**1.6.2**: crabs and lobsters no longer break turtle eggs, magma under water no longer hurts them, and
+crabs don't pinch while they dance.
 
 **1.6.1**: lobsters stay in the water, and go back to it from land. Pufferfish leave crabs and lobsters
 alone (not on 1.20.1), and lobsters also live in the oceans other mods add to `c:is_ocean`.

@@ -17,7 +17,7 @@
 
 <p><strong>Crustaceans</strong> brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or brew their claws into Potions of Water Breathing. Just watch your step around the crabs.</p>
 
-<p>Version 1.6.1 keeps lobsters in the sea and safe from pufferfish, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Version 1.6.2 makes crabs careful with turtle eggs and keeps lobsters safe from magma, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.gif" alt="Features" width="800"></p>
 
@@ -27,7 +27,7 @@
 <li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby, for good if it got a golden dandelion (26.1 and later).</li>
 <li><strong>Breeding.</strong> Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one of them. A baby crab drops a claw when it grows up.</li>
 <li><strong>Crab pots.</strong> Bait one with fish or rotten flesh, put it under water and come back later: it catches lobsters in the ocean and crabs anywhere else. Hoppers can do the work for you.</li>
-<li><strong>Dancing.</strong> Crabs dance to a jukebox.</li>
+<li><strong>Dancing.</strong> Crabs dance to a jukebox, and don't pinch while they do.</li>
 <li><strong>Food.</strong> Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then make crab cakes or a lobster stew.</li>
 <li><strong>Brewing.</strong> A claw turns an Awkward Potion into a Potion of Water Breathing.</li>
 <li><strong>Pinching.</strong> Crabs pinch players who walk into them, unless they sneak past, and lobsters pinch back when you hit them. Turn it down, or off, in the config.</li>
@@ -47,7 +47,7 @@
 <tr><td><strong>Lives</strong></td><td>Beaches, on sand, near sea level</td><td>Oceans, 5 to 29 blocks below sea level</td></tr>
 <tr><td><strong>Colours</strong></td><td>Red, orange, yellow</td><td>Red, brown, and blue for about 1 in 50</td></tr>
 <tr><td><strong>Health</strong></td><td>2 hearts</td><td>2 hearts</td></tr>
-<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak.</td><td>Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
+<tr><td><strong>Behaviour</strong></td><td>Wanders the shore and keeps to the sand, follows players holding seagrass and breeds on it, runs when hurt, dances to a jukebox. Pinches players who touch it, unless they sneak or the crab is dancing.</td><td>Crawls along the sea floor and stays in the water, follows players holding seagrass and breeds on it, flees when hurt and pinches back whoever hit it from close by. Never runs out of air.</td></tr>
 <tr><td><strong>Drops</strong></td><td>1 crab (cooked if it dies on fire), 5% chance of a claw</td><td>1 lobster (cooked if it dies on fire), 5% chance of a claw</td></tr>
 </tbody>
 </table>
@@ -81,6 +81,8 @@
 <p>Both dishes are shapeless recipes, in any slots of the crafting grid.</p>
 
 <p>Pufferfish leave crabs and lobsters alone, as they do turtles and fish (1.6.1 and later, not on 1.20.1).</p>
+
+<p>Crabs and lobsters don't break the turtle eggs they walk on, and magma blocks under water don't hurt them (1.6.2 and later).</p>
 
 <p>Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish. Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs for both creatures are in the creative menu.</p>
 
@@ -180,6 +182,8 @@
 </p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.gif" alt="Changelog" width="800"></p>
+
+<p><strong>1.6.2</strong>: crabs and lobsters no longer break turtle eggs, magma under water no longer hurts them, and crabs don't pinch while they dance.</p>
 
 <p><strong>1.6.1</strong>: lobsters stay in the water, and go back to it from land. Pufferfish leave crabs and lobsters alone (not on 1.20.1), and lobsters also live in the oceans other mods add to <code>c:is_ocean</code>.</p>
 

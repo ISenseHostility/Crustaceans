@@ -181,6 +181,23 @@ public class LobsterEntity extends Animal implements Bucketable {
         return ModSounds.LOBSTER_DEATH;
     }
 
+    /** Keeps turtle eggs whole and feet unburnt, see {@link CarefulSteps}. */
+    @Override
+    public boolean isSteppingCarefully() {
+        return super.isSteppingCarefully() || CarefulSteps.areNeeded(this);
+    }
+
+    /** Dropping onto turtle eggs doesn't break them either: they never notice the fall. */
+    @Override
+    protected void checkFallDamage(double movedY, boolean onGround, BlockState ground, BlockPos pos) {
+        if (onGround && CarefulSteps.isTurtleEgg(ground)) {
+            // And leave out the last bit of the fall, which some versions add to that on landing.
+            resetFallDistance();
+            movedY = 0.0;
+        }
+        super.checkFallDamage(movedY, onGround, ground, pos);
+    }
+
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(ModSounds.LOBSTER_STEP, 0.15F, 1.0F);

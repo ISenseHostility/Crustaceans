@@ -3,6 +3,29 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
+## 1.6.2
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.3 with Fabric Loader 0.20.1, NeoForge 26.3.0.119 and Forge 66.1.12; 26.2 with Fabric Loader
+0.20.1 and NeoForge 26.2.0.95; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7;
+1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with Fabric Loader 0.17.3
+and Forge 47.4.29.
+
+### Fixes
+
+- Crabs broke the turtle eggs they walked on, on the beaches they share with turtles. Crabs and lobsters now
+  leave turtle eggs whole, also when they drop onto them.
+- Magma blocks on the sea floor killed the lobsters that crawled over them. Under water, magma no longer
+  hurts lobsters or crabs. On land it still does.
+- Crabs pinched while they danced. Now you can join them: a crab doesn't pinch as long as it dances to a
+  jukebox, and starts again when the music stops.
+
+### Good to know
+
+- Other mobs, and players, still break turtle eggs as before.
+
 ## 1.6.1
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

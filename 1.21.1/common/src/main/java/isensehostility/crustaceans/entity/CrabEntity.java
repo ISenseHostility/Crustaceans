@@ -303,11 +303,11 @@ public class CrabEntity extends Animal implements Bucketable {
     }
 
     /**
-     * Whether this crab pinches at all right now. Babies never do, and neither do crabs that someone
+     * Whether this crab pinches at all right now. Babies and dancing crabs never do, and neither do crabs that someone
      * has bred, named, put on a lead or released from a bucket, unless petCrabsPinch is set.
      */
     private boolean pinchesNow(Level level, CrustaceansConfig.Pinching pinching) {
-        if (pinching.damage() <= 0.0F || isBaby()) {
+        if (pinching.damage() <= 0.0F || isBaby() || isDancing()) {
             return false;
         }
         if (level.getDifficulty() == Difficulty.PEACEFUL && !pinching.pinchInPeaceful) {
@@ -405,6 +405,23 @@ public class CrabEntity extends Animal implements Bucketable {
     @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.CRAB_DEATH;
+    }
+
+    /** Keeps turtle eggs whole and feet unburnt, see {@link CarefulSteps}. */
+    @Override
+    public boolean isSteppingCarefully() {
+        return super.isSteppingCarefully() || CarefulSteps.areNeeded(this);
+    }
+
+    /** Dropping onto turtle eggs doesn't break them either: they never notice the fall. */
+    @Override
+    protected void checkFallDamage(double movedY, boolean onGround, BlockState ground, BlockPos pos) {
+        if (onGround && CarefulSteps.isTurtleEgg(ground)) {
+            // And leave out the last bit of the fall, which some versions add to that on landing.
+            resetFallDistance();
+            movedY = 0.0;
+        }
+        super.checkFallDamage(movedY, onGround, ground, pos);
     }
 
     @Override

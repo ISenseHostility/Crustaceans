@@ -10,12 +10,13 @@ flat:   colours saved as names (and the numbers versions before 1.2.0 saved stil
         1.20.1, which has none), and recipes and advancements loading without errors.
 farm:   crab pots (what they catch where, what a catch gives, what breaking one drops, hoppers that
         bait and empty them, comparators that read them), lobsters
-        breeding, staying alive under water, staying in the sea and getting back to it, keeping out of
-        trouble with pufferfish and keeping their age in a bucket, claws from baby crabs that grow up,
+        breeding, staying alive under water and on the magma there, staying in the sea and getting back to
+        it, keeping out of trouble with pufferfish and keeping their age in a bucket, crabs that leave
+        turtle eggs whole, claws from baby crabs that grow up,
         and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
         pack that makes deserts count as an ocean from another mod.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
-        them unless they are pets or babies, and lobsters pinch back a mob that hits them from close by.
+        them unless they are pets, babies or dancing, and lobsters pinch back a mob that hits them from close by.
         No claws from growing crabs, with that option off.
         Also that the mod filled in the options the config file lacked, without touching the rest.
 wander: where 20 crabs placed between a strip of sand, a strip of grass and a pool end up, minute by
@@ -334,7 +335,7 @@ def flat():
 
 
 def farm():
-    """What 1.5.0, 1.6.0 and 1.6.1 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0 to 1.6.2 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
     cmd("forceload add -16 -16 80 80")
     cmd("forceload add 96 0 143 47")
     time.sleep(3)
@@ -355,6 +356,24 @@ def farm():
         cmd(f"setblock {x} -61 4 minecraft:water")
         cmd(f"summon minecraft:pufferfish {x}.5 -61 4.5 {{NoAI:1b,PuffState:2,PersistenceRequired:1b}}")
         cmd(f'summon {"minecraft" if mob == "cow" else "crustaceans"}:{mob} {x}.5 -61 4.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["puff_{mob}"]}}')
+
+    # Turtle eggs (1.6.2): crabs dropped into pens as wide as an egg, and a cow to show that eggs do break.
+    # Magma under water (1.6.2): lobsters and a crab in pens on it, and a zombie that does burn its feet. On
+    # dry magma lobsters burn as well.
+    cmd("fill 99 -60 31 117 -57 33 minecraft:glass")
+    cmd("fill 99 -61 35 113 -57 37 minecraft:glass")
+    for i in range(9):
+        x = 100 + 2 * i
+        cmd(f"fill {x} -60 32 {x} -57 32 minecraft:air")
+        cmd(f"setblock {x} -60 32 minecraft:turtle_egg")
+        cmd(f"summon {'minecraft:cow' if i == 8 else 'crustaceans:crab'} {x}.5 {-59.5 if i == 8 else -58} 32.5 {{PersistenceRequired:1b}}")
+    feet = {"lobster0": 4, "lobster1": 4, "lobster2": 4, "lobster3": 4, "crab": 4, "zombie": 20, "dry_lobster": 4}
+    for i, tag in enumerate(feet):
+        x = 100 + 2 * i
+        cmd(f"setblock {x} -61 36 minecraft:magma_block")
+        cmd(f"fill {x} -60 36 {x} -58 36 minecraft:{'air' if tag.startswith('dry') else 'water'}")
+        mob = "minecraft:zombie" if tag == "zombie" else "crustaceans:crab" if tag == "crab" else "crustaceans:lobster"
+        cmd(f'summon {mob} {x}.5 -60 36.5 {{PersistenceRequired:1b,Tags:["feet_{tag}"]}}')
 
     # The oceans of other mods (1.6.1): the data pack from run.sh puts deserts in the loaders' ocean tag.
     cmd("fillbiome 128 -64 32 143 -50 47 minecraft:desert")
@@ -480,6 +499,14 @@ def farm():
     ends = [position(f"@e[tag=sea{i},limit=1]") for i in range(10)]
     moved = sum(end is not None and max(abs(a - b) for a, b in zip(end, start)) > 0.5 for end, start in zip(ends, strollers["sea"]))
     check("lobsters in the water still wander", moved >= 6, moved)
+
+    # More than 30 seconds on an egg break it, but for one time in some hundreds.
+    eggs = ["passed" in cmd(f"execute if block {100 + 2 * i} -60 32 minecraft:turtle_egg") for i in range(9)]
+    check("crabs don't break the turtle eggs they walk on, a cow does", eggs == [True] * 8 + [False], eggs)
+    left = {tag: health(f"feet_{tag}") for tag in feet}
+    unhurt = [tag for tag in feet if left[tag] == feet[tag]]
+    check("magma under water hurts a zombie, but no lobster or crab, and dry magma hurts a lobster",
+          unhurt == ["lobster0", "lobster1", "lobster2", "lobster3", "crab"], left)
 
     left = {mob: health(f"puff_{mob}") for mob in stung}
     if era == "1.20.1":
@@ -673,6 +700,22 @@ def pinch():
     time.sleep(3)
     age, claws = number(cmd("data get entity @e[tag=teen,limit=1] Age")), items_near(30, -60, 4, "crustaceans:claw")
     check("no claw from a growing crab with that option off", age is not None and age >= 0 and claws == 0, f"age {age}, claws {claws}")
+
+    # A crab in a pen with a cow doesn't pinch it while it dances (1.6.2), and does once the music stops.
+    cmd("fill 22 -60 39 24 -59 41 minecraft:glass")
+    cmd("fill 23 -60 40 23 -59 40 minecraft:air")
+    cmd("setblock 20 -60 40 minecraft:jukebox")
+    cmd("item replace block 20 -60 40 container.0 with minecraft:music_disc_cat")
+    cmd("summon crustaceans:crab 23.5 -60 40.5")
+    time.sleep(3)
+    cmd('summon minecraft:cow 23.5 -60 40.5 {NoAI:1b,Tags:["c9"]}')
+    time.sleep(2)
+    h = health("c9")
+    check("a dancing crab does not pinch", h == 10, h)
+    cmd("setblock 20 -60 40 minecraft:air")
+    time.sleep(3)
+    h = health("c9")
+    check("it pinches again when the music stops", h is None or h < 10, h)
 
     # The config file from before the start only had pinchOtherMobs and the claws, and got the other options.
     names = [n for n in ("crustaceans-local.toml", "crustaceans-common.toml") if os.path.exists(os.path.join("config", n))]

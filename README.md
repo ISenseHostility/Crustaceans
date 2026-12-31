@@ -21,7 +21,7 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.6.2 makes crabs careful with turtle eggs and keeps lobsters safe from magma, on **Minecraft
+Version 1.6.3 keeps lobsters out of boats and makes Impaling work on crabs and lobsters, on **Minecraft
 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
@@ -95,6 +95,9 @@ Pufferfish leave crabs and lobsters alone, as they do turtles and fish (1.6.1 an
 
 Crabs and lobsters don't break the turtle eggs they walk on, and magma blocks under water don't hurt
 them (1.6.2 and later).
+
+Boats don't pick up lobsters (on 26.1 and later since 1.6.3). A trident with Impaling hits crabs and
+lobsters harder, as it does fish and turtles (1.6.3 and later, not on 1.20.1).
 
 Wolves eat crab and lobster, raw or cooked, like other meat, and dolphins take them like other fish.
 Cats and ocelots like them raw (not on 1.20.1, where their food can't be changed by data). Spawn eggs
@@ -195,6 +198,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.gif" alt="Changelog" width="100%">
+
+**1.6.3**: boats no longer pick up lobsters on 26.1 and later, Impaling works on crabs and lobsters (not on
+1.20.1), and comparators notice through a block that a crab pot is gone.
 
 **1.6.2**: crabs and lobsters no longer break turtle eggs, magma under water no longer hurts them, and
 crabs don't pinch while they dance.

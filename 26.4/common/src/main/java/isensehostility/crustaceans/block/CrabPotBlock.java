@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -263,6 +264,13 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         CrabPotContents contents = state.getValue(CONTENTS);
         return contents.isCatch() ? 15 : contents == CrabPotContents.BAIT ? 1 : 0;
+    }
+
+    /** Tells comparators that read a pot through a block that the pot is gone, as vanilla's containers do. */
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     private static void setContents(ServerLevel level, BlockPos pos, BlockState state, CrabPotContents contents, @Nullable Player player, SoundEvent sound) {

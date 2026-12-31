@@ -271,6 +271,15 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
         return contents.isCatch() ? 15 : contents == CrabPotContents.BAIT ? 1 : 0;
     }
 
+    /** Tells comparators that read a pot through a block that the pot is gone, as vanilla's containers do. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!state.is(newState.getBlock())) {
+            level.updateNeighbourForOutputSignal(pos, this);
+        }
+    }
+
     private static void setContents(ServerLevel level, BlockPos pos, BlockState state, CrabPotContents contents, @Nullable Player player, SoundEvent sound) {
         BlockState newState = state.setValue(CONTENTS, contents);
         level.setBlock(pos, newState, Block.UPDATE_ALL);

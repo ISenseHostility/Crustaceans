@@ -282,3 +282,9 @@ if modern:
     # Pufferfish puff up at every mob that isn't in this tag and sting it. Vanilla lists the sea animals
     # there. (1.20.1 goes by the mob type, and arthropod is the one that fits.)
     write(f"minecraft/{entity_tags}/not_scary_for_pufferfish.json", {"replace": False, "values": ["crustaceans:crab", "crustaceans:lobster"]})
+    # The Impaling enchantment hits harder on what is in this tag. (1.20.1 goes by the mob type here too.)
+    write(f"minecraft/{entity_tags}/aquatic.json", {"replace": False, "values": ["crustaceans:crab", "crustaceans:lobster"]})
+if level >= 2:
+    # Boats scoop up what they bump into, except for vanilla's water animals and now lobsters. (Before 26.1
+    # this is no tag: LobsterEntity.canRide does it there.)
+    write(f"minecraft/{entity_tags}/cannot_be_pushed_onto_boats.json", {"replace": False, "values": ["crustaceans:lobster"]})

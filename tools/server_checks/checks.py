@@ -11,8 +11,8 @@ flat:   colours saved as names (and the numbers versions before 1.2.0 saved stil
 farm:   crab pots (what they catch where, what a catch gives, what breaking one drops, hoppers that
         bait and empty them, comparators that read them), lobsters
         breeding, staying alive under water and on the magma there, staying in the sea and getting back to
-        it, keeping out of trouble with pufferfish and keeping their age in a bucket, crabs that leave
-        turtle eggs whole, claws from baby crabs that grow up,
+        it, keeping out of trouble with pufferfish and boats and keeping their age in a bucket, crabs that
+        leave turtle eggs whole, tridents with Impaling (not on 1.20.1), claws from baby crabs that grow up,
         and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
         pack that makes deserts count as an ocean from another mod.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
@@ -335,7 +335,7 @@ def flat():
 
 
 def farm():
-    """What 1.5.0 to 1.6.2 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0 to 1.6.3 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
     cmd("forceload add -16 -16 80 80")
     cmd("forceload add 96 0 143 47")
     time.sleep(3)
@@ -531,6 +531,10 @@ def farm():
     check("comparators read 0 from an empty pot, 1 from a baited one and 15 from a catch", got == comparators, got)
     got = comparator(50, 30)
     check("a comparator notices that a pot caught something", got == 15, str(got))
+    cmd("setblock 48 -60 30 minecraft:air destroy")
+    time.sleep(0.5)
+    got = comparator(50, 30)
+    check("a comparator notices through a wall that a pot is gone", got == 0, str(got))
 
     # Hoppers.
     top, pot, bottom = holds(0, -58), pot_holds(0), holds(0, -60)
@@ -626,15 +630,28 @@ def farm():
     check("a lobster saved without an age is grown up", age == 0, age)
     lobster, cow = health("diver"), health("drowner")
     check("a lobster does not drown, a cow does", lobster == 4 and (cow is None or cow < 10), f"lobster {lobster}, cow {cow}")
-    if era != "26":
-        # Boats pick up land animals that touch them, but not lobsters (nor vanilla's water animals).
-        for x, mob in ((40, "crustaceans:lobster"), (50, "crustaceans:crab")):
-            cmd(f'summon minecraft:boat {x} -60 60 {{Tags:["boat{x}"]}}')
-            cmd(f"summon {mob} {x} -60 60.5 {{NoAI:1b}}")
-        time.sleep(2)
-        riders = [cmd(f"data get entity @e[tag=boat{x},limit=1] Passengers") for x in (40, 50)]
-        check("a boat does not pick up a lobster, but does a crab",
-              ["lobster" in riders[0], "crustaceans:crab" in riders[1]] == [False, True], " / ".join(r[:120] for r in riders))
+    # Boats pick up land animals that touch them, but not lobsters (nor vanilla's water animals). Since 1.6.3 on 26.x.
+    boat = "oak_boat" if era == "26" else "boat"
+    for x, mob in ((40, "crustaceans:lobster"), (50, "crustaceans:crab")):
+        cmd(f'summon minecraft:{boat} {x} -60 60 {{Tags:["boat{x}"]}}')
+        cmd(f"summon {mob} {x} -60 60.5 {{NoAI:1b}}")
+    time.sleep(2)
+    riders = [cmd(f"data get entity @e[tag=boat{x},limit=1] Passengers") for x in (40, 50)]
+    check("a boat does not pick up a lobster, but does a crab",
+          ["lobster" in riders[0], "crustaceans:crab" in riders[1]] == [False, True], " / ".join(r[:120] for r in riders))
+    # Impaling V adds 12.5 to the 8 damage of a trident, on crabs and lobsters as on fish (1.6.3, not on 1.20.1).
+    if modern_items:
+        max_health = "minecraft:max_health" if era == "26" else "minecraft:generic.max_health"
+        impaling = '"minecraft:impaling":5' if era == "26" else 'levels:{"minecraft:impaling":5}'
+        targets = {"crustaceans:crab": 79.5, "crustaceans:lobster": 79.5, "minecraft:cow": 92}
+        for i, mob in enumerate(targets):
+            cmd(f'summon {mob} {60 + 4 * i}.5 -60 30.5 {{NoAI:1b,Health:100f,attributes:[{{id:"{max_health}",base:100d}}],Tags:["speared{i}"]}}')
+            cmd(f'summon minecraft:trident {60 + 4 * i}.5 -57.5 30.5 {{Motion:[0d,-1d,0d],item:{{id:"minecraft:trident",count:1,components:{{"minecraft:enchantments":{{{impaling}}}}}}}}}')
+        time.sleep(1.5)
+        left = {mob: health(f"speared{i}") for i, mob in enumerate(targets)}
+        check("Impaling works on crabs and lobsters, not on a cow", left == targets, left)
+    else:
+        info("Impaling", "goes by the mob type on 1.20.1, which is arthropod for crabs and lobsters")
 
 
 def pinch():

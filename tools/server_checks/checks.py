@@ -9,12 +9,13 @@ flat:   colours saved as names (and the numbers versions before 1.2.0 saved stil
         the registry, tags, crabs breeding, how many lobsters are blue, the dishes in a crafter (not on
         1.20.1, which has none), and recipes and advancements loading without errors.
 farm:   crab pots (what they catch where, what a catch gives, what breaking one drops, hoppers that
-        bait and empty them, comparators that read them), lobsters
+        bait and empty them, minecarts with hoppers that empty them, comparators that read them, fish of
+        other mods as bait), lobsters
         breeding, staying alive under water and on the magma there, staying in the sea and getting back to
         it, keeping out of trouble with pufferfish and boats and keeping their age in a bucket, crabs that
         leave turtle eggs whole, tridents with Impaling (not on 1.20.1), claws from baby crabs that grow up,
         and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
-        pack that makes deserts count as an ocean from another mod.
+        pack that makes deserts count as an ocean from another mod, and beef as a fish.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
         them unless they are pets, babies or dancing, and lobsters pinch back a mob that hits them from close by.
         No claws from growing crabs, with that option off.
@@ -30,6 +31,7 @@ check failed.
 
 import os
 import re
+import shutil
 import socket
 import struct
 import sys
@@ -320,7 +322,7 @@ def flat():
         for slot, it in enumerate(("crustaceans:crab", "crustaceans:cooked_lobster", "crustaceans:crab_bucket", "minecraft:seagrass", "minecraft:wheat",
                                    "crustaceans:crab_cakes", "crustaceans:lobster_stew", "minecraft:cod")):
             cmd(f"item replace block 8 -60 24 container.{slot} with {it}")
-        for slot, tag, want in ((0, "#c:foods/raw_fish", True), (0, "#c:foods", True), (1, "#c:foods/cooked_fish", True),
+        for slot, tag, want in ((0, "#c:foods/raw_fish", True), (0, "#c:foods/safe_raw_fish", True), (0, "#c:foods", True), (1, "#c:foods/cooked_fish", True),
                                 (2, "#c:buckets/entity_water", True), (2, "#c:buckets", True),
                                 (3, "#crustaceans:crab_food", True), (3, "#crustaceans:lobster_food", True),
                                 (4, "#crustaceans:crab_food", False),
@@ -335,7 +337,7 @@ def flat():
 
 
 def farm():
-    """What 1.5.0 to 1.6.3 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0 to 1.6.4 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
     cmd("forceload add -16 -16 80 80")
     cmd("forceload add 96 0 143 47")
     time.sleep(3)
@@ -394,8 +396,11 @@ def farm():
 
     def holds(x, y, z=10):
         """What a hopper holds: how many of each item."""
+        return stacks(cmd(f"data get block {x} {y} {z} Items"))
+
+    def stacks(body):
         got = {}
-        for stack in re.findall(r"\{[^{}]*\}", cmd(f"data get block {x} {y} {z} Items")):
+        for stack in re.findall(r"\{[^{}]*\}", body):
             id_, n = re.search(r'id: "(?:minecraft:|crustaceans:)?(\w+)"', stack), re.search(r"count: (\d+)", stack, re.IGNORECASE)
             if id_:
                 got[id_.group(1)] = got.get(id_.group(1), 0) + (int(n.group(1)) if n else 1)
@@ -426,6 +431,38 @@ def farm():
     # A hopper that is put there later gets the catch too.
     cmd("setblock 20 -59 10 crustaceans:crab_pot[contents=lobster]")
     hopper(20, -60, [])
+
+    # The fish of other mods (1.6.4): the data pack from run.sh puts beef in their shared tag for raw fish. Crab
+    # is in there as well, but is no bait.
+    def bait_hopper(x, id_):
+        cmd(f"setblock {x} -59 10 crustaceans:crab_pot")
+        hopper(x, -58, [f"{id_} 3"])
+
+    for x, id_ in ((64, "minecraft:beef"), (68, "crustaceans:crab"), (72, "minecraft:pufferfish")):
+        bait_hopper(x, id_)
+    if not modern_items:
+        # Without "execute if items", two recipes of that data pack tell whether the tags have crab and lobster in them.
+        for x, id_ in ((0, "crustaceans:crab"), (3, "crustaceans:cooked_lobster")):
+            cmd(f"setblock {x} -60 54 minecraft:blast_furnace")
+            cmd(f"item replace block {x} -60 54 container.0 with {id_}")
+            cmd(f"item replace block {x} -60 54 container.1 with minecraft:coal")
+
+    # Minecarts with hoppers (1.6.4), up in the air where no one bumps into them. Three that stand under a pot:
+    # an empty one, one that is locked and one that is full. And four that pass a pot at full speed, once: they
+    # drop off the end of the rails.
+    count_key, stack_count = ("count", "64") if modern_items else ("Count", "64b")
+    dirt = ",".join(f'{{Slot:{slot}b,id:"minecraft:dirt",{count_key}:{stack_count}}}' for slot in range(5))
+    cmd("fill 0 -51 78 6 -51 78 minecraft:stone")
+    for x, tag, contents, data in ((0, "cart_open", "crab", ""), (3, "cart_locked", "lobster", "Enabled:0b,"), (6, "cart_full", "crab", f"Items:[{dirt}],")):
+        cmd(f"setblock {x} -50 78 minecraft:rail")
+        cmd(f'summon minecraft:hopper_minecart {x}.5 -49.9375 78.5 {{{data}Tags:["{tag}"]}}')
+        cmd(f"setblock {x} -49 78 crustaceans:crab_pot[contents={contents}]")
+    lanes = (68, 70, 72, 74)
+    for z in lanes:
+        cmd(f"fill 0 -51 {z} 12 -51 {z} minecraft:redstone_block")
+        cmd(f"fill 0 -50 {z} 12 -50 {z} minecraft:powered_rail[shape=east_west,powered=true]")
+        cmd(f"setblock 8 -49 {z} crustaceans:crab_pot[contents=lobster]")
+        cmd(f'summon minecraft:hopper_minecart 0.5 -49.9375 {z}.5 {{Motion:[0.4d,0d,0d],Tags:["lane{z}"]}}')
 
     # Comparators (1.6.0): 0 for an empty pot, 1 for bait, 15 for a catch.
     comparators = {"empty": 0, "bait": 1, "crab": 15, "lobster": 15}
@@ -552,6 +589,33 @@ def farm():
     check("a pot over a locked hopper keeps its catch", (pot, bottom) == ("lobster", {}), f"{pot}, {bottom}")
     pot, bottom = pot_holds(20), holds(20, -60)
     check("a hopper put under a pot with a catch gets it", pot == "empty" and 1 <= bottom.get("lobster", 0) <= 2, f"{pot}, {bottom}")
+    # The fish of other mods, and the minecarts.
+    top, pot = holds(64, -58), pot_holds(64)
+    check("a fish from another mod is bait", (top, pot) == ({"beef": 2}, "bait"), f"{top}, {pot}")
+    for x, id_ in ((68, "crab"), (72, "pufferfish")):
+        top, pot = holds(x, -58), pot_holds(x)
+        check(f"{id_} is no bait", (top, pot) == ({id_: 3}, "empty"), f"{top}, {pot}")
+    if not modern_items:
+        got = [holds(x, -60, 54) for x in (0, 3)]
+        check("crab and cooked lobster count as fish for other mods", ["diamond" in got[0], "emerald" in got[1]] == [True, True], got)
+
+    def cart_holds(tag):
+        return stacks(cmd(f"data get entity @e[tag={tag},limit=1] Items"))
+
+    pot, cart = pot_holds(0, -49, 78), cart_holds("cart_open")
+    check("a minecart with hopper under a pot gets the catch", pot == "empty" and 1 <= cart.get("crab", 0) <= 2, f"{pot}, {cart}")
+    pot, cart = pot_holds(3, -49, 78), cart_holds("cart_locked")
+    check("a pot over a locked minecart with hopper keeps its catch", (pot, cart) == ("lobster", {}), f"{pot}, {cart}")
+    pot, cart = pot_holds(6, -49, 78), cart_holds("cart_full")
+    check("a pot over a full minecart with hopper keeps its catch", (pot, cart) == ("crab", {"dirt": 320}), f"{pot}, {cart}")
+    cmd("data merge entity @e[tag=cart_locked,limit=1] {Enabled:1b}")
+    time.sleep(1)
+    pot, cart = pot_holds(3, -49, 78), cart_holds("cart_locked")
+    check("the minecart gets the catch once it is unlocked", pot == "empty" and 1 <= cart.get("lobster", 0) <= 2, f"{pot}, {cart}")
+    got = {z: (pot_holds(8, -49, z), cart_holds(f"lane{z}"), position(f"@e[tag=lane{z},limit=1]")) for z in lanes}
+    check("minecarts with hoppers that pass a pot at full speed get the catch",
+          all(pot == "empty" and 1 <= cart.get("lobster", 0) <= 2 and pos and pos[0] > 9 for pot, cart, pos in got.values()), got)
+
     # New bait after a catch the hopper had no room for: a catch takes at least 1.5 seconds again.
     cmd("setblock 12 -59 10 crustaceans:crab_pot[contents=bait,waterlogged=true]")
     time.sleep(0.8)
@@ -652,6 +716,21 @@ def farm():
         check("Impaling works on crabs and lobsters, not on a cow", left == targets, left)
     else:
         info("Impaling", "goes by the mob type on 1.20.1, which is arthropod for crabs and lobsters")
+
+    # A data pack with a list of its own for bait, without cod: then the fish of other mods is no bait either.
+    tags = os.path.join("world", "datapacks", "other_bait", "data", "crustaceans", "tags", "item" if modern_items else "items")
+    os.makedirs(tags)
+    shutil.copy(os.path.join("world", "datapacks", "other_mods", "pack.mcmeta"), os.path.join("world", "datapacks", "other_bait"))
+    with open(os.path.join(tags, "crab_pot_bait.json"), "w", encoding="utf-8") as f:
+        f.write('{"replace": true, "values": ["minecraft:wheat"]}')
+    cmd("reload")
+    time.sleep(8)
+    for x, id_ in ((64, "minecraft:beef"), (68, "minecraft:wheat")):
+        cmd(f"setblock {x} -59 10 minecraft:air")
+        bait_hopper(x, id_)
+    time.sleep(1.5)
+    got = {id_: (holds(x, -58), pot_holds(x)) for x, id_ in ((64, "beef"), (68, "wheat"))}
+    check("a data pack that replaces the bait keeps the fish of other mods out", got == {"beef": ({"beef": 3}, "empty"), "wheat": ({"wheat": 2}, "bait")}, got)
 
 
 def pinch():

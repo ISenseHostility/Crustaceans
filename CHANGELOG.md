@@ -3,6 +3,39 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
+## 1.6.4
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.3 with Fabric Loader 0.20.1, NeoForge 26.3.0.119 and Forge 66.1.12; 26.2 with Fabric Loader
+0.20.1 and NeoForge 26.2.0.95; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7;
+1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with Fabric Loader 0.17.3
+and Forge 47.4.29.
+
+### Fixes
+
+- On 1.20.1, other mods didn't see that crab and lobster are fish. They are now in the tags that Farmer's
+  Delight and others cook with: `forge:raw_fishes`, `forge:cooked_fishes`, and `raw_fish`, `raw_fishes`,
+  `cooked_fish` and `cooked_fishes` in `c:foods`. On 1.21.1 and later, raw crab and lobster are now also in
+  `c:foods/safe_raw_fish`.
+
+### Changes
+
+- Minecarts with hoppers empty crab pots. Lay rails right under your pots, and a minecart with hopper that stands
+  there or passes by, also at full speed, gets the whole catch. While the minecart is full or locked by an
+  activator rail, the pot keeps the catch.
+- Raw fish from other mods baits crab pots, by hand or with a hopper, if the mod puts it in the shared tag for raw
+  fish, `c:foods/raw_fish` (on 1.20.1 also `c:foods/raw_fishes` and `forge:raw_fishes`).
+
+### Good to know
+
+- Raw crab, raw lobster and pufferfish are still no bait.
+- A pot that already held a catch above a rail before you updated starts to look for minecarts when you place the
+  rail again, or with its next catch.
+- For data packs: what you put in `crustaceans:crab_pot_bait` is always bait. Fish from other mods is bait as long as
+  cod is in that tag. To keep some or all of it out, add it to the new tag `crustaceans:not_crab_pot_bait`.
+
 ## 1.6.3
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.

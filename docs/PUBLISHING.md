@@ -73,7 +73,7 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.3.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.4.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
@@ -83,8 +83,9 @@ tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
   prints a PASS or FAIL line for each.
 - `farm` sets crab pots to catch something every 3 seconds or so and checks what they hold in a plains
   and an ocean biome, dry and without bait, and what they drop when broken. Hoppers bait and empty some
-  of them, and comparators read them. A data pack puts deserts in the loaders' ocean tag, and a pot there
-  has to catch a lobster. It also breeds lobsters, puts a baby in a bucket, checks that lobsters don't
+  of them, minecarts with hoppers empty others, standing still and at full speed, and comparators read them.
+  A data pack puts deserts in the loaders' ocean tag, and a pot there has to catch a lobster. It also puts beef
+  in the shared tag for raw fish, which makes it bait. It also breeds lobsters, puts a baby in a bucket, checks that lobsters don't
   drown, stay in a pond and walk back into it, aren't stung by pufferfish (not on 1.20.1), aren't
   picked up by boats and aren't hurt by magma under water, that Impaling works on them (not on 1.20.1), that crabs don't break the turtle eggs they walk on,
   lets baby crabs grow up for their claws and plays a jukebox to crabs. Baiting and

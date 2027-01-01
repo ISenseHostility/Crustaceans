@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,13 +20,16 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -45,12 +49,14 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -59,8 +65,8 @@ import java.util.List;
  * the pot is part of the block state, so it needs no block entity, and what a catch gives comes from a
  * loot table.
  *
- * <p>Hoppers work a pot too: one that points into it baits it, and one underneath gets the catch. A
- * comparator reads whether a pot is empty (0), baited (1) or holds a catch (15).
+ * <p>Hoppers work a pot too: one that points into it baits it, and one underneath gets the catch, as does
+ * a minecart with hopper that comes by there. A comparator reads whether a pot is empty (0), baited (1) or holds a catch (15).
  */
 public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, WorldlyContainerHolder {
 
@@ -69,6 +75,8 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
 
     /** How often a pot with a catch tries the hopper underneath, in ticks: as often as hoppers move things. */
     private static final int HOPPER_DELAY = 8;
+    /** The same with a rail underneath. A minecart at full speed passes a block in 2.5 ticks. */
+    private static final int RAIL_DELAY = 2;
 
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 10.0, 15.0);
 
@@ -121,8 +129,11 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
         }
         if (isFishing(state)) {
             level.scheduleTick(pos, this, catchDelay(level.getRandom()));
-        } else if (state.getValue(CONTENTS).isCatch() && level.getBlockState(pos.below()).getBlock() instanceof HopperBlock) {
-            level.scheduleTick(pos, this, HOPPER_DELAY);
+        } else if (state.getValue(CONTENTS).isCatch()) {
+            int delay = emptyDelay(level.getBlockState(pos.below()));
+            if (delay > 0) {
+                level.scheduleTick(pos, this, delay);
+            }
         }
     }
 
@@ -136,11 +147,25 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
         if (isFishing(state)) {
             ticks.scheduleTick(pos, this, catchDelay(random));
         }
-        // For a hopper that is put under a pot with a catch.
-        if (state.getValue(CONTENTS).isCatch() && direction == Direction.DOWN && neighborState.getBlock() instanceof HopperBlock) {
-            ticks.scheduleTick(pos, this, HOPPER_DELAY);
+        // For a hopper or a rail that is put under a pot with a catch.
+        if (state.getValue(CONTENTS).isCatch() && direction == Direction.DOWN && emptyDelay(neighborState) > 0) {
+            ticks.scheduleTick(pos, this, emptyDelay(neighborState));
         }
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+    }
+
+    /** How often a pot with a catch tries to empty itself into what is underneath, in ticks, or 0 if nothing there can take it. */
+    private static int emptyDelay(BlockState below) {
+        return below.getBlock() instanceof HopperBlock ? HOPPER_DELAY : below.getBlock() instanceof BaseRailBlock ? RAIL_DELAY : 0;
+    }
+
+    /**
+     * Whether a pot takes this as bait: what crustaceans:crab_pot_bait lists, and as long as cod is in there,
+     * the raw fish of other mods too. Their tags for that also have crab and lobster in them, which are not bait.
+     */
+    private static boolean isBait(ItemStack stack) {
+        return stack.is(ModTags.CRAB_POT_BAIT)
+                || (stack.is(ModTags.CRAB_POT_BAIT_FISH) && !stack.is(ModTags.NOT_CRAB_POT_BAIT) && new ItemStack(Items.COD).is(ModTags.CRAB_POT_BAIT));
     }
 
     /** Between half and one and a half times the configured wait, in ticks. */
@@ -165,7 +190,7 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         CrabPotContents contents = state.getValue(CONTENTS);
-        if (contents.isCatch() || !stack.is(ModTags.CRAB_POT_BAIT)) {
+        if (contents.isCatch() || !isBait(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (contents == CrabPotContents.BAIT) {
@@ -214,15 +239,17 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
     }
 
     /**
-     * Puts the catch in the hopper underneath, if there is one. A catch is one block state and can't be
-     * taken out item by item, so it goes in whole: while the hopper is locked or too full, the pot keeps
-     * the catch and tries again.
+     * Puts the catch in the hopper or the minecart with hopper underneath, if there is one. A catch is one
+     * block state and can't be taken out item by item, so it goes in whole: while the hopper is locked or too
+     * full, or there is only a rail, the pot keeps the catch and tries again.
      */
     private void emptyIntoHopper(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!(level.getBlockEntity(pos.below()) instanceof HopperBlockEntity hopper)) {
+        BlockPos below = pos.below();
+        int delay = emptyDelay(level.getBlockState(below));
+        if (delay == 0) {
             return;
         }
-        if (level.getBlockState(pos.below()).getValue(HopperBlock.ENABLED)) {
+        for (Container hopper : openHoppers(level, below)) {
             List<ItemStack> loot = rollCatch(level, pos, state, null);
             if (fits(loot, hopper)) {
                 setContents(level, pos, state, CrabPotContents.EMPTY, null, ModSounds.CRAB_POT_COLLECT);
@@ -232,11 +259,20 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
                 return;
             }
         }
-        level.scheduleTick(pos, this, HOPPER_DELAY);
+        level.scheduleTick(pos, this, delay);
+    }
+
+    /** The hopper at a spot, or the minecarts with hoppers there, without those that redstone has locked. */
+    private static List<Container> openHoppers(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
+            return level.getBlockState(pos).getValue(HopperBlock.ENABLED) ? List.of(hopper) : List.of();
+        }
+        return new ArrayList<>(level.getEntitiesOfClass(MinecartHopper.class, new AABB(pos),
+                cart -> cart.isAlive() && cart.isEnabled() && cart.blockPosition().equals(pos)));
     }
 
     /** Whether the hopper has room for all of the loot, tried out on a copy of what it holds. */
-    private static boolean fits(List<ItemStack> loot, HopperBlockEntity hopper) {
+    private static boolean fits(List<ItemStack> loot, Container hopper) {
         SimpleContainer copy = new SimpleContainer(hopper.getContainerSize());
         for (int slot = 0; slot < copy.getContainerSize(); slot++) {
             copy.setItem(slot, hopper.getItem(slot).copy());
@@ -312,7 +348,7 @@ public class CrabPotBlock extends Block implements SimpleWaterloggedBlock, World
 
         @Override
         public boolean canPlaceItem(int slot, ItemStack stack) {
-            return open && stack.is(ModTags.CRAB_POT_BAIT);
+            return open && isBait(stack);
         }
 
         @Override

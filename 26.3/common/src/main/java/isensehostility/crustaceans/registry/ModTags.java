@@ -20,6 +20,10 @@ public final class ModTags {
 
     /** Items that go into a crab pot as bait. */
     public static final TagKey<Item> CRAB_POT_BAIT = TagKey.create(Registries.ITEM, Crustaceans.id("crab_pot_bait"));
+    /** The raw fish of other mods: bait as well, wherever cod is. */
+    public static final TagKey<Item> CRAB_POT_BAIT_FISH = TagKey.create(Registries.ITEM, Crustaceans.id("crab_pot_bait_fish"));
+    /** What in {@link #CRAB_POT_BAIT_FISH} is no bait after all. {@link #CRAB_POT_BAIT} goes before this. */
+    public static final TagKey<Item> NOT_CRAB_POT_BAIT = TagKey.create(Registries.ITEM, Crustaceans.id("not_crab_pot_bait"));
 
     /** The ground crabs like to walk on (sand), which keeps them on the beach. */
     public static final TagKey<Block> CRAB_PREFERRED_GROUND = TagKey.create(Registries.BLOCK, Crustaceans.id("crab_preferred_ground"));

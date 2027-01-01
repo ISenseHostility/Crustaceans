@@ -21,8 +21,8 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.6.3 keeps lobsters out of boats and makes Impaling work on crabs and lobsters, on **Minecraft
-1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
+Version 1.6.4 lets minecarts with hoppers empty crab pots and takes fish from other mods as bait, on
+**Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
 <img src="docs/images/header-features.gif" alt="Features" width="100%">
@@ -35,7 +35,8 @@ See the [changelog](CHANGELOG.md).
 - **Breeding.** Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one
   of them. A baby crab drops a claw when it grows up.
 - **Crab pots.** Bait one with fish or rotten flesh, put it under water and come back later: it
-  catches lobsters in the ocean and crabs anywhere else. Hoppers can do the work for you.
+  catches lobsters in the ocean and crabs anywhere else. Hoppers, also those in minecarts, can do the work
+  for you.
 - **Dancing.** Crabs dance to a jukebox, and don't pinch while they do.
 - **Food.** Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then
   make crab cakes or a lobster stew.
@@ -78,7 +79,8 @@ Looting raises the claw chance by 1% per level.
 | <img src="docs/images/items/lobster_bucket.png" width="32" alt=""> | **Lobster Bucket** | Use a water bucket on a lobster | Release the lobster somewhere else |
 
 A crab pot is made of four sticks in the corners, four string between them and an iron ingot in the
-middle. Right-click it with cod, salmon, tropical fish or rotten flesh to bait it. Once it is baited
+middle. Right-click it with cod, salmon, tropical fish or rotten flesh to bait it, or with the raw fish of
+another mod (1.6.4 and later). Once it is baited
 and under water it catches something in about 5 minutes: a lobster in the ocean, a crab anywhere
 else. Right-click it again for one or two raw crabs or lobsters, and a claw one time in ten. Each
 catch uses up the bait.
@@ -86,7 +88,8 @@ catch uses up the bait.
 Hoppers work crab pots too: a hopper that points into a pot, from above or from the side, puts in one
 bait at a time, and a hopper underneath gets the whole catch. While that hopper is full or locked by
 redstone, the pot keeps the catch. A comparator reads 0 from an empty pot, 1 from a baited one and 15
-from one with a catch. (1.6.0 and later.)
+from one with a catch. (1.6.0 and later.) A minecart with hopper that stands or passes right under a pot gets
+the catch as well (1.6.4 and later).
 
 Both dishes are shapeless recipes, in any slots of the crafting grid.
 
@@ -150,13 +153,18 @@ that spawn from then on. To change *where* they spawn, override the biome tags
 | `crustaceans:crab_food` (items) | seagrass | Items crabs follow and breed on. |
 | `crustaceans:lobster_food` (items) | seagrass | Items lobsters follow and, since 1.5.0, breed on. |
 | `crustaceans:crab_pot_bait` (items) | cod, salmon, tropical fish, rotten flesh | Bait for crab pots. (1.5.0 and later.) |
+| `crustaceans:crab_pot_bait_fish` (items) | `c:foods/raw_fish`; on 1.20.1 also `c:foods/raw_fishes` and `forge:raw_fishes` | The raw fish of other mods, which is bait as well as long as cod is in the tag above. (1.6.4 and later.) |
+| `crustaceans:not_crab_pot_bait` (items) | raw crab, raw lobster, pufferfish | What in the previous tag is no bait after all. (1.6.4 and later.) |
 | `crustaceans:crab_preferred_ground` (blocks) | `#minecraft:sand` | Ground crabs wander towards, which keeps them on the beach. |
 | `crustaceans:crabs_spawnable_on` (blocks) | `#crustaceans:crab_preferred_ground` | Ground crabs spawn on, in the biomes above. Before 1.4.0 this was always sand. |
 
 Raw crab and lobster are also in `c:foods/raw_fish`, the cooked ones in `c:foods/cooked_fish`, and the
 buckets in `c:buckets/entity_water`, for other mods that use these tags (on Fabric for 1.20.1:
-`c:foods` and `c:entity_water_buckets`). The sounds are listed in `assets/crustaceans/sounds.json`,
-which a resource pack can replace.
+`c:foods` and `c:entity_water_buckets`). Since 1.6.4 the raw ones are also in `c:foods/safe_raw_fish` (not
+on 1.20.1), and on 1.20.1 all four are in `forge:raw_fishes` and `forge:cooked_fishes`, and in `raw_fish`, `raw_fishes`,
+`cooked_fish` and `cooked_fishes` in `c:foods`, which Farmer's Delight and other mods cook with.
+
+The sounds are listed in `assets/crustaceans/sounds.json`, which a resource pack can replace.
 
 <img src="docs/images/header-installation.gif" alt="Installation" width="100%">
 
@@ -198,6 +206,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.gif" alt="Changelog" width="100%">
+
+**1.6.4**: minecarts with hoppers empty crab pots, raw fish from other mods is bait, and on 1.20.1 crab and lobster
+count as fish for other mods, such as Farmer's Delight.
 
 **1.6.3**: boats no longer pick up lobsters on 26.1 and later, Impaling works on crabs and lobsters (not on
 1.20.1), and comparators notice through a block that a crab pot is gone.

@@ -246,22 +246,32 @@ write(f"crustaceans/{block_tags}/crab_preferred_ground.json", {"values": ["#mine
 # Bait for crab pots. Not all of minecraft:fishes: that has crab and lobster in it.
 write(f"crustaceans/{item_tags}/crab_pot_bait.json", {"values": [
     "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:rotten_flesh"]})
+# The fish of other mods is bait as well, through the tags they share for raw fish. Those have crab and lobster
+# in them too, and vanilla's poisonous pufferfish: the second tag takes these out again.
+raw_fish_tags = ["#c:foods/raw_fish"] if modern else ["#forge:raw_fishes", "#c:foods/raw_fish", "#c:foods/raw_fishes"]
+write(f"crustaceans/{item_tags}/crab_pot_bait_fish.json", {"values": [optional(tag) for tag in raw_fish_tags]})
+write(f"crustaceans/{item_tags}/not_crab_pot_bait.json", {"values": ["crustaceans:crab", "crustaceans:lobster", "minecraft:pufferfish"]})
 # Crabs can spawn on the ground they prefer, so a data pack that adds mud there gets crabs on mud.
 write(f"crustaceans/{block_tags}/crabs_spawnable_on.json", {"values": ["#crustaceans:crab_preferred_ground"]})
 
 # The loaders' shared (c:) tags, so cooking and storage mods know what these items are: the meat
 # counts as fish, the buckets as buckets with a creature in water. 1.20.1 only has Fabric's older,
-# flat names; Forge for 1.20.1 has no such tags.
+# flat names; Forge for 1.20.1 has no such tags. For fish, the mods for 1.20.1 agreed on names of their own.
 raw, cooked = ["crustaceans:crab", "crustaceans:lobster"], ["crustaceans:cooked_crab", "crustaceans:cooked_lobster"]
 buckets = ["crustaceans:crab_bucket", "crustaceans:lobster_bucket"]
 if modern:
     write(f"c/{item_tags}/foods/raw_fish.json", {"replace": False, "values": raw})
     write(f"c/{item_tags}/foods/cooked_fish.json", {"replace": False, "values": cooked})
+    # Farmer's Delight cooks with this one. Its Fabric port doesn't fill it from raw_fish, as it does on NeoForge.
+    write(f"c/{item_tags}/foods/safe_raw_fish.json", {"replace": False, "values": raw})
     write(f"c/{item_tags}/foods/soup.json", {"replace": False, "values": ["crustaceans:lobster_stew"]})
     write(f"c/{item_tags}/foods.json", {"replace": False, "values": ["crustaceans:crab_cakes"]})
     write(f"c/{item_tags}/buckets/entity_water.json", {"replace": False, "values": buckets})
 else:
     write(f"c/{item_tags}/foods.json", {"replace": False, "values": raw + cooked + ["crustaceans:crab_cakes", "crustaceans:lobster_stew"]})
+    for tag in ("forge/{}/{}_fishes", "c/{}/foods/{}_fish", "c/{}/foods/{}_fishes"):
+        write(tag.format(item_tags, "raw") + ".json", {"replace": False, "values": raw})
+        write(tag.format(item_tags, "cooked") + ".json", {"replace": False, "values": cooked})
     write(f"c/{item_tags}/entity_water_buckets.json", {"replace": False, "values": buckets})
 
 # Dolphins eat what vanilla counts as fish, and so do nautiluses on 26.x. Cats and ocelots eat raw fish;

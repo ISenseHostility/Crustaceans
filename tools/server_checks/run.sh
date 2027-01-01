@@ -6,7 +6,7 @@
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.3.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.4.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
@@ -72,10 +72,21 @@ if [ "$mode" = farm ]; then
   # A data pack that makes deserts an ocean as a biome mod would: in the loaders' shared ocean tag
   # (c:is_ocean, or Fabric's older c:ocean on 1.20.1).
   case $mc in 1.20.1) ocean=ocean;; *) ocean=is_ocean;; esac
-  pack=world/datapacks/other_ocean
+  pack=world/datapacks/other_mods
   mkdir -p $pack/data/c/tags/worldgen/biome
-  echo '{"pack": {"description": "Deserts count as oceans", "pack_format": 15, "supported_formats": [15, 9999], "min_format": 15, "max_format": 9999}}' > $pack/pack.mcmeta
+  echo '{"pack": {"description": "Deserts count as oceans and beef as fish", "pack_format": 15, "supported_formats": [15, 9999], "min_format": 15, "max_format": 9999}}' > $pack/pack.mcmeta
   echo '{"values": ["minecraft:desert"]}' > $pack/data/c/tags/worldgen/biome/$ocean.json
+  # It also adds a raw fish, to the tag that fish mods use. On 1.20.1 two recipes show whether crab and
+  # lobster are in such tags: other versions have a command for that.
+  if [ "$mc" = 1.20.1 ]; then
+    mkdir -p $pack/data/forge/tags/items $pack/data/checks/recipes
+    echo '{"values": ["minecraft:beef"]}' > $pack/data/forge/tags/items/raw_fishes.json
+    echo '{"type": "minecraft:blasting", "ingredient": {"tag": "forge:raw_fishes"}, "result": "minecraft:diamond", "cookingtime": 20}' > $pack/data/checks/recipes/raw.json
+    echo '{"type": "minecraft:blasting", "ingredient": {"tag": "c:foods/cooked_fishes"}, "result": "minecraft:emerald", "cookingtime": 20}' > $pack/data/checks/recipes/cooked.json
+  else
+    mkdir -p $pack/data/c/tags/item/foods
+    echo '{"values": ["minecraft:beef"]}' > $pack/data/c/tags/item/foods/raw_fish.json
+  fi
 fi
 if [ "$mode" = rocky ]; then
   # A data pack that lets crabs live on stony shores: the biome, and the rock there as their ground.

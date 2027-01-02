@@ -13,12 +13,12 @@ farm:   crab pots (what they catch where, what a catch gives, what breaking one 
         other mods as bait), lobsters
         breeding, staying alive under water and on the magma there, staying in the sea and getting back to
         it, keeping out of trouble with pufferfish and boats and keeping their age in a bucket, crabs that
-        leave turtle eggs whole, tridents with Impaling (not on 1.20.1), claws from baby crabs that grow up,
-        and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
+        leave turtle eggs whole, tridents with Impaling (not on 1.20.1), claws from baby crabs that grow up (and none
+        from lobsters, with that option off), and crabs dancing near a jukebox. run.sh makes the pots catch every 3 seconds, and adds a data
         pack that makes deserts count as an ocean from another mod, and beef as a fish.
 pinch:  who gets pinched, with pinchOtherMobs on (run.sh writes that config): crabs pinch a mob in
         them unless they are pets, babies or dancing, and lobsters pinch back a mob that hits them from close by.
-        No claws from growing crabs, with that option off.
+        Animals that get pinched flee. No claws from growing crabs, with that option off, but one from a growing lobster.
         Also that the mod filled in the options the config file lacked, without touching the rest.
 wander: where 20 crabs placed between a strip of sand, a strip of grass and a pool end up, minute by
         minute. WANDER_START=inside starts them on the sand and in the water instead of on the grass.
@@ -337,7 +337,8 @@ def flat():
 
 
 def farm():
-    """What 1.5.0 to 1.6.4 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds."""
+    """What 1.5.0 to 1.7.0 added. The config from run.sh has the pots catch something every 1.5 to 4.5 seconds,
+    and growing lobsters keep their claws."""
     cmd("forceload add -16 -16 80 80")
     cmd("forceload add 96 0 143 47")
     time.sleep(3)
@@ -493,6 +494,8 @@ def farm():
     # A baby crab one second from growing up, and one that has a long way to go.
     cmd('summon crustaceans:crab 60 -60 4 {NoAI:1b,Age:-20,Tags:["teen"]}')
     cmd('summon crustaceans:crab 68 -60 4 {NoAI:1b,Age:-24000,Tags:["baby"]}')
+    # And a baby lobster one second from growing up, with growingLobstersDropClaws (1.7.0) off.
+    cmd('summon crustaceans:lobster 76 -60 4 {NoAI:1b,Age:-20,PersistenceRequired:1b,Tags:["teen_lobster"]}')
 
     # Crabs around a jukebox, and others too far away to hear it.
     for x, tag in ((10.5, "near"), (60.5, "far")):
@@ -673,6 +676,8 @@ def farm():
     check("a baby crab that grew up left one claw", age is not None and age >= 0 and claws == 1, f"age {age}, claws {claws}")
     claws = items_near(68, -60, 4, "crustaceans:claw")
     check("a baby crab that is still a baby left none", claws == 0, claws)
+    age, claws = number(cmd("data get entity @e[tag=teen_lobster,limit=1] Age")), items_near(76, -60, 4, "crustaceans:claw")
+    check("no claw from a growing lobster with that option off", age is not None and age >= 0 and claws == 0, f"age {age}, claws {claws}")
 
     # The lobsters. The one from the bucket may have walked over to the pool.
     babies = "@e[type=crustaceans:lobster,tag=!parent,tag=!diver,tag=!released,x=4.5,y=-60,z=24.5,distance=..8]"
@@ -793,9 +798,17 @@ def pinch():
 
     # With growingCrabsDropClaws off (1.5.0), a crab that grows up drops nothing.
     cmd('summon crustaceans:crab 30 -60 4 {NoAI:1b,Age:-20,Tags:["teen"]}')
+    # A lobster that grows up does (1.7.0): its own option is not in the file yet, and is on by default. One
+    # that stays a baby doesn't.
+    cmd('summon crustaceans:lobster 38 -60 4 {NoAI:1b,Age:-20,PersistenceRequired:1b,Tags:["teen_lobster"]}')
+    cmd('summon crustaceans:lobster 46 -60 4 {NoAI:1b,Age:-24000,PersistenceRequired:1b,Tags:["baby_lobster"]}')
     time.sleep(3)
     age, claws = number(cmd("data get entity @e[tag=teen,limit=1] Age")), items_near(30, -60, 4, "crustaceans:claw")
     check("no claw from a growing crab with that option off", age is not None and age >= 0 and claws == 0, f"age {age}, claws {claws}")
+    age, claws = number(cmd("data get entity @e[tag=teen_lobster,limit=1] Age")), items_near(38, -60, 4, "crustaceans:claw")
+    check("a baby lobster that grew up left one claw", age is not None and age >= 0 and claws == 1, f"age {age}, claws {claws}")
+    age, claws = number(cmd("data get entity @e[tag=baby_lobster,limit=1] Age")), items_near(46, -60, 4, "crustaceans:claw")
+    check("a baby lobster that is still a baby left none", age is not None and age < 0 and claws == 0, f"age {age}, claws {claws}")
 
     # A crab in a pen with a cow doesn't pinch it while it dances (1.6.2), and does once the music stops.
     cmd("fill 22 -60 39 24 -59 41 minecraft:glass")
@@ -813,11 +826,35 @@ def pinch():
     h = health("c9")
     check("it pinches again when the music stops", h is None or h < 10, h)
 
+    # Animals flee from a pinch (1.7.0 on 1.21.1 and later). The pinch itself pushes a cow away, so move the crabs
+    # away after it (alive: on 1.20.1 a mob calms down when its attacker is dead) and add up how far each cow walks
+    # from then on. A scared one runs to one random spot after another; one that isn't stays where it is, but may
+    # stroll off now and then, so six of eight have to run.
+    starts = [(-12.5 + 8 * i, -9.5) for i in range(8)]
+    for x, z in starts:
+        cmd(f'summon crustaceans:crab {x} -60 {z} {{NoAI:1b,Tags:["pincher"]}}')
+    for i, (x, z) in enumerate(starts):
+        cmd(f'summon minecraft:cow {x} -60 {z} {{Tags:["pinched{i}"]}}')
+    time.sleep(0.3)
+    cmd("tp @e[tag=pincher] 0 -40 -9")
+    time.sleep(0.3)
+    walked, last = [0.0] * 8, [None] * 8
+    for _ in range(8):
+        for i in range(8):
+            pos = position(f"@e[tag=pinched{i},limit=1]")
+            if pos and last[i]:
+                walked[i] += ((pos[0] - last[i][0]) ** 2 + (pos[2] - last[i][2]) ** 2) ** 0.5
+            last[i] = pos
+        time.sleep(0.2)
+    left = [health(f"pinched{i}") for i in range(8)]
+    check("cows flee from a pinch", sum(d >= 2 for d in walked) >= 6 and all(h is not None and h < 10 for h in left),
+          f"walked {[round(d, 1) for d in walked]}, health {left}")
+
     # The config file from before the start only had pinchOtherMobs and the claws, and got the other options.
     names = [n for n in ("crustaceans-local.toml", "crustaceans-common.toml") if os.path.exists(os.path.join("config", n))]
     texts = {n: open(os.path.join("config", n), encoding="utf-8").read() for n in names}
     full = [n for n, text in texts.items() if re.search(r"pinchOtherMobs\s*=\s*true", text)
-            and all(re.search(rf"^\s*{option}\s*=", text, re.MULTILINE) for option in ("lobstersPinchBack", "crabWeight", "blueLobsterChance", "minutesPerCatch"))
+            and all(re.search(rf"^\s*{option}\s*=", text, re.MULTILINE) for option in ("lobstersPinchBack", "crabWeight", "blueLobsterChance", "growingLobstersDropClaws", "minutesPerCatch"))
             and re.search(r"growingCrabsDropClaws\s*=\s*false", text)]
     check("the config file has the missing options and keeps the settings it had", bool(full), names)
     if os.path.exists("fabric-server-launch.jar"):

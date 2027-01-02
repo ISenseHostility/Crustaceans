@@ -6,7 +6,7 @@
 # for example, from the repository root after building 26.4:
 #
 #   tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.4.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
+#       26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.7.0.jar ~/Downloads/balm-neoforge-26.4-26.4.0.3.jar
 #
 # Give the Crustaceans jar and what it needs (Balm, and Fabric API on Fabric). The server runs in
 # build/server-checks/<loader>-<minecraft>-<loader version> (or $WORK), which keeps the downloaded
@@ -67,8 +67,9 @@ if [ "$mode" = pinch ]; then
   printf '[pinching]\n# a note of my own\npinchOtherMobs = true\n\n[growing]\ngrowingCrabsDropClaws = false\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
 fi
 if [ "$mode" = farm ]; then
-  # Crab pots that catch something every 3 seconds or so, for the checks to wait for.
-  printf '[crabPot]\nminutesPerCatch = 0.05\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
+  # Crab pots that catch something every 3 seconds or so, for the checks to wait for, and lobsters that keep
+  # their claws when they grow up.
+  printf '[crabPot]\nminutesPerCatch = 0.05\n\n[growing]\ngrowingLobstersDropClaws = false\n' | tee config/crustaceans-common.toml > config/crustaceans-local.toml
   # A data pack that makes deserts an ocean as a biome mod would: in the loaders' shared ocean tag
   # (c:is_ocean, or Fabric's older c:ocean on 1.20.1).
   case $mc in 1.20.1) ocean=ocean;; *) ocean=is_ocean;; esac

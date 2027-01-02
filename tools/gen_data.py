@@ -56,6 +56,9 @@ write("crustaceans/damage_type/pinch.json", {"exhaustion": 0.1, "message_id": "c
 
 # Every pinch, from a crab or from a lobster hitting back. Advancements match the damage through this tag.
 write("crustaceans/tags/damage_type/is_pinch.json", {"values": ["crustaceans:pinch"]})
+if modern:
+    # Animals only flee from the damage in this tag. (On 1.20.1 they flee from whatever hurts them.)
+    write("minecraft/tags/damage_type/panic_causes.json", {"replace": False, "values": ["#crustaceans:is_pinch"]})
 
 
 def husbandry_advancement(name, parent, icon, criteria, frame="task"):

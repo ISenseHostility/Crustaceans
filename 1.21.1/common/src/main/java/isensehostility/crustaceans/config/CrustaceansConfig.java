@@ -19,7 +19,7 @@ public class CrustaceansConfig {
     @Comment("Natural spawning. Biomes are set by the crustaceans:spawns_crabs and crustaceans:spawns_lobsters biome tags. Changes apply after a world restart.")
     public Spawning spawning = new Spawning();
 
-    @Comment("Baby crabs growing up.")
+    @Comment("Baby crabs and lobsters growing up.")
     public Growing growing = new Growing();
 
     @Comment("How crab pots catch.")
@@ -97,6 +97,9 @@ public class CrustaceansConfig {
     public static class Growing {
         @Comment("If true, a baby crab drops a claw when it grows up.")
         public boolean growingCrabsDropClaws = true;
+
+        @Comment("If true, a baby lobster drops a claw when it grows up.")
+        public boolean growingLobstersDropClaws = true;
     }
 
     public static class CrabPot {

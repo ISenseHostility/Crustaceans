@@ -17,7 +17,7 @@
 
 <p><strong>Crustaceans</strong> brings two critters to Minecraft's coasts. Crabs scuttle across the beaches and lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or brew their claws into Potions of Water Breathing. Just watch your step around the crabs.</p>
 
-<p>Version 1.6.4 lets minecarts with hoppers empty crab pots and takes fish from other mods as bait, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Version 1.7.0 has baby lobsters drop a claw when they grow up, and animals flee from a pinch, on <strong>Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4</strong> with <strong>Fabric, Forge and NeoForge</strong>. See the <a href="https://github.com/ISenseHostility/Crustaceans/blob/master/CHANGELOG.md">changelog</a>.</p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-features.gif" alt="Features" width="800"></p>
 
@@ -25,7 +25,7 @@
 <li><strong>Crabs</strong> on every beach, in red, orange and yellow.</li>
 <li><strong>Lobsters</strong> on the ocean floor, in red and brown, and once in a while a blue one.</li>
 <li><strong>Buckets.</strong> Catch either one with a water bucket and let it go wherever you like. It keeps its colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby, for good if it got a golden dandelion (26.1 and later).</li>
-<li><strong>Breeding.</strong> Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one of them. A baby crab drops a claw when it grows up.</li>
+<li><strong>Breeding.</strong> Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one of them. The baby drops a claw when it grows up.</li>
 <li><strong>Crab pots.</strong> Bait one with fish or rotten flesh, put it under water and come back later: it catches lobsters in the ocean and crabs anywhere else. Hoppers, also those in minecarts, can do the work for you.</li>
 <li><strong>Dancing.</strong> Crabs dance to a jukebox, and don't pinch while they do.</li>
 <li><strong>Food.</strong> Raw and cooked crab and lobster. Cook them in a furnace, smoker or on a campfire, then make crab cakes or a lobster stew.</li>
@@ -67,7 +67,7 @@
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/cooked_lobster.png" alt="" width="32"></td><td><strong>Cooked Lobster</strong></td><td>Cook a lobster</td><td>Food: 6 hunger, good saturation</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_cakes.png" alt="" width="32"></td><td><strong>Crab Cakes</strong></td><td>Craft a cooked crab, bread and an egg</td><td>Food: 9 hunger, good saturation</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_stew.png" alt="" width="32"></td><td><strong>Lobster Stew</strong></td><td>Craft a cooked lobster, a carrot, a baked potato and a bowl</td><td>Food: 10 hunger, good saturation. Leaves the bowl.</td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" alt="" width="32"></td><td><strong>Claw</strong></td><td>From baby crabs that grow up. Rare drop from crabs and lobsters, and rare catch in a crab pot.</td><td>Brewing</td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/claw.png" alt="" width="32"></td><td><strong>Claw</strong></td><td>From baby crabs and lobsters that grow up. Rare drop from crabs and lobsters, and rare catch in a crab pot.</td><td>Brewing</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_pot.png" alt="" width="32"></td><td><strong>Crab Pot</strong></td><td>Craft sticks, string and an iron ingot</td><td>Catches crabs and lobsters</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/crab_bucket.png" alt="" width="32"></td><td><strong>Crab Bucket</strong></td><td>Use a water bucket on a crab</td><td>Release the crab somewhere else</td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/items/lobster_bucket.png" alt="" width="32"></td><td><strong>Lobster Bucket</strong></td><td>Use a water bucket on a lobster</td><td>Release the lobster somewhere else</td></tr>
@@ -105,7 +105,7 @@
 <tbody>
 <tr><td><code>pinching.damage</code></td><td><code>2.0</code></td><td>Damage of one pinch, in half-hearts. <code>0</code> turns pinching off.</td></tr>
 <tr><td><code>pinching.pinchInPeaceful</code></td><td><code>false</code></td><td>Crabs and lobsters also pinch on Peaceful.</td></tr>
-<tr><td><code>pinching.pinchOtherMobs</code></td><td><code>false</code></td><td>Crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not only players.</td></tr>
+<tr><td><code>pinching.pinchOtherMobs</code></td><td><code>false</code></td><td>Crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not only players. Animals flee from a pinch (on 1.21.1 and later since 1.7.0).</td></tr>
 <tr><td><code>pinching.petCrabsPinch</code></td><td><code>false</code></td><td>Crabs that were bred, have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; 1.2.0 and later on 26.2 and 26.3. Bred crabs count since 1.4.0.)</td></tr>
 <tr><td><code>pinching.sneakingAvoidsPinches</code></td><td><code>true</code></td><td>Sneaking players don't get pinched by crabs. (1.3.0 and later.)</td></tr>
 <tr><td><code>pinching.lobstersPinchBack</code></td><td><code>true</code></td><td>Lobsters pinch whoever hits them from 2 blocks away or closer, with the damage and the rules above. (1.3.0 and later.)</td></tr>
@@ -117,6 +117,7 @@
 <tr><td><code>spawning.lobsterMinGroupSize</code>, <code>lobsterMaxGroupSize</code></td><td><code>3</code>, <code>6</code></td><td>Lobster group size.</td></tr>
 <tr><td><code>spawning.blueLobsterChance</code></td><td><code>2.0</code></td><td>How many lobsters in 100 are blue. The others are red or brown. (1.4.0 and later.)</td></tr>
 <tr><td><code>growing.growingCrabsDropClaws</code></td><td><code>true</code></td><td>A baby crab drops a claw when it grows up. (1.5.0 and later.)</td></tr>
+<tr><td><code>growing.growingLobstersDropClaws</code></td><td><code>true</code></td><td>A baby lobster drops a claw when it grows up. (1.7.0 and later.)</td></tr>
 <tr><td><code>crabPot.minutesPerCatch</code></td><td><code>5.0</code></td><td>How many minutes a baited crab pot under water takes to catch something, on average. Each catch takes between half and one and a half times this long. (1.5.0 and later.)</td></tr>
 </tbody>
 </table>
@@ -188,6 +189,8 @@
 </p>
 
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/Crustaceans/master/docs/images/header-changelog.gif" alt="Changelog" width="800"></p>
+
+<p><strong>1.7.0</strong>: baby lobsters drop a claw when they grow up, as baby crabs do, and with <code>pinching.pinchOtherMobs</code> on, animals flee from a pinch instead of standing still (1.21.1 and later). One new config option.</p>
 
 <p><strong>1.6.4</strong>: minecarts with hoppers empty crab pots, raw fish from other mods is bait, and on 1.20.1 crab and lobster count as fish for other mods, such as Farmer's Delight.</p>
 

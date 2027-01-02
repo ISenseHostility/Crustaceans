@@ -51,6 +51,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -341,6 +342,16 @@ public class LobsterEntity extends Animal implements Bucketable {
         partner.setPersistenceRequired();
         if (baby != null) {
             baby.setPersistenceRequired();
+        }
+    }
+
+    /** Lobsters moult as they grow: a baby that grows up leaves a claw behind, as a baby crab does. */
+    @Override
+    protected void ageBoundaryReached() {
+        super.ageBoundaryReached();
+        if (!isBaby() && level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_DROPS)
+                && CrustaceansConfig.getActive().growing.growingLobstersDropClaws) {
+            spawnAtLocation(serverLevel, ModItems.CLAW.asItemLike());
         }
     }
 

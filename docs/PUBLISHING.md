@@ -73,7 +73,7 @@ To check a built jar the way players get it, on a real dedicated server, use
 
 ```bash
 tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
-    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.6.4.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
+    26.4/neoforge/build/libs/crustaceans-neoforge-26.4-1.7.0.jar path/to/balm-neoforge-26.4-26.4.0.3.jar
 ```
 
 - `flat` checks saved colours (names, and the numbers older versions saved), buckets released by a
@@ -88,13 +88,14 @@ tools/server_checks/run.sh neoforge 26.4 26.4.0.19-beta flat \
   in the shared tag for raw fish, which makes it bait. It also breeds lobsters, puts a baby in a bucket, checks that lobsters don't
   drown, stay in a pond and walk back into it, aren't stung by pufferfish (not on 1.20.1), aren't
   picked up by boats and aren't hurt by magma under water, that Impaling works on them (not on 1.20.1), that crabs don't break the turtle eggs they walk on,
-  lets baby crabs grow up for their claws and plays a jukebox to crabs. Baiting and
+  lets baby crabs grow up for their claws (and a baby lobster without one, with `growing.growingLobstersDropClaws` off) and plays a jukebox to crabs. Baiting and
   emptying a pot by hand, and the three advancements, need a real player: check those in a client.
 - `pinch` writes a config with `pinching.pinchOtherMobs = true` and lets cows stand in for players:
   a crab pinches a cow in it but a pet, baby or dancing crab does not, and a lobster pinches back a cow that
   hits it from close by but not from 4 blocks away. Sneaking needs a real player, so it is not
   checked here. The config it writes lacks the other options, like one from an older version, so
-  this also checks that they get added. It turns `growing.growingCrabsDropClaws` off and checks that too.
+  this also checks that they get added. It turns `growing.growingCrabsDropClaws` off and checks that too, and
+  that a baby lobster that grows up still drops a claw. Cows that move have to flee from a pinch.
 - `wander` puts 20 crabs between a strip of sand, a strip of grass and a pool, and counts where they
   are each minute. `WANDER_START=inside` starts them on the sand and in the water instead.
 - `beach` makes a normal world, loads the land around five beaches and counts the crabs (and

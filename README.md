@@ -21,7 +21,7 @@
 lobsters crawl along the ocean floor. Scoop them up in a bucket, cook them into a hearty meal, or
 brew their claws into Potions of Water Breathing. Just watch your step around the crabs.
 
-Version 1.6.4 lets minecarts with hoppers empty crab pots and takes fish from other mods as bait, on
+Version 1.7.0 has baby lobsters drop a claw when they grow up, and animals flee from a pinch, on
 **Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4** with **Fabric, Forge and NeoForge**.
 See the [changelog](CHANGELOG.md).
 
@@ -33,7 +33,7 @@ See the [changelog](CHANGELOG.md).
   colour: you can see it on the bucket, and the tooltip names it. A baby stays a baby, for good if it
   got a golden dandelion (26.1 and later).
 - **Breeding.** Feed two crabs or two lobsters seagrass and they have a baby, with the colour of one
-  of them. A baby crab drops a claw when it grows up.
+  of them. The baby drops a claw when it grows up.
 - **Crab pots.** Bait one with fish or rotten flesh, put it under water and come back later: it
   catches lobsters in the ocean and crabs anywhere else. Hoppers, also those in minecarts, can do the work
   for you.
@@ -73,7 +73,7 @@ Looting raises the claw chance by 1% per level.
 | <img src="docs/images/items/cooked_lobster.png" width="32" alt=""> | **Cooked Lobster** | Cook a lobster | Food: 6 hunger, good saturation |
 | <img src="docs/images/items/crab_cakes.png" width="32" alt=""> | **Crab Cakes** | Craft a cooked crab, bread and an egg | Food: 9 hunger, good saturation |
 | <img src="docs/images/items/lobster_stew.png" width="32" alt=""> | **Lobster Stew** | Craft a cooked lobster, a carrot, a baked potato and a bowl | Food: 10 hunger, good saturation. Leaves the bowl. |
-| <img src="docs/images/items/claw.png" width="32" alt=""> | **Claw** | From baby crabs that grow up. Rare drop from crabs and lobsters, and rare catch in a crab pot. | Brewing |
+| <img src="docs/images/items/claw.png" width="32" alt=""> | **Claw** | From baby crabs and lobsters that grow up. Rare drop from crabs and lobsters, and rare catch in a crab pot. | Brewing |
 | <img src="docs/images/items/crab_pot.png" width="32" alt=""> | **Crab Pot** | Craft sticks, string and an iron ingot | Catches crabs and lobsters |
 | <img src="docs/images/items/crab_bucket.png" width="32" alt=""> | **Crab Bucket** | Use a water bucket on a crab | Release the crab somewhere else |
 | <img src="docs/images/items/lobster_bucket.png" width="32" alt=""> | **Lobster Bucket** | Use a water bucket on a lobster | Release the lobster somewhere else |
@@ -124,7 +124,7 @@ defaults back.
 |---|---|---|
 | `pinching.damage` | `2.0` | Damage of one pinch, in half-hearts. `0` turns pinching off. |
 | `pinching.pinchInPeaceful` | `false` | Crabs and lobsters also pinch on Peaceful. |
-| `pinching.pinchOtherMobs` | `false` | Crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not only players. |
+| `pinching.pinchOtherMobs` | `false` | Crabs and lobsters also pinch other mobs (turtles, villagers, pets...), not only players. Animals flee from a pinch (on 1.21.1 and later since 1.7.0). |
 | `pinching.petCrabsPinch` | `false` | Crabs that were bred, have a name, are on a lead or were released from a bucket also pinch. Baby crabs never pinch. (1.1.1 and later; 1.2.0 and later on 26.2 and 26.3. Bred crabs count since 1.4.0.) |
 | `pinching.sneakingAvoidsPinches` | `true` | Sneaking players don't get pinched by crabs. (1.3.0 and later.) |
 | `pinching.lobstersPinchBack` | `true` | Lobsters pinch whoever hits them from 2 blocks away or closer, with the damage and the rules above. (1.3.0 and later.) |
@@ -136,6 +136,7 @@ defaults back.
 | `spawning.lobsterMinGroupSize`, `lobsterMaxGroupSize` | `3`, `6` | Lobster group size. |
 | `spawning.blueLobsterChance` | `2.0` | How many lobsters in 100 are blue. The others are red or brown. (1.4.0 and later.) |
 | `growing.growingCrabsDropClaws` | `true` | A baby crab drops a claw when it grows up. (1.5.0 and later.) |
+| `growing.growingLobstersDropClaws` | `true` | A baby lobster drops a claw when it grows up. (1.7.0 and later.) |
 | `crabPot.minutesPerCatch` | `5.0` | How many minutes a baited crab pot under water takes to catch something, on average. Each catch takes between half and one and a half times this long. (1.5.0 and later.) |
 
 Pinch damage and the blue lobster chance go from 0 to 100, spawn weights from 0 to 1000, group sizes
@@ -206,6 +207,9 @@ builds for 26.1 do not start. Use NeoForge or Fabric there.
 </p>
 
 <img src="docs/images/header-changelog.gif" alt="Changelog" width="100%">
+
+**1.7.0**: baby lobsters drop a claw when they grow up, as baby crabs do, and with `pinching.pinchOtherMobs` on, animals
+flee from a pinch instead of standing still (1.21.1 and later). One new config option.
 
 **1.6.4**: minecarts with hoppers empty crab pots, raw fish from other mods is bait, and on 1.20.1 crab and lobster
 count as fish for other mods, such as Farmer's Delight.

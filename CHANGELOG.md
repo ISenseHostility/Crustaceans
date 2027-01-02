@@ -3,6 +3,36 @@
 Each version has one section. The publishing pipeline uploads the section of the version it
 publishes as the release notes on CurseForge, so keep the heading as `## <version>`.
 
+## 1.7.0
+
+For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
+
+Tested on dedicated servers: 26.4.1 with Fabric Loader 0.20.1, NeoForge 26.4.1.4-beta and Forge
+68.0.1; 26.3 with Fabric Loader 0.20.1, NeoForge 26.3.0.119 and Forge 66.1.12; 26.2 with Fabric Loader
+0.20.1 and NeoForge 26.2.0.95; 26.1.2 with Fabric Loader 0.19.3, NeoForge 26.1.2.130 and Forge 64.1.7;
+1.21.1 with Fabric Loader 0.17.3, NeoForge 21.1.268 and Forge 52.1.21; 1.20.1 with Fabric Loader 0.17.3
+and Forge 47.4.29.
+
+### New
+
+- A baby lobster drops a claw when it grows up, as a baby crab does. So breeding lobsters gets you claws for Potions
+  of Water Breathing too.
+- Config option `growing.growingLobstersDropClaws` (default `true`): turn it off for the lobsters of 1.6.4. The option
+  for crabs is still `growing.growingCrabsDropClaws`.
+
+### Fixes
+
+- With `pinching.pinchOtherMobs` on (it is off by default), a pinch didn't scare animals on 1.21.1 and later: a cow
+  just stayed next to the crab. Animals now run away, as they do when something else hurts them, and as they already
+  did on 1.20.1.
+
+### Good to know
+
+- This counts for every baby lobster, also for the few in the sea that nobody bred. They drop nothing if the game rule
+  for mob loot is off.
+- For data packs: the tag `crustaceans:is_pinch` is now in the damage type tag `minecraft:panic_causes` (1.21.1 and
+  later).
+
 ## 1.6.4
 
 For every Minecraft version: 1.20.1, 1.21.1 and 26.1 to 26.4.
